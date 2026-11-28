@@ -1,0 +1,10 @@
+.env
+data/
+__pycache__/
+*.pyc
+tests/
+*.bat
+node_modules/
+extensions/
+package.json
+package-lock.json

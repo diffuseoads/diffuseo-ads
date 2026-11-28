@@ -1,0 +1,926 @@
+{
+ "Connectez vos régies en un clic. Chaque autorisation s’ouvre dans une fenêtre officielle de la régie. Les accès sont chiffrés côté serveur, renouvelés automatiquement, vérifiés toutes les six heures, et le compte publicitaire est sélectionné tout seul s’il est unique. Le serveur teste aussi lui-même les identifiants et l’URL de retour de chaque régie.": {
+  "en": "Connect your ad platforms in one click. Each authorization opens in an official window of the platform. Access is encrypted on the server, renewed automatically, checked every six hours, and the ad account is selected automatically if there is only one. The server also tests each platform’s credentials and redirect URL by itself.",
+  "it": "Collega le tue piattaforme pubblicitarie con un clic. Ogni autorizzazione si apre in una finestra ufficiale della piattaforma. Gli accessi sono cifrati sul server, rinnovati automaticamente, verificati ogni sei ore, e l’account pubblicitario viene selezionato automaticamente se è l’unico. Il server verifica anche da solo le credenziali e l’URL di reindirizzamento di ogni piattaforma.",
+  "de": "Verbinden Sie Ihre Werbeplattformen mit einem Klick. Jede Autorisierung öffnet sich in einem offiziellen Fenster der Plattform. Die Zugänge werden auf dem Server verschlüsselt, automatisch erneuert und alle sechs Stunden geprüft; das Werbekonto wird automatisch ausgewählt, wenn es nur eines gibt. Der Server prüft außerdem selbst die Zugangsdaten und die Weiterleitungs-URL jeder Plattform.",
+  "pt": "Ligue as suas plataformas de publicidade com um clique. Cada autorização abre numa janela oficial da plataforma. Os acessos são encriptados no servidor, renovados automaticamente, verificados a cada seis horas, e a conta de publicidade é selecionada automaticamente se for a única. O servidor também testa sozinho as credenciais e o URL de redirecionamento de cada plataforma.",
+  "ru": "Подключите рекламные платформы в один клик. Каждая авторизация открывается в официальном окне платформы. Доступы шифруются на сервере, продлеваются автоматически и проверяются каждые шесть часов, а рекламный аккаунт выбирается автоматически, если он один. Сервер также сам проверяет учётные данные и URL возврата каждой платформы."
+ },
+ "Tout connecter": {
+  "en": "Connect all",
+  "it": "Collega tutto",
+  "de": "Alle verbinden",
+  "pt": "Ligar tudo",
+  "ru": "Подключить все"
+ },
+ "Actualiser": {
+  "en": "Refresh",
+  "it": "Aggiorna",
+  "de": "Aktualisieren",
+  "pt": "Atualizar",
+  "ru": "Обновить"
+ },
+ "Tester la configuration": {
+  "en": "Test configuration",
+  "it": "Verifica la configurazione",
+  "de": "Konfiguration testen",
+  "pt": "Testar a configuração",
+  "ru": "Проверить настройки"
+ },
+ "Configuration côté serveur": {
+  "en": "Server-side setup",
+  "it": "Configurazione lato server",
+  "de": "Serverseitige Einrichtung",
+  "pt": "Configuração no servidor",
+  "ru": "Настройка на сервере"
+ },
+ "Chaque régie demande une application développeur. Renseignez ses identifiants avec l’assistant Configurer-Connexions ou dans les variables d’environnement de l’hébergeur, puis redémarrez.": {
+  "en": "Each platform requires a developer app. Enter its credentials with the Configurer-Connexions wizard or in your host’s environment variables, then restart.",
+  "it": "Ogni piattaforma richiede un’app sviluppatore. Inserisci le credenziali con l’assistente Configurer-Connexions o nelle variabili d’ambiente dell’hosting, poi riavvia.",
+  "de": "Jede Plattform erfordert eine Entwickler-App. Geben Sie die Zugangsdaten mit dem Assistenten Configurer-Connexions oder in den Umgebungsvariablen Ihres Hosters ein und starten Sie dann neu.",
+  "pt": "Cada plataforma exige uma aplicação de programador. Introduza as credenciais com o assistente Configurer-Connexions ou nas variáveis de ambiente do alojamento e reinicie.",
+  "ru": "Для каждой платформы нужно приложение разработчика. Укажите его учётные данные в мастере Configurer-Connexions или в переменных окружения хостинга, затем перезапустите сервер."
+ },
+ "La carte de chaque régie indique les paramètres manquants et l’URL de retour exacte à enregistrer chez la régie.": {
+  "en": "Each platform’s card shows the missing settings and the exact redirect URL to register with the platform.",
+  "it": "La scheda di ogni piattaforma indica i parametri mancanti e l’URL di reindirizzamento esatto da registrare presso la piattaforma.",
+  "de": "Die Karte jeder Plattform zeigt die fehlenden Einstellungen und die genaue Weiterleitungs-URL, die bei der Plattform zu hinterlegen ist.",
+  "pt": "O cartão de cada plataforma indica os parâmetros em falta e o URL de redirecionamento exato a registar na plataforma.",
+  "ru": "В карточке каждой платформы указаны недостающие параметры и точный URL возврата, который нужно зарегистрировать на платформе."
+ },
+ "Fichier de configuration :": {
+  "en": "Configuration file:",
+  "it": "File di configurazione:",
+  "de": "Konfigurationsdatei:",
+  "pt": "Ficheiro de configuração:",
+  "ru": "Файл настроек:"
+ },
+ "Lancement local :": {
+  "en": "Local start:",
+  "it": "Avvio locale:",
+  "de": "Lokaler Start:",
+  "pt": "Arranque local:",
+  "ru": "Локальный запуск:"
+ },
+ "Adresse locale :": {
+  "en": "Local address:",
+  "it": "Indirizzo locale:",
+  "de": "Lokale Adresse:",
+  "pt": "Endereço local:",
+  "ru": "Локальный адрес:"
+ },
+ "Ouvrir Telegram Ads": {
+  "en": "Open Telegram Ads",
+  "it": "Apri Telegram Ads",
+  "de": "Telegram Ads öffnen",
+  "pt": "Abrir Telegram Ads",
+  "ru": "Открыть Telegram Ads"
+ },
+ "Telegram Ads n’a pas d’API de connexion publique : la campagne se publie directement dans la régie.": {
+  "en": "Telegram Ads has no public connection API: the campaign is published directly on the platform.",
+  "it": "Telegram Ads non ha un’API di collegamento pubblica: la campagna si pubblica direttamente sulla piattaforma.",
+  "de": "Telegram Ads bietet keine öffentliche Verbindungs-API: Die Kampagne wird direkt auf der Plattform veröffentlicht.",
+  "pt": "O Telegram Ads não tem API de ligação pública: a campanha é publicada diretamente na plataforma.",
+  "ru": "У Telegram Ads нет публичного API подключения: кампания публикуется прямо на платформе."
+ },
+ "Meta · Facebook et Instagram": {
+  "en": "Meta · Facebook and Instagram",
+  "it": "Meta · Facebook e Instagram",
+  "de": "Meta · Facebook und Instagram",
+  "pt": "Meta · Facebook e Instagram",
+  "ru": "Meta · Facebook и Instagram"
+ },
+ "Google Ads · Search et YouTube": {
+  "en": "Google Ads · Search and YouTube",
+  "it": "Google Ads · Search e YouTube",
+  "de": "Google Ads · Search und YouTube",
+  "pt": "Google Ads · Search e YouTube",
+  "ru": "Google Ads · Search и YouTube"
+ },
+ "Ouvrez Diffuséo Ads depuis Shopify Admin.": {
+  "en": "Open Diffuséo Ads from Shopify Admin.",
+  "it": "Apri Diffuséo Ads da Shopify Admin.",
+  "de": "Öffnen Sie Diffuséo Ads über Shopify Admin.",
+  "pt": "Abra o Diffuséo Ads a partir do Shopify Admin.",
+  "ru": "Откройте Diffuséo Ads из Shopify Admin."
+ },
+ "À configurer": {
+  "en": "Needs setup",
+  "it": "Da configurare",
+  "de": "Einrichtung nötig",
+  "pt": "Por configurar",
+  "ru": "Требует настройки"
+ },
+ "Paramètres serveur manquants : {missing}": {
+  "en": "Missing server settings: {missing}",
+  "it": "Parametri server mancanti: {missing}",
+  "de": "Fehlende Servereinstellungen: {missing}",
+  "pt": "Parâmetros do servidor em falta: {missing}",
+  "ru": "Не хватает параметров сервера: {missing}"
+ },
+ "URL de retour à enregistrer chez la régie : {url}": {
+  "en": "Redirect URL to register with the platform: {url}",
+  "it": "URL di reindirizzamento da registrare presso la piattaforma: {url}",
+  "de": "Bei der Plattform zu hinterlegende Weiterleitungs-URL: {url}",
+  "pt": "URL de redirecionamento a registar na plataforma: {url}",
+  "ru": "URL возврата для регистрации на платформе: {url}"
+ },
+ "Connecté": {
+  "en": "Connected",
+  "it": "Collegato",
+  "de": "Verbunden",
+  "pt": "Ligado",
+  "ru": "Подключено"
+ },
+ "Compte {label}": {
+  "en": "{label} account",
+  "it": "Account {label}",
+  "de": "Konto {label}",
+  "pt": "Conta {label}",
+  "ru": "Аккаунт {label}"
+ },
+ "Choisir un compte": {
+  "en": "Choose an account",
+  "it": "Scegli un account",
+  "de": "Konto auswählen",
+  "pt": "Escolher uma conta",
+  "ru": "Выберите аккаунт"
+ },
+ "Compte sélectionné : {name}": {
+  "en": "Selected account: {name}",
+  "it": "Account selezionato: {name}",
+  "de": "Ausgewähltes Konto: {name}",
+  "pt": "Conta selecionada: {name}",
+  "ru": "Выбранный аккаунт: {name}"
+ },
+ "Choisissez le compte à utiliser.": {
+  "en": "Choose the account to use.",
+  "it": "Scegli l’account da usare.",
+  "de": "Wählen Sie das zu verwendende Konto.",
+  "pt": "Escolha a conta a utilizar.",
+  "ru": "Выберите аккаунт для работы."
+ },
+ "Accès renouvelé automatiquement · échéance actuelle {date}": {
+  "en": "Access renewed automatically · current expiry {date}",
+  "it": "Accesso rinnovato automaticamente · scadenza attuale {date}",
+  "de": "Zugang wird automatisch erneuert · aktuelles Ablaufdatum {date}",
+  "pt": "Acesso renovado automaticamente · expiração atual {date}",
+  "ru": "Доступ продлевается автоматически · текущий срок {date}"
+ },
+ "Actualiser les comptes": {
+  "en": "Refresh accounts",
+  "it": "Aggiorna gli account",
+  "de": "Konten aktualisieren",
+  "pt": "Atualizar contas",
+  "ru": "Обновить аккаунты"
+ },
+ "Actualisation impossible.": {
+  "en": "Refresh failed.",
+  "it": "Aggiornamento non riuscito.",
+  "de": "Aktualisierung fehlgeschlagen.",
+  "pt": "Não foi possível atualizar.",
+  "ru": "Не удалось обновить."
+ },
+ "Déconnecter": {
+  "en": "Disconnect",
+  "it": "Scollega",
+  "de": "Trennen",
+  "pt": "Desligar",
+  "ru": "Отключить"
+ },
+ "Reconnecter": {
+  "en": "Reconnect",
+  "it": "Ricollega",
+  "de": "Erneut verbinden",
+  "pt": "Voltar a ligar",
+  "ru": "Переподключить"
+ },
+ "Reconnexion requise": {
+  "en": "Reconnection required",
+  "it": "Nuovo collegamento richiesto",
+  "de": "Erneute Verbindung erforderlich",
+  "pt": "Nova ligação necessária",
+  "ru": "Требуется переподключение"
+ },
+ "Non connecté": {
+  "en": "Not connected",
+  "it": "Non collegato",
+  "de": "Nicht verbunden",
+  "pt": "Não ligado",
+  "ru": "Не подключено"
+ },
+ "L’accès a expiré ou a été révoqué. Reconnectez la régie.": {
+  "en": "Access has expired or been revoked. Reconnect the platform.",
+  "it": "L’accesso è scaduto o è stato revocato. Ricollega la piattaforma.",
+  "de": "Der Zugang ist abgelaufen oder wurde widerrufen. Verbinden Sie die Plattform erneut.",
+  "pt": "O acesso expirou ou foi revogado. Volte a ligar a plataforma.",
+  "ru": "Доступ истёк или был отозван. Переподключите платформу."
+ },
+ "Dernière tentative : {message}": {
+  "en": "Last attempt: {message}",
+  "it": "Ultimo tentativo: {message}",
+  "de": "Letzter Versuch: {message}",
+  "pt": "Última tentativa: {message}",
+  "ru": "Последняя попытка: {message}"
+ },
+ "Vérification automatique : {result} · {date}": {
+  "en": "Automatic check: {result} · {date}",
+  "it": "Verifica automatica: {result} · {date}",
+  "de": "Automatische Prüfung: {result} · {date}",
+  "pt": "Verificação automática: {result} · {date}",
+  "ru": "Автоматическая проверка: {result} · {date}"
+ },
+ "accès valide": {
+  "en": "access valid",
+  "it": "accesso valido",
+  "de": "Zugang gültig",
+  "pt": "acesso válido",
+  "ru": "доступ действителен"
+ },
+ "reconnexion requise": {
+  "en": "reconnection required",
+  "it": "nuovo collegamento richiesto",
+  "de": "erneute Verbindung erforderlich",
+  "pt": "nova ligação necessária",
+  "ru": "требуется переподключение"
+ },
+ "régie indisponible, nouvel essai prévu": {
+  "en": "platform unavailable, will retry",
+  "it": "piattaforma non disponibile, nuovo tentativo previsto",
+  "de": "Plattform nicht erreichbar, neuer Versuch geplant",
+  "pt": "plataforma indisponível, nova tentativa prevista",
+  "ru": "платформа недоступна, будет повторная попытка"
+ },
+ "Diagnostic {label}": {
+  "en": "{label} diagnostics",
+  "it": "Diagnostica {label}",
+  "de": "Diagnose {label}",
+  "pt": "Diagnóstico {label}",
+  "ru": "Диагностика {label}"
+ },
+ "Validé · {label}": {
+  "en": "Passed · {label}",
+  "it": "Superato · {label}",
+  "de": "Bestanden · {label}",
+  "pt": "Validado · {label}",
+  "ru": "Пройдено · {label}"
+ },
+ "À corriger · {label}": {
+  "en": "Fix needed · {label}",
+  "it": "Da correggere · {label}",
+  "de": "Zu korrigieren · {label}",
+  "pt": "A corrigir · {label}",
+  "ru": "Нужно исправить · {label}"
+ },
+ "Non vérifiable · {label}": {
+  "en": "Cannot be checked · {label}",
+  "it": "Non verificabile · {label}",
+  "de": "Nicht prüfbar · {label}",
+  "pt": "Não verificável · {label}",
+  "ru": "Нельзя проверить · {label}"
+ },
+ "Tout reconnecter ({count})": {
+  "en": "Reconnect all ({count})",
+  "it": "Ricollega tutto ({count})",
+  "de": "Alle erneut verbinden ({count})",
+  "pt": "Voltar a ligar tudo ({count})",
+  "ru": "Переподключить все ({count})"
+ },
+ "Tout connecter ({count})": {
+  "en": "Connect all ({count})",
+  "it": "Collega tutto ({count})",
+  "de": "Alle verbinden ({count})",
+  "pt": "Ligar tudo ({count})",
+  "ru": "Подключить все ({count})"
+ },
+ "Toutes les régies configurées sont connectées": {
+  "en": "All configured platforms are connected",
+  "it": "Tutte le piattaforme configurate sono collegate",
+  "de": "Alle eingerichteten Plattformen sind verbunden",
+  "pt": "Todas as plataformas configuradas estão ligadas",
+  "ru": "Все настроенные платформы подключены"
+ },
+ "Démarrez le serveur (Demarrer-Windows.bat ou python server.py --open) pour connecter les régies.": {
+  "en": "Start the server (Demarrer-Windows.bat or python server.py --open) to connect the platforms.",
+  "it": "Avvia il server (Demarrer-Windows.bat o python server.py --open) per collegare le piattaforme.",
+  "de": "Starten Sie den Server (Demarrer-Windows.bat oder python server.py --open), um die Plattformen zu verbinden.",
+  "pt": "Inicie o servidor (Demarrer-Windows.bat ou python server.py --open) para ligar as plataformas.",
+  "ru": "Запустите сервер (Demarrer-Windows.bat или python server.py --open), чтобы подключить платформы."
+ },
+ "{ready} régie(s) connectée(s) sur {configured} configurée(s).": {
+  "en": "{ready} of {configured} configured platform(s) connected.",
+  "it": "{ready} piattaforma/e collegata/e su {configured} configurata/e.",
+  "de": "{ready} von {configured} eingerichteten Plattform(en) verbunden.",
+  "pt": "{ready} de {configured} plataforma(s) configurada(s) ligada(s).",
+  "ru": "Подключено платформ: {ready} из {configured} настроенных."
+ },
+ "{count} accès expiré(s) : cliquez sur « Tout reconnecter ».": {
+  "en": "{count} expired access(es): click “Reconnect all”.",
+  "it": "{count} accesso/i scaduto/i: fai clic su «Ricollega tutto».",
+  "de": "{count} abgelaufene(r) Zugang/Zugänge: Klicken Sie auf „Alle erneut verbinden“.",
+  "pt": "{count} acesso(s) expirado(s): clique em «Voltar a ligar tudo».",
+  "ru": "Истекших доступов: {count}. Нажмите «Переподключить все»."
+ },
+ "Aucune régie configurée sur le serveur. Ouvrez « Configuration côté serveur ».": {
+  "en": "No platform is configured on the server. Open “Server-side setup”.",
+  "it": "Nessuna piattaforma configurata sul server. Apri «Configurazione lato server».",
+  "de": "Keine Plattform auf dem Server eingerichtet. Öffnen Sie „Serverseitige Einrichtung“.",
+  "pt": "Nenhuma plataforma configurada no servidor. Abra «Configuração no servidor».",
+  "ru": "На сервере не настроена ни одна платформа. Откройте «Настройка на сервере»."
+ },
+ "Aucune régie configurée sur le serveur.": {
+  "en": "No platform is configured on the server.",
+  "it": "Nessuna piattaforma configurata sul server.",
+  "de": "Keine Plattform auf dem Server eingerichtet.",
+  "pt": "Nenhuma plataforma configurada no servidor.",
+  "ru": "На сервере не настроена ни одна платформа."
+ },
+ "Test en cours…": {
+  "en": "Testing…",
+  "it": "Verifica in corso…",
+  "de": "Test läuft…",
+  "pt": "Teste em curso…",
+  "ru": "Идёт проверка…"
+ },
+ "{count} régie(s) à corriger : {names}. Le détail figure dans chaque carte.": {
+  "en": "{count} platform(s) to fix: {names}. Details are shown in each card.",
+  "it": "{count} piattaforma/e da correggere: {names}. I dettagli sono in ogni scheda.",
+  "de": "{count} Plattform(en) zu korrigieren: {names}. Details stehen in jeder Karte.",
+  "pt": "{count} plataforma(s) a corrigir: {names}. Os detalhes estão em cada cartão.",
+  "ru": "Нужно исправить платформ: {count} ({names}). Подробности — в каждой карточке."
+ },
+ "Configuration validée pour {count} régie(s).": {
+  "en": "Configuration passed for {count} platform(s).",
+  "it": "Configurazione verificata per {count} piattaforma/e.",
+  "de": "Konfiguration für {count} Plattform(en) bestätigt.",
+  "pt": "Configuração validada para {count} plataforma(s).",
+  "ru": "Настройки подтверждены для платформ: {count}."
+ },
+ "Diagnostic indisponible.": {
+  "en": "Diagnostics unavailable.",
+  "it": "Diagnostica non disponibile.",
+  "de": "Diagnose nicht verfügbar.",
+  "pt": "Diagnóstico indisponível.",
+  "ru": "Диагностика недоступна."
+ },
+ "Serveur de connexion indisponible.": {
+  "en": "Connection server unavailable.",
+  "it": "Server di collegamento non disponibile.",
+  "de": "Verbindungsserver nicht erreichbar.",
+  "pt": "Servidor de ligação indisponível.",
+  "ru": "Сервер подключения недоступен."
+ },
+ "Votre navigateur a bloqué la fenêtre de connexion. Autorisez les fenêtres pop-up pour cette application puis réessayez.": {
+  "en": "Your browser blocked the sign-in window. Allow pop-ups for this app and try again.",
+  "it": "Il browser ha bloccato la finestra di collegamento. Consenti i pop-up per questa app e riprova.",
+  "de": "Ihr Browser hat das Verbindungsfenster blockiert. Erlauben Sie Pop-ups für diese App und versuchen Sie es erneut.",
+  "pt": "O navegador bloqueou a janela de ligação. Permita janelas pop-up para esta aplicação e tente novamente.",
+  "ru": "Браузер заблокировал окно подключения. Разрешите всплывающие окна для этого приложения и повторите попытку."
+ },
+ "Connexions terminées.": {
+  "en": "Connections complete.",
+  "it": "Collegamenti completati.",
+  "de": "Verbindungen abgeschlossen.",
+  "pt": "Ligações concluídas.",
+  "ru": "Подключение завершено."
+ },
+ "Continuer avec {label}": {
+  "en": "Continue with {label}",
+  "it": "Continua con {label}",
+  "de": "Weiter mit {label}",
+  "pt": "Continuar com {label}",
+  "ru": "Продолжить: {label}"
+ },
+ "Étape suivante :": {
+  "en": "Next step:",
+  "it": "Passaggio successivo:",
+  "de": "Nächster Schritt:",
+  "pt": "Passo seguinte:",
+  "ru": "Следующий шаг:"
+ },
+ "Connexion à {label} dans la fenêtre ouverte…": {
+  "en": "Connecting to {label} in the open window…",
+  "it": "Collegamento a {label} nella finestra aperta…",
+  "de": "Verbindung mit {label} im geöffneten Fenster…",
+  "pt": "A ligar a {label} na janela aberta…",
+  "ru": "Подключение к {label} в открытом окне…"
+ },
+ "démarrage impossible.": {
+  "en": "could not start.",
+  "it": "avvio non riuscito.",
+  "de": "Start nicht möglich.",
+  "pt": "não foi possível iniciar.",
+  "ru": "не удалось начать."
+ },
+ "Fenêtre de connexion fermée.": {
+  "en": "Sign-in window closed.",
+  "it": "Finestra di collegamento chiusa.",
+  "de": "Verbindungsfenster geschlossen.",
+  "pt": "Janela de ligação fechada.",
+  "ru": "Окно подключения закрыто."
+ },
+ "Compte connecté.": {
+  "en": "Account connected.",
+  "it": "Account collegato.",
+  "de": "Konto verbunden.",
+  "pt": "Conta ligada.",
+  "ru": "Аккаунт подключён."
+ },
+ "Autorisation obtenue, aucun compte publicitaire accessible.": {
+  "en": "Authorization granted, but no ad account is accessible.",
+  "it": "Autorizzazione ottenuta, ma nessun account pubblicitario è accessibile.",
+  "de": "Autorisierung erteilt, aber kein Werbekonto zugänglich.",
+  "pt": "Autorização obtida, mas nenhuma conta de publicidade está acessível.",
+  "ru": "Авторизация получена, но нет доступных рекламных аккаунтов."
+ },
+ "Autorisation annulée ou expirée.": {
+  "en": "Authorization cancelled or expired.",
+  "it": "Autorizzazione annullata o scaduta.",
+  "de": "Autorisierung abgebrochen oder abgelaufen.",
+  "pt": "Autorização cancelada ou expirada.",
+  "ru": "Авторизация отменена или истекла."
+ },
+ "La régie a refusé l’échange du jeton. Vérifiez les identifiants et l’URL de retour.": {
+  "en": "The platform refused the token exchange. Check the credentials and redirect URL.",
+  "it": "La piattaforma ha rifiutato lo scambio del token. Verifica le credenziali e l’URL di reindirizzamento.",
+  "de": "Die Plattform hat den Token-Austausch abgelehnt. Prüfen Sie Zugangsdaten und Weiterleitungs-URL.",
+  "pt": "A plataforma recusou a troca do token. Verifique as credenciais e o URL de redirecionamento.",
+  "ru": "Платформа отклонила обмен токена. Проверьте учётные данные и URL возврата."
+ },
+ "Autorisation reçue, lecture des comptes refusée.": {
+  "en": "Authorization received, but reading the accounts was refused.",
+  "it": "Autorizzazione ricevuta, ma la lettura degli account è stata rifiutata.",
+  "de": "Autorisierung erhalten, aber das Lesen der Konten wurde abgelehnt.",
+  "pt": "Autorização recebida, mas a leitura das contas foi recusada.",
+  "ru": "Авторизация получена, но чтение аккаунтов запрещено."
+ },
+ "Régie non configurée sur le serveur.": {
+  "en": "Platform not configured on the server.",
+  "it": "Piattaforma non configurata sul server.",
+  "de": "Plattform auf dem Server nicht eingerichtet.",
+  "pt": "Plataforma não configurada no servidor.",
+  "ru": "Платформа не настроена на сервере."
+ },
+ "chiffres uniquement": {
+  "en": "digits only",
+  "it": "solo cifre",
+  "de": "nur Ziffern",
+  "pt": "apenas algarismos",
+  "ru": "только цифры"
+ },
+ "ex. v24.0": {
+  "en": "e.g. v24.0",
+  "it": "es. v24.0",
+  "de": "z. B. v24.0",
+  "pt": "ex.: v24.0",
+  "ru": "напр. v24.0"
+ },
+ "ex. v26": {
+  "en": "e.g. v26",
+  "it": "es. v26",
+  "de": "z. B. v26",
+  "pt": "ex.: v26",
+  "ru": "напр. v26"
+ },
+ "Origine non autorisée.": {
+  "en": "Origin not allowed.",
+  "it": "Origine non autorizzata.",
+  "de": "Herkunft nicht erlaubt.",
+  "pt": "Origem não autorizada.",
+  "ru": "Источник запроса не разрешён."
+ },
+ "Session Shopify invalide ou expirée.": {
+  "en": "Invalid or expired Shopify session.",
+  "it": "Sessione Shopify non valida o scaduta.",
+  "de": "Ungültige oder abgelaufene Shopify-Sitzung.",
+  "pt": "Sessão Shopify inválida ou expirada.",
+  "ru": "Сеанс Shopify недействителен или истёк."
+ },
+ "Reconnexion requise.": {
+  "en": "Reconnection required.",
+  "it": "Nuovo collegamento richiesto.",
+  "de": "Erneute Verbindung erforderlich.",
+  "pt": "Nova ligação necessária.",
+  "ru": "Требуется переподключение."
+ },
+ "Accès révoqué ou expiré : reconnexion requise.": {
+  "en": "Access revoked or expired: reconnection required.",
+  "it": "Accesso revocato o scaduto: nuovo collegamento richiesto.",
+  "de": "Zugang widerrufen oder abgelaufen: erneute Verbindung erforderlich.",
+  "pt": "Acesso revogado ou expirado: nova ligação necessária.",
+  "ru": "Доступ отозван или истёк: требуется переподключение."
+ },
+ "La régie n’a pas renvoyé la liste des comptes.": {
+  "en": "The platform did not return the account list.",
+  "it": "La piattaforma non ha restituito l’elenco degli account.",
+  "de": "Die Plattform hat die Kontenliste nicht zurückgegeben.",
+  "pt": "A plataforma não devolveu a lista de contas.",
+  "ru": "Платформа не вернула список аккаунтов."
+ },
+ "Compte connecté. Cette fenêtre va se fermer.": {
+  "en": "Account connected. This window will close.",
+  "it": "Account collegato. Questa finestra si chiuderà.",
+  "de": "Konto verbunden. Dieses Fenster wird geschlossen.",
+  "pt": "Conta ligada. Esta janela vai fechar.",
+  "ru": "Аккаунт подключён. Это окно закроется."
+ },
+ "Autorisation obtenue, mais aucun compte publicitaire n’est accessible.": {
+  "en": "Authorization granted, but no ad account is accessible.",
+  "it": "Autorizzazione ottenuta, ma nessun account pubblicitario è accessibile.",
+  "de": "Autorisierung erteilt, aber kein Werbekonto ist zugänglich.",
+  "pt": "Autorização obtida, mas nenhuma conta de publicidade está acessível.",
+  "ru": "Авторизация получена, но нет доступных рекламных аккаунтов."
+ },
+ "Autorisation annulée ou expirée. Relancez la connexion.": {
+  "en": "Authorization cancelled or expired. Start the connection again.",
+  "it": "Autorizzazione annullata o scaduta. Riavvia il collegamento.",
+  "de": "Autorisierung abgebrochen oder abgelaufen. Starten Sie die Verbindung erneut.",
+  "pt": "Autorização cancelada ou expirada. Reinicie a ligação.",
+  "ru": "Авторизация отменена или истекла. Начните подключение заново."
+ },
+ "Autorisation reçue, mais la lecture des comptes a été refusée.": {
+  "en": "Authorization received, but reading the accounts was refused.",
+  "it": "Autorizzazione ricevuta, ma la lettura degli account è stata rifiutata.",
+  "de": "Autorisierung erhalten, aber das Lesen der Konten wurde abgelehnt.",
+  "pt": "Autorização recebida, mas a leitura das contas foi recusada.",
+  "ru": "Авторизация получена, но чтение аккаунтов запрещено."
+ },
+ "Cette régie n’est pas encore configurée sur le serveur.": {
+  "en": "This platform is not configured on the server yet.",
+  "it": "Questa piattaforma non è ancora configurata sul server.",
+  "de": "Diese Plattform ist auf dem Server noch nicht eingerichtet.",
+  "pt": "Esta plataforma ainda não está configurada no servidor.",
+  "ru": "Эта платформа ещё не настроена на сервере."
+ },
+ "Retour à Diffuséo Ads": {
+  "en": "Back to Diffuséo Ads",
+  "it": "Torna a Diffuséo Ads",
+  "de": "Zurück zu Diffuséo Ads",
+  "pt": "Voltar ao Diffuséo Ads",
+  "ru": "Вернуться в Diffuséo Ads"
+ },
+ "Adresse publique HTTPS": {
+  "en": "Public HTTPS address",
+  "it": "Indirizzo pubblico HTTPS",
+  "de": "Öffentliche HTTPS-Adresse",
+  "pt": "Endereço público HTTPS",
+  "ru": "Публичный HTTPS-адрес"
+ },
+ "Paramètres du serveur": {
+  "en": "Server settings",
+  "it": "Parametri del server",
+  "de": "Servereinstellungen",
+  "pt": "Parâmetros do servidor",
+  "ru": "Параметры сервера"
+ },
+ "ID client et secret reconnus par la régie": {
+  "en": "Client ID and secret recognized by the platform",
+  "it": "ID client e secret riconosciuti dalla piattaforma",
+  "de": "Client-ID und Secret von der Plattform erkannt",
+  "pt": "ID de cliente e segredo reconhecidos pela plataforma",
+  "ru": "Client ID и секрет распознаны платформой"
+ },
+ "URL de retour enregistrée chez la régie": {
+  "en": "Redirect URL registered with the platform",
+  "it": "URL di reindirizzamento registrato presso la piattaforma",
+  "de": "Weiterleitungs-URL bei der Plattform hinterlegt",
+  "pt": "URL de redirecionamento registado na plataforma",
+  "ru": "URL возврата зарегистрирован на платформе"
+ },
+ "Lecture des comptes publicitaires": {
+  "en": "Reading ad accounts",
+  "it": "Lettura degli account pubblicitari",
+  "de": "Lesen der Werbekonten",
+  "pt": "Leitura das contas de publicidade",
+  "ru": "Чтение рекламных аккаунтов"
+ },
+ "Diagnostic": {
+  "en": "Diagnostics",
+  "it": "Diagnostica",
+  "de": "Diagnose",
+  "pt": "Diagnóstico",
+  "ru": "Диагностика"
+ },
+ "Adresse locale : les régies ne pourront pas revenir sur {url}": {
+  "en": "Local address: the platforms will not be able to redirect back to {url}",
+  "it": "Indirizzo locale: le piattaforme non potranno tornare su {url}",
+  "de": "Lokale Adresse: Die Plattformen können nicht zu {url} zurückleiten",
+  "pt": "Endereço local: as plataformas não conseguirão regressar a {url}",
+  "ru": "Локальный адрес: платформы не смогут вернуться на {url}"
+ },
+ "Utilisez un tunnel HTTPS ou déployez le serveur, puis définissez APP_URL.": {
+  "en": "Use an HTTPS tunnel or deploy the server, then set APP_URL.",
+  "it": "Usa un tunnel HTTPS o distribuisci il server, poi imposta APP_URL.",
+  "de": "Nutzen Sie einen HTTPS-Tunnel oder stellen Sie den Server bereit und setzen Sie dann APP_URL.",
+  "pt": "Utilize um túnel HTTPS ou implemente o servidor e defina APP_URL.",
+  "ru": "Используйте HTTPS-туннель или разверните сервер, затем задайте APP_URL."
+ },
+ "{url} injoignable ({error}).": {
+  "en": "{url} unreachable ({error}).",
+  "it": "{url} non raggiungibile ({error}).",
+  "de": "{url} nicht erreichbar ({error}).",
+  "pt": "{url} inacessível ({error}).",
+  "ru": "{url} недоступен ({error})."
+ },
+ "Vérifiez le déploiement, le DNS et le certificat HTTPS de APP_URL.": {
+  "en": "Check the deployment, DNS and HTTPS certificate of APP_URL.",
+  "it": "Verifica la distribuzione, il DNS e il certificato HTTPS di APP_URL.",
+  "de": "Prüfen Sie Bereitstellung, DNS und HTTPS-Zertifikat von APP_URL.",
+  "pt": "Verifique a implementação, o DNS e o certificado HTTPS de APP_URL.",
+  "ru": "Проверьте развёртывание, DNS и HTTPS-сертификат APP_URL."
+ },
+ "{url} répond.": {
+  "en": "{url} is responding.",
+  "it": "{url} risponde.",
+  "de": "{url} antwortet.",
+  "pt": "{url} responde.",
+  "ru": "{url} отвечает."
+ },
+ "{url}/healthz a répondu HTTP {status}.": {
+  "en": "{url}/healthz returned HTTP {status}.",
+  "it": "{url}/healthz ha risposto HTTP {status}.",
+  "de": "{url}/healthz antwortete mit HTTP {status}.",
+  "pt": "{url}/healthz respondeu HTTP {status}.",
+  "ru": "{url}/healthz вернул HTTP {status}."
+ },
+ "APP_URL doit pointer vers ce serveur Diffuséo Ads.": {
+  "en": "APP_URL must point to this Diffuséo Ads server.",
+  "it": "APP_URL deve puntare a questo server Diffuséo Ads.",
+  "de": "APP_URL muss auf diesen Diffuséo-Ads-Server zeigen.",
+  "pt": "APP_URL deve apontar para este servidor Diffuséo Ads.",
+  "ru": "APP_URL должен указывать на этот сервер Diffuséo Ads."
+ },
+ "Manquants ou invalides : {missing}": {
+  "en": "Missing or invalid: {missing}",
+  "it": "Mancanti o non validi: {missing}",
+  "de": "Fehlend oder ungültig: {missing}",
+  "pt": "Em falta ou inválidos: {missing}",
+  "ru": "Отсутствуют или неверны: {missing}"
+ },
+ "Lancez Configurer-Connexions (setup_connections.py) ou complétez les variables de l’hébergeur.": {
+  "en": "Run Configurer-Connexions (setup_connections.py) or complete your host’s variables.",
+  "it": "Avvia Configurer-Connexions (setup_connections.py) o completa le variabili dell’hosting.",
+  "de": "Starten Sie Configurer-Connexions (setup_connections.py) oder ergänzen Sie die Variablen Ihres Hosters.",
+  "pt": "Execute Configurer-Connexions (setup_connections.py) ou complete as variáveis do alojamento.",
+  "ru": "Запустите Configurer-Connexions (setup_connections.py) или заполните переменные хостинга."
+ },
+ "Complets.": {
+  "en": "Complete.",
+  "it": "Completi.",
+  "de": "Vollständig.",
+  "pt": "Completos.",
+  "ru": "Заполнены."
+ },
+ "La régie refuse l’ID client ou le secret ({message}).": {
+  "en": "The platform rejects the client ID or secret ({message}).",
+  "it": "La piattaforma rifiuta l’ID client o il secret ({message}).",
+  "de": "Die Plattform lehnt Client-ID oder Secret ab ({message}).",
+  "pt": "A plataforma recusa o ID de cliente ou o segredo ({message}).",
+  "ru": "Платформа отклоняет client ID или секрет ({message})."
+ },
+ "Recopiez l’ID client et le secret depuis {console}": {
+  "en": "Copy the client ID and secret again from {console}",
+  "it": "Copia di nuovo l’ID client e il secret da {console}",
+  "de": "Kopieren Sie Client-ID und Secret erneut aus {console}",
+  "pt": "Copie novamente o ID de cliente e o segredo de {console}",
+  "ru": "Скопируйте client ID и секрет заново из {console}"
+ },
+ "Réponse inattendue de la régie (HTTP {status}).": {
+  "en": "Unexpected response from the platform (HTTP {status}).",
+  "it": "Risposta inattesa della piattaforma (HTTP {status}).",
+  "de": "Unerwartete Antwort der Plattform (HTTP {status}).",
+  "pt": "Resposta inesperada da plataforma (HTTP {status}).",
+  "ru": "Неожиданный ответ платформы (HTTP {status})."
+ },
+ "Application Meta « {name} » reconnue.": {
+  "en": "Meta app “{name}” recognized.",
+  "it": "App Meta «{name}» riconosciuta.",
+  "de": "Meta-App „{name}“ erkannt.",
+  "pt": "Aplicação Meta «{name}» reconhecida.",
+  "ru": "Приложение Meta «{name}» распознано."
+ },
+ "Application Meta reconnue.": {
+  "en": "Meta app recognized.",
+  "it": "App Meta riconosciuta.",
+  "de": "Meta-App erkannt.",
+  "pt": "Aplicação Meta reconhecida.",
+  "ru": "Приложение Meta распознано."
+ },
+ "Client OAuth Google reconnu.": {
+  "en": "Google OAuth client recognized.",
+  "it": "Client OAuth Google riconosciuto.",
+  "de": "Google-OAuth-Client erkannt.",
+  "pt": "Cliente OAuth Google reconhecido.",
+  "ru": "OAuth-клиент Google распознан."
+ },
+ "Client reconnu (URL de retour à vérifier).": {
+  "en": "Client recognized (redirect URL to be checked).",
+  "it": "Client riconosciuto (URL di reindirizzamento da verificare).",
+  "de": "Client erkannt (Weiterleitungs-URL prüfen).",
+  "pt": "Cliente reconhecido (URL de redirecionamento a verificar).",
+  "ru": "Клиент распознан (URL возврата нужно проверить)."
+ },
+ "Application Pinterest reconnue.": {
+  "en": "Pinterest app recognized.",
+  "it": "App Pinterest riconosciuta.",
+  "de": "Pinterest-App erkannt.",
+  "pt": "Aplicação Pinterest reconhecida.",
+  "ru": "Приложение Pinterest распознано."
+ },
+ "Application TikTok reconnue (code d’essai refusé comme prévu).": {
+  "en": "TikTok app recognized (test code rejected as expected).",
+  "it": "App TikTok riconosciuta (codice di prova rifiutato come previsto).",
+  "de": "TikTok-App erkannt (Testcode wie erwartet abgelehnt).",
+  "pt": "Aplicação TikTok reconhecida (código de teste recusado como previsto).",
+  "ru": "Приложение TikTok распознано (тестовый код отклонён, как и ожидалось)."
+ },
+ "MICROSOFT_CLIENT_ID doit être un identifiant d’application (GUID).": {
+  "en": "MICROSOFT_CLIENT_ID must be an application ID (GUID).",
+  "it": "MICROSOFT_CLIENT_ID deve essere un ID applicazione (GUID).",
+  "de": "MICROSOFT_CLIENT_ID muss eine Anwendungs-ID (GUID) sein.",
+  "pt": "MICROSOFT_CLIENT_ID deve ser um ID de aplicação (GUID).",
+  "ru": "MICROSOFT_CLIENT_ID должен быть идентификатором приложения (GUID)."
+ },
+ "Azure > Inscriptions d’applications > ID d’application (client).": {
+  "en": "Azure > App registrations > Application (client) ID.",
+  "it": "Azure > Registrazioni app > ID applicazione (client).",
+  "de": "Azure > App-Registrierungen > Anwendungs-ID (Client).",
+  "pt": "Azure > Registos de aplicações > ID da aplicação (cliente).",
+  "ru": "Azure > Регистрация приложений > Идентификатор приложения (клиента)."
+ },
+ "Format valide. Microsoft ne permet de tester le secret qu’au moment de la première connexion.": {
+  "en": "Valid format. Microsoft only lets the secret be tested during the first connection.",
+  "it": "Formato valido. Microsoft consente di verificare il secret solo al primo collegamento.",
+  "de": "Gültiges Format. Microsoft erlaubt die Prüfung des Secrets erst bei der ersten Verbindung.",
+  "pt": "Formato válido. A Microsoft só permite testar o segredo na primeira ligação.",
+  "ru": "Формат верный. Microsoft позволяет проверить секрет только при первом подключении."
+ },
+ "Régie injoignable ({error}). Nouvel essai plus tard.": {
+  "en": "Platform unreachable ({error}). Will retry later.",
+  "it": "Piattaforma non raggiungibile ({error}). Nuovo tentativo più tardi.",
+  "de": "Plattform nicht erreichbar ({error}). Neuer Versuch später.",
+  "pt": "Plataforma inacessível ({error}). Nova tentativa mais tarde.",
+  "ru": "Платформа недоступна ({error}). Повторим позже."
+ },
+ "Vérification automatique impossible pour cette régie. Adresse attendue : {callback}": {
+  "en": "Automatic check not possible for this platform. Expected address: {callback}",
+  "it": "Verifica automatica non possibile per questa piattaforma. Indirizzo atteso: {callback}",
+  "de": "Automatische Prüfung für diese Plattform nicht möglich. Erwartete Adresse: {callback}",
+  "pt": "Verificação automática impossível para esta plataforma. Endereço esperado: {callback}",
+  "ru": "Автоматическая проверка для этой платформы невозможна. Ожидаемый адрес: {callback}"
+ },
+ "Enregistrez exactement cette adresse dans {console}": {
+  "en": "Register exactly this address in {console}",
+  "it": "Registra esattamente questo indirizzo in {console}",
+  "de": "Hinterlegen Sie genau diese Adresse in {console}",
+  "pt": "Registe exatamente este endereço em {console}",
+  "ru": "Зарегистрируйте именно этот адрес в {console}"
+ },
+ "Google ne connaît pas {callback}": {
+  "en": "Google does not recognize {callback}",
+  "it": "Google non riconosce {callback}",
+  "de": "Google kennt {callback} nicht",
+  "pt": "A Google não reconhece {callback}",
+  "ru": "Google не знает адрес {callback}"
+ },
+ "Console Google Cloud > Identifiants > votre client OAuth Web > URI de redirection autorisés : ajoutez {callback}": {
+  "en": "Google Cloud console > Credentials > your Web OAuth client > Authorized redirect URIs: add {callback}",
+  "it": "Console Google Cloud > Credenziali > il tuo client OAuth Web > URI di reindirizzamento autorizzati: aggiungi {callback}",
+  "de": "Google Cloud Console > Anmeldedaten > Ihr Web-OAuth-Client > Autorisierte Weiterleitungs-URIs: {callback} hinzufügen",
+  "pt": "Consola Google Cloud > Credenciais > o seu cliente OAuth Web > URIs de redirecionamento autorizados: adicione {callback}",
+  "ru": "Консоль Google Cloud > Учётные данные > ваш веб-клиент OAuth > Разрешённые URI перенаправления: добавьте {callback}"
+ },
+ "Google refuse l’autorisation ({error}).": {
+  "en": "Google refuses the authorization ({error}).",
+  "it": "Google rifiuta l’autorizzazione ({error}).",
+  "de": "Google verweigert die Autorisierung ({error}).",
+  "pt": "A Google recusa a autorização ({error}).",
+  "ru": "Google отклоняет авторизацию ({error})."
+ },
+ "Vérifiez le client OAuth (type « Application Web »), l’écran de consentement et l’activation de Google Ads API.": {
+  "en": "Check the OAuth client (type “Web application”), the consent screen and that the Google Ads API is enabled.",
+  "it": "Verifica il client OAuth (tipo «Applicazione web»), la schermata di consenso e l’attivazione di Google Ads API.",
+  "de": "Prüfen Sie den OAuth-Client (Typ „Webanwendung“), den Zustimmungsbildschirm und die Aktivierung der Google Ads API.",
+  "pt": "Verifique o cliente OAuth (tipo «Aplicação Web»), o ecrã de consentimento e a ativação da Google Ads API.",
+  "ru": "Проверьте OAuth-клиент (тип «Веб-приложение»), экран согласия и включение Google Ads API."
+ },
+ "Corrigez d’abord l’ID client et le secret. Adresse attendue : {callback}": {
+  "en": "Fix the client ID and secret first. Expected address: {callback}",
+  "it": "Correggi prima l’ID client e il secret. Indirizzo atteso: {callback}",
+  "de": "Korrigieren Sie zuerst Client-ID und Secret. Erwartete Adresse: {callback}",
+  "pt": "Corrija primeiro o ID de cliente e o segredo. Endereço esperado: {callback}",
+  "ru": "Сначала исправьте client ID и секрет. Ожидаемый адрес: {callback}"
+ },
+ "Pas encore connecté.": {
+  "en": "Not connected yet.",
+  "it": "Non ancora collegato.",
+  "de": "Noch nicht verbunden.",
+  "pt": "Ainda não ligado.",
+  "ru": "Ещё не подключено."
+ },
+ "Pas encore connecté. Le jeton développeur Google Ads sera testé à ce moment-là.": {
+  "en": "Not connected yet. The Google Ads developer token will be tested at that point.",
+  "it": "Non ancora collegato. Il token sviluppatore Google Ads sarà verificato in quel momento.",
+  "de": "Noch nicht verbunden. Das Google-Ads-Entwicklertoken wird dann geprüft.",
+  "pt": "Ainda não ligado. O token de programador Google Ads será testado nesse momento.",
+  "ru": "Ещё не подключено. Токен разработчика Google Ads будет проверен в этот момент."
+ },
+ "Pas encore connecté. Le secret et le developer token Microsoft seront testés à ce moment-là.": {
+  "en": "Not connected yet. The Microsoft secret and developer token will be tested at that point.",
+  "it": "Non ancora collegato. Il secret e il developer token Microsoft saranno verificati in quel momento.",
+  "de": "Noch nicht verbunden. Secret und Developer Token von Microsoft werden dann geprüft.",
+  "pt": "Ainda não ligado. O segredo e o developer token Microsoft serão testados nesse momento.",
+  "ru": "Ещё не подключено. Секрет и developer token Microsoft будут проверены в этот момент."
+ },
+ "Accès expiré ou révoqué.": {
+  "en": "Access expired or revoked.",
+  "it": "Accesso scaduto o revocato.",
+  "de": "Zugang abgelaufen oder widerrufen.",
+  "pt": "Acesso expirado ou revogado.",
+  "ru": "Доступ истёк или отозван."
+ },
+ "Cliquez sur Reconnecter.": {
+  "en": "Click Reconnect.",
+  "it": "Fai clic su Ricollega.",
+  "de": "Klicken Sie auf Erneut verbinden.",
+  "pt": "Clique em Voltar a ligar.",
+  "ru": "Нажмите «Переподключить»."
+ },
+ "La régie a refusé la lecture (HTTP {status}).": {
+  "en": "The platform refused the read request (HTTP {status}).",
+  "it": "La piattaforma ha rifiutato la lettura (HTTP {status}).",
+  "de": "Die Plattform hat das Lesen abgelehnt (HTTP {status}).",
+  "pt": "A plataforma recusou a leitura (HTTP {status}).",
+  "ru": "Платформа отклонила чтение (HTTP {status})."
+ },
+ "Vérifiez GOOGLE_DEVELOPER_TOKEN (niveau d’accès Basic ou Standard).": {
+  "en": "Check GOOGLE_DEVELOPER_TOKEN (Basic or Standard access level).",
+  "it": "Verifica GOOGLE_DEVELOPER_TOKEN (livello di accesso Basic o Standard).",
+  "de": "Prüfen Sie GOOGLE_DEVELOPER_TOKEN (Zugriffsebene Basic oder Standard).",
+  "pt": "Verifique GOOGLE_DEVELOPER_TOKEN (nível de acesso Basic ou Standard).",
+  "ru": "Проверьте GOOGLE_DEVELOPER_TOKEN (уровень доступа Basic или Standard)."
+ },
+ "Vérifiez MICROSOFT_DEVELOPER_TOKEN et l’accès du compte Microsoft Advertising.": {
+  "en": "Check MICROSOFT_DEVELOPER_TOKEN and the Microsoft Advertising account access.",
+  "it": "Verifica MICROSOFT_DEVELOPER_TOKEN e l’accesso all’account Microsoft Advertising.",
+  "de": "Prüfen Sie MICROSOFT_DEVELOPER_TOKEN und den Zugriff auf das Microsoft-Advertising-Konto.",
+  "pt": "Verifique MICROSOFT_DEVELOPER_TOKEN e o acesso à conta Microsoft Advertising.",
+  "ru": "Проверьте MICROSOFT_DEVELOPER_TOKEN и доступ к аккаунту Microsoft Advertising."
+ },
+ "Reconnectez la régie et acceptez toutes les autorisations demandées.": {
+  "en": "Reconnect the platform and accept all requested permissions.",
+  "it": "Ricollega la piattaforma e accetta tutte le autorizzazioni richieste.",
+  "de": "Verbinden Sie die Plattform erneut und akzeptieren Sie alle angeforderten Berechtigungen.",
+  "pt": "Volte a ligar a plataforma e aceite todas as autorizações pedidas.",
+  "ru": "Переподключите платформу и примите все запрошенные разрешения."
+ },
+ "Lecture impossible ({error}).": {
+  "en": "Read failed ({error}).",
+  "it": "Lettura non riuscita ({error}).",
+  "de": "Lesen fehlgeschlagen ({error}).",
+  "pt": "Leitura impossível ({error}).",
+  "ru": "Не удалось прочитать ({error})."
+ },
+ "Reconnectez la régie.": {
+  "en": "Reconnect the platform.",
+  "it": "Ricollega la piattaforma.",
+  "de": "Verbinden Sie die Plattform erneut.",
+  "pt": "Volte a ligar a plataforma.",
+  "ru": "Переподключите платформу."
+ },
+ "{count} compte(s) accessible(s).": {
+  "en": "{count} account(s) accessible.",
+  "it": "{count} account accessibile/i.",
+  "de": "{count} Konto/Konten zugänglich.",
+  "pt": "{count} conta(s) acessível(is).",
+  "ru": "Доступно аккаунтов: {count}."
+ },
+ "Aucun compte publicitaire accessible.": {
+  "en": "No ad account accessible.",
+  "it": "Nessun account pubblicitario accessibile.",
+  "de": "Kein Werbekonto zugänglich.",
+  "pt": "Nenhuma conta de publicidade acessível.",
+  "ru": "Нет доступных рекламных аккаунтов."
+ },
+ "Créez un compte publicitaire ou demandez l’accès à l’administrateur du compte.": {
+  "en": "Create an ad account or ask the account administrator for access.",
+  "it": "Crea un account pubblicitario o chiedi l’accesso all’amministratore dell’account.",
+  "de": "Erstellen Sie ein Werbekonto oder bitten Sie den Kontoadministrator um Zugriff.",
+  "pt": "Crie uma conta de publicidade ou peça acesso ao administrador da conta.",
+  "ru": "Создайте рекламный аккаунт или запросите доступ у администратора аккаунта."
+ },
+ "Délai dépassé.": {
+  "en": "Timed out.",
+  "it": "Tempo scaduto.",
+  "de": "Zeitüberschreitung.",
+  "pt": "Tempo esgotado.",
+  "ru": "Время ожидания истекло."
+ },
+ "Diffuséo Ads · Connexion": {
+  "en": "Diffuséo Ads · Connection",
+  "it": "Diffuséo Ads · Collegamento",
+  "de": "Diffuséo Ads · Verbindung",
+  "pt": "Diffuséo Ads · Ligação",
+  "ru": "Diffuséo Ads · Подключение"
+ }
+}

@@ -1,0 +1,919 @@
+{
+ "Audience": {
+  "en": "Audience",
+  "it": "Pubblico",
+  "de": "Zielgruppe",
+  "pt": "Audiência",
+  "ru": "Аудитория"
+ },
+ "Audience de la boutique": {
+  "en": "Store audience",
+  "it": "Pubblico del negozio",
+  "de": "Shop-Zielgruppe",
+  "pt": "Audiência da loja",
+  "ru": "Аудитория магазина"
+ },
+ "Provenance, pays et ville, heures de visite, pages consultées, paniers, achats, mentions J’aime et abonnements.": {
+  "en": "Traffic sources, country and city, visit times, pages viewed, carts, purchases, likes and subscriptions.",
+  "it": "Provenienza, paese e città, orari di visita, pagine visitate, carrelli, acquisti, Mi piace e iscrizioni.",
+  "de": "Herkunft, Land und Stadt, Besuchszeiten, aufgerufene Seiten, Warenkörbe, Käufe, Likes und Abonnements.",
+  "pt": "Origem, país e cidade, horários de visita, páginas vistas, carrinhos, compras, curtidas e inscrições.",
+  "ru": "Источники, страна и город, время визитов, просмотренные страницы, корзины, покупки, отметки «Нравится» и подписки."
+ },
+ "Période": {
+  "en": "Period",
+  "it": "Periodo",
+  "de": "Zeitraum",
+  "pt": "Período",
+  "ru": "Период"
+ },
+ "24 heures": {
+  "en": "24 hours",
+  "it": "24 ore",
+  "de": "24 Stunden",
+  "pt": "24 horas",
+  "ru": "24 часа"
+ },
+ "7 jours": {
+  "en": "7 days",
+  "it": "7 giorni",
+  "de": "7 Tage",
+  "pt": "7 dias",
+  "ru": "7 дней"
+ },
+ "30 jours": {
+  "en": "30 days",
+  "it": "30 giorni",
+  "de": "30 Tage",
+  "pt": "30 dias",
+  "ru": "30 дней"
+ },
+ "90 jours": {
+  "en": "90 days",
+  "it": "90 giorni",
+  "de": "90 Tage",
+  "pt": "90 dias",
+  "ru": "90 дней"
+ },
+ "Installer le suivi": {
+  "en": "Install tracking",
+  "it": "Installa il tracciamento",
+  "de": "Tracking installieren",
+  "pt": "Instalar rastreamento",
+  "ru": "Установить отслеживание"
+ },
+ "Activer le bouton J’aime et le temps passé": {
+  "en": "Enable the Like button and time spent",
+  "it": "Attiva il pulsante Mi piace e il tempo trascorso",
+  "de": "Like-Button und Verweildauer aktivieren",
+  "pt": "Ativar o botão Curtir e o tempo gasto",
+  "ru": "Включить кнопку «Нравится» и время на сайте"
+ },
+ "Charger des visites de démonstration": {
+  "en": "Load demo visits",
+  "it": "Carica visite dimostrative",
+  "de": "Demo-Besuche laden",
+  "pt": "Carregar visitas de demonstração",
+  "ru": "Загрузить демо-визиты"
+ },
+ "Effacer les visites de démonstration": {
+  "en": "Clear demo visits",
+  "it": "Cancella visite dimostrative",
+  "de": "Demo-Besuche löschen",
+  "pt": "Apagar visitas de demonstração",
+  "ru": "Удалить демо-визиты"
+ },
+ "Chargement de l’audience…": {
+  "en": "Loading audience…",
+  "it": "Caricamento del pubblico…",
+  "de": "Zielgruppe wird geladen…",
+  "pt": "Carregando audiência…",
+  "ru": "Загрузка аудитории…"
+ },
+ "Visiteurs": {
+  "en": "Visitors",
+  "it": "Visitatori",
+  "de": "Besucher",
+  "pt": "Visitantes",
+  "ru": "Посетители"
+ },
+ "Pages vues": {
+  "en": "Page views",
+  "it": "Pagine viste",
+  "de": "Seitenaufrufe",
+  "pt": "Páginas vistas",
+  "ru": "Просмотры страниц"
+ },
+ "Temps moyen par visite": {
+  "en": "Average time per visit",
+  "it": "Tempo medio per visita",
+  "de": "Ø Zeit pro Besuch",
+  "pt": "Tempo médio por visita",
+  "ru": "Среднее время визита"
+ },
+ "Fiches produits vues": {
+  "en": "Product pages viewed",
+  "it": "Schede prodotto viste",
+  "de": "Angesehene Produktseiten",
+  "pt": "Páginas de produto vistas",
+  "ru": "Просмотры карточек товаров"
+ },
+ "Ajouts au panier": {
+  "en": "Add to carts",
+  "it": "Aggiunte al carrello",
+  "de": "In den Warenkorb",
+  "pt": "Adições ao carrinho",
+  "ru": "Добавления в корзину"
+ },
+ "Paniers abandonnés": {
+  "en": "Abandoned carts",
+  "it": "Carrelli abbandonati",
+  "de": "Abgebrochene Warenkörbe",
+  "pt": "Carrinhos abandonados",
+  "ru": "Брошенные корзины"
+ },
+ "Commandes": {
+  "en": "Orders",
+  "it": "Ordini",
+  "de": "Bestellungen",
+  "pt": "Pedidos",
+  "ru": "Заказы"
+ },
+ "Chiffre d’affaires": {
+  "en": "Revenue",
+  "it": "Fatturato",
+  "de": "Umsatz",
+  "pt": "Faturamento",
+  "ru": "Выручка"
+ },
+ "Mentions J’aime": {
+  "en": "Likes",
+  "it": "Mi piace",
+  "de": "Likes",
+  "pt": "Curtidas",
+  "ru": "Отметки «Нравится»"
+ },
+ "Abonnements": {
+  "en": "Subscriptions",
+  "it": "Iscrizioni",
+  "de": "Abonnements",
+  "pt": "Inscrições",
+  "ru": "Подписки"
+ },
+ "Provenance des visiteurs": {
+  "en": "Visitor sources",
+  "it": "Provenienza dei visitatori",
+  "de": "Herkunft der Besucher",
+  "pt": "Origem dos visitantes",
+  "ru": "Источники посетителей"
+ },
+ "Source": {
+  "en": "Source",
+  "it": "Fonte",
+  "de": "Quelle",
+  "pt": "Origem",
+  "ru": "Источник"
+ },
+ "Type": {
+  "en": "Type",
+  "it": "Tipo",
+  "de": "Typ",
+  "pt": "Tipo",
+  "ru": "Тип"
+ },
+ "Visites": {
+  "en": "Visits",
+  "it": "Visite",
+  "de": "Besuche",
+  "pt": "Visitas",
+  "ru": "Визиты"
+ },
+ "Temps moyen": {
+  "en": "Average time",
+  "it": "Tempo medio",
+  "de": "Ø Zeit",
+  "pt": "Tempo médio",
+  "ru": "Среднее время"
+ },
+ "Pays": {
+  "en": "Country",
+  "it": "Paese",
+  "de": "Land",
+  "pt": "País",
+  "ru": "Страна"
+ },
+ "Villes": {
+  "en": "Cities",
+  "it": "Città",
+  "de": "Städte",
+  "pt": "Cidades",
+  "ru": "Города"
+ },
+ "Ville": {
+  "en": "City",
+  "it": "Città",
+  "de": "Stadt",
+  "pt": "Cidade",
+  "ru": "Город"
+ },
+ "Heures de visite": {
+  "en": "Visit times",
+  "it": "Orari di visita",
+  "de": "Besuchszeiten",
+  "pt": "Horários de visita",
+  "ru": "Время визитов"
+ },
+ "Visites par jour": {
+  "en": "Visits per day",
+  "it": "Visite al giorno",
+  "de": "Besuche pro Tag",
+  "pt": "Visitas por dia",
+  "ru": "Визиты по дням"
+ },
+ "Pages consultées": {
+  "en": "Pages viewed",
+  "it": "Pagine visitate",
+  "de": "Aufgerufene Seiten",
+  "pt": "Páginas visitadas",
+  "ru": "Просмотренные страницы"
+ },
+ "Page": {
+  "en": "Page",
+  "it": "Pagina",
+  "de": "Seite",
+  "pt": "Página",
+  "ru": "Страница"
+ },
+ "Vues": {
+  "en": "Views",
+  "it": "Visualizzazioni",
+  "de": "Aufrufe",
+  "pt": "Visualizações",
+  "ru": "Просмотры"
+ },
+ "Collections consultées": {
+  "en": "Collections viewed",
+  "it": "Collezioni visitate",
+  "de": "Aufgerufene Kollektionen",
+  "pt": "Coleções visitadas",
+  "ru": "Просмотренные коллекции"
+ },
+ "Collection": {
+  "en": "Collection",
+  "it": "Collezione",
+  "de": "Kollektion",
+  "pt": "Coleção",
+  "ru": "Коллекция"
+ },
+ "Fiches produits consultées": {
+  "en": "Product pages viewed",
+  "it": "Schede prodotto visitate",
+  "de": "Aufgerufene Produktseiten",
+  "pt": "Páginas de produto visitadas",
+  "ru": "Просмотренные карточки товаров"
+ },
+ "Produit": {
+  "en": "Product",
+  "it": "Prodotto",
+  "de": "Produkt",
+  "pt": "Produto",
+  "ru": "Товар"
+ },
+ "Produits": {
+  "en": "Products",
+  "it": "Prodotti",
+  "de": "Produkte",
+  "pt": "Produtos",
+  "ru": "Товары"
+ },
+ "Achats": {
+  "en": "Purchases",
+  "it": "Acquisti",
+  "de": "Käufe",
+  "pt": "Compras",
+  "ru": "Покупки"
+ },
+ "Achat": {
+  "en": "Purchase",
+  "it": "Acquisto",
+  "de": "Kauf",
+  "pt": "Compra",
+  "ru": "Покупка"
+ },
+ "J’aime": {
+  "en": "Likes",
+  "it": "Mi piace",
+  "de": "Likes",
+  "pt": "Curtidas",
+  "ru": "Нравится"
+ },
+ "Conversion": {
+  "en": "Conversion",
+  "it": "Conversione",
+  "de": "Conversion",
+  "pt": "Conversão",
+  "ru": "Конверсия"
+ },
+ "Produits ajoutés au panier": {
+  "en": "Products added to cart",
+  "it": "Prodotti aggiunti al carrello",
+  "de": "In den Warenkorb gelegte Produkte",
+  "pt": "Produtos adicionados ao carrinho",
+  "ru": "Товары, добавленные в корзину"
+ },
+ "Quantité": {
+  "en": "Quantity",
+  "it": "Quantità",
+  "de": "Menge",
+  "pt": "Quantidade",
+  "ru": "Количество"
+ },
+ "Paniers": {
+  "en": "Carts",
+  "it": "Carrelli",
+  "de": "Warenkörbe",
+  "pt": "Carrinhos",
+  "ru": "Корзины"
+ },
+ "Valeur": {
+  "en": "Value",
+  "it": "Valore",
+  "de": "Wert",
+  "pt": "Valor",
+  "ru": "Сумма"
+ },
+ "Produits achetés": {
+  "en": "Products purchased",
+  "it": "Prodotti acquistati",
+  "de": "Gekaufte Produkte",
+  "pt": "Produtos comprados",
+  "ru": "Купленные товары"
+ },
+ "Date": {
+  "en": "Date",
+  "it": "Data",
+  "de": "Datum",
+  "pt": "Data",
+  "ru": "Дата"
+ },
+ "Lieu": {
+  "en": "Location",
+  "it": "Luogo",
+  "de": "Ort",
+  "pt": "Local",
+  "ru": "Место"
+ },
+ "Appareil": {
+  "en": "Device",
+  "it": "Dispositivo",
+  "de": "Gerät",
+  "pt": "Dispositivo",
+  "ru": "Устройство"
+ },
+ "Appareils": {
+  "en": "Devices",
+  "it": "Dispositivi",
+  "de": "Geräte",
+  "pt": "Dispositivos",
+  "ru": "Устройства"
+ },
+ "Étape": {
+  "en": "Step",
+  "it": "Fase",
+  "de": "Schritt",
+  "pt": "Etapa",
+  "ru": "Этап"
+ },
+ "Panier": {
+  "en": "Cart",
+  "it": "Carrello",
+  "de": "Warenkorb",
+  "pt": "Carrinho",
+  "ru": "Корзина"
+ },
+ "Paiement commencé": {
+  "en": "Checkout started",
+  "it": "Pagamento iniziato",
+  "de": "Kasse begonnen",
+  "pt": "Pagamento iniciado",
+  "ru": "Оформление начато"
+ },
+ "Recherches dans la boutique": {
+  "en": "Store searches",
+  "it": "Ricerche nel negozio",
+  "de": "Suchen im Shop",
+  "pt": "Pesquisas na loja",
+  "ru": "Поиск в магазине"
+ },
+ "Recherche": {
+  "en": "Search",
+  "it": "Ricerca",
+  "de": "Suche",
+  "pt": "Pesquisa",
+  "ru": "Поиск"
+ },
+ "Nombre": {
+  "en": "Count",
+  "it": "Numero",
+  "de": "Anzahl",
+  "pt": "Número",
+  "ru": "Количество"
+ },
+ "Résultat": {
+  "en": "Result",
+  "it": "Risultato",
+  "de": "Ergebnis",
+  "pt": "Resultado",
+  "ru": "Результат"
+ },
+ "Part": {
+  "en": "Share",
+  "it": "Quota",
+  "de": "Anteil",
+  "pt": "Participação",
+  "ru": "Доля"
+ },
+ "Dernières visites": {
+  "en": "Latest visits",
+  "it": "Ultime visite",
+  "de": "Letzte Besuche",
+  "pt": "Últimas visitas",
+  "ru": "Последние визиты"
+ },
+ "Heure": {
+  "en": "Time",
+  "it": "Ora",
+  "de": "Uhrzeit",
+  "pt": "Hora",
+  "ru": "Время"
+ },
+ "Durée": {
+  "en": "Duration",
+  "it": "Durata",
+  "de": "Dauer",
+  "pt": "Duração",
+  "ru": "Длительность"
+ },
+ "Page d’arrivée": {
+  "en": "Landing page",
+  "it": "Pagina di arrivo",
+  "de": "Einstiegsseite",
+  "pt": "Página de entrada",
+  "ru": "Страница входа"
+ },
+ "Produits vus": {
+  "en": "Products viewed",
+  "it": "Prodotti visti",
+  "de": "Angesehene Produkte",
+  "pt": "Produtos vistos",
+  "ru": "Просмотренные товары"
+ },
+ "Consultation": {
+  "en": "Browsing",
+  "it": "Navigazione",
+  "de": "Besuch",
+  "pt": "Navegação",
+  "ru": "Просмотр"
+ },
+ "Publicité": {
+  "en": "Advertising",
+  "it": "Pubblicità",
+  "de": "Werbung",
+  "pt": "Publicidade",
+  "ru": "Реклама"
+ },
+ "Réseau social": {
+  "en": "Social network",
+  "it": "Social network",
+  "de": "Soziales Netzwerk",
+  "pt": "Rede social",
+  "ru": "Соцсеть"
+ },
+ "E-mail": {
+  "en": "Email",
+  "it": "E-mail",
+  "de": "E-Mail",
+  "pt": "E-mail",
+  "ru": "Эл. почта"
+ },
+ "Site référent": {
+  "en": "Referring site",
+  "it": "Sito di provenienza",
+  "de": "Verweisende Website",
+  "pt": "Site de referência",
+  "ru": "Сайт-источник"
+ },
+ "Direct": {
+  "en": "Direct",
+  "it": "Diretto",
+  "de": "Direkt",
+  "pt": "Direto",
+  "ru": "Прямой"
+ },
+ "Accès direct": {
+  "en": "Direct access",
+  "it": "Accesso diretto",
+  "de": "Direktzugriff",
+  "pt": "Acesso direto",
+  "ru": "Прямой заход"
+ },
+ "Newsletter": {
+  "en": "Newsletter",
+  "it": "Newsletter",
+  "de": "Newsletter",
+  "pt": "Newsletter",
+  "ru": "Рассылка"
+ },
+ "Compte client": {
+  "en": "Customer account",
+  "it": "Account cliente",
+  "de": "Kundenkonto",
+  "pt": "Conta de cliente",
+  "ru": "Аккаунт клиента"
+ },
+ "SMS": {
+  "en": "SMS",
+  "it": "SMS",
+  "de": "SMS",
+  "pt": "SMS",
+  "ru": "SMS"
+ },
+ "Autre": {
+  "en": "Other",
+  "it": "Altro",
+  "de": "Sonstiges",
+  "pt": "Outro",
+  "ru": "Другое"
+ },
+ "Mobile": {
+  "en": "Mobile",
+  "it": "Mobile",
+  "de": "Mobil",
+  "pt": "Celular",
+  "ru": "Мобильный"
+ },
+ "Ordinateur": {
+  "en": "Desktop",
+  "it": "Computer",
+  "de": "Computer",
+  "pt": "Computador",
+  "ru": "Компьютер"
+ },
+ "Tablette": {
+  "en": "Tablet",
+  "it": "Tablet",
+  "de": "Tablet",
+  "pt": "Tablet",
+  "ru": "Планшет"
+ },
+ "Inconnu": {
+  "en": "Unknown",
+  "it": "Sconosciuto",
+  "de": "Unbekannt",
+  "pt": "Desconhecido",
+  "ru": "Неизвестно"
+ },
+ "{s} s": {
+  "en": "{s} s",
+  "it": "{s} s",
+  "de": "{s} s",
+  "pt": "{s} s",
+  "ru": "{s} с"
+ },
+ "{h} h {m} min": {
+  "en": "{h} h {m} min",
+  "it": "{h} h {m} min",
+  "de": "{h} Std. {m} Min.",
+  "pt": "{h} h {m} min",
+  "ru": "{h} ч {m} мин"
+ },
+ "{m} min {s} s": {
+  "en": "{m} min {s} s",
+  "it": "{m} min {s} s",
+  "de": "{m} Min. {s} s",
+  "pt": "{m} min {s} s",
+  "ru": "{m} мин {s} с"
+ },
+ "{count} visites": {
+  "en": "{count} visits",
+  "it": "{count} visite",
+  "de": "{count} Besuche",
+  "pt": "{count} visitas",
+  "ru": "Визитов: {count}"
+ },
+ "{count} par visite": {
+  "en": "{count} per visit",
+  "it": "{count} per visita",
+  "de": "{count} pro Besuch",
+  "pt": "{count} por visita",
+  "ru": "{count} за визит"
+ },
+ "Total : {time}": {
+  "en": "Total: {time}",
+  "it": "Totale: {time}",
+  "de": "Gesamt: {time}",
+  "pt": "Total: {time}",
+  "ru": "Всего: {time}"
+ },
+ "{count} vues de collections": {
+  "en": "{count} collection views",
+  "it": "{count} visualizzazioni di collezioni",
+  "de": "{count} Kollektionsaufrufe",
+  "pt": "{count} visualizações de coleções",
+  "ru": "Просмотров коллекций: {count}"
+ },
+ "{count} paniers": {
+  "en": "{count} carts",
+  "it": "{count} carrelli",
+  "de": "{count} Warenkörbe",
+  "pt": "{count} carrinhos",
+  "ru": "Корзин: {count}"
+ },
+ "{count} articles vendus": {
+  "en": "{count} items sold",
+  "it": "{count} articoli venduti",
+  "de": "{count} verkaufte Artikel",
+  "pt": "{count} itens vendidos",
+  "ru": "Продано товаров: {count}"
+ },
+ "Conversion : {rate}": {
+  "en": "Conversion: {rate}",
+  "it": "Conversione: {rate}",
+  "de": "Conversion: {rate}",
+  "pt": "Conversão: {rate}",
+  "ru": "Конверсия: {rate}"
+ },
+ "{count} retirées": {
+  "en": "{count} removed",
+  "it": "{count} rimossi",
+  "de": "{count} entfernt",
+  "pt": "{count} removidas",
+  "ru": "Снято: {count}"
+ },
+ "Pic : {label} ({count} visites)": {
+  "en": "Peak: {label} ({count} visits)",
+  "it": "Picco: {label} ({count} visite)",
+  "de": "Spitze: {label} ({count} Besuche)",
+  "pt": "Pico: {label} ({count} visitas)",
+  "ru": "Пик: {label} (визитов: {count})"
+ },
+ "Aucune donnée sur cette période.": {
+  "en": "No data for this period.",
+  "it": "Nessun dato per questo periodo.",
+  "de": "Keine Daten für diesen Zeitraum.",
+  "pt": "Nenhum dado neste período.",
+  "ru": "Нет данных за этот период."
+ },
+ "Aucune visite sur cette période.": {
+  "en": "No visits for this period.",
+  "it": "Nessuna visita in questo periodo.",
+  "de": "Keine Besuche in diesem Zeitraum.",
+  "pt": "Nenhuma visita neste período.",
+  "ru": "Нет визитов за этот период."
+ },
+ "Aucun achat sur cette période.": {
+  "en": "No purchases for this period.",
+  "it": "Nessun acquisto in questo periodo.",
+  "de": "Keine Käufe in diesem Zeitraum.",
+  "pt": "Nenhuma compra neste período.",
+  "ru": "Нет покупок за этот период."
+ },
+ "Aucun panier abandonné sur cette période.": {
+  "en": "No abandoned carts for this period.",
+  "it": "Nessun carrello abbandonato in questo periodo.",
+  "de": "Keine abgebrochenen Warenkörbe in diesem Zeitraum.",
+  "pt": "Nenhum carrinho abandonado neste período.",
+  "ru": "Нет брошенных корзин за этот период."
+ },
+ "Aucun abonnement sur cette période.": {
+  "en": "No subscriptions for this period.",
+  "it": "Nessuna iscrizione in questo periodo.",
+  "de": "Keine Abonnements in diesem Zeitraum.",
+  "pt": "Nenhuma inscrição neste período.",
+  "ru": "Нет подписок за этот период."
+ },
+ "Aucune recherche sur cette période.": {
+  "en": "No searches for this period.",
+  "it": "Nessuna ricerca in questo periodo.",
+  "de": "Keine Suchen in diesem Zeitraum.",
+  "pt": "Nenhuma pesquisa neste período.",
+  "ru": "Нет поисковых запросов за этот период."
+ },
+ "Aucune mention J’aime. Ajoutez le bloc Bouton J’aime à vos fiches produits.": {
+  "en": "No likes yet. Add the Like button block to your product pages.",
+  "it": "Nessun Mi piace. Aggiungi il blocco Pulsante Mi piace alle schede prodotto.",
+  "de": "Noch keine Likes. Fügen Sie den Block Like-Button zu Ihren Produktseiten hinzu.",
+  "pt": "Nenhuma curtida. Adicione o bloco Botão Curtir às páginas de produto.",
+  "ru": "Пока нет отметок. Добавьте блок «Кнопка Нравится» в карточки товаров."
+ },
+ "Audience indisponible : {error}": {
+  "en": "Audience unavailable: {error}",
+  "it": "Pubblico non disponibile: {error}",
+  "de": "Zielgruppe nicht verfügbar: {error}",
+  "pt": "Audiência indisponível: {error}",
+  "ru": "Аудитория недоступна: {error}"
+ },
+ "Mode démonstration : données de test locales. Dans Shopify, le suivi s’installe automatiquement à l’ouverture de l’application.": {
+  "en": "Demo mode: local test data. In Shopify, tracking installs automatically when the app opens.",
+  "it": "Modalità dimostrativa: dati di test locali. In Shopify il tracciamento si installa automaticamente all’apertura dell’app.",
+  "de": "Demomodus: lokale Testdaten. In Shopify wird das Tracking beim Öffnen der App automatisch installiert.",
+  "pt": "Modo demonstração: dados de teste locais. No Shopify, o rastreamento é instalado automaticamente ao abrir o aplicativo.",
+  "ru": "Демо-режим: локальные тестовые данные. В Shopify отслеживание устанавливается автоматически при открытии приложения."
+ },
+ "Suivi actif. Dernier événement reçu : {date}.": {
+  "en": "Tracking active. Last event received: {date}.",
+  "it": "Tracciamento attivo. Ultimo evento ricevuto: {date}.",
+  "de": "Tracking aktiv. Letztes Ereignis: {date}.",
+  "pt": "Rastreamento ativo. Último evento recebido: {date}.",
+  "ru": "Отслеживание активно. Последнее событие: {date}."
+ },
+ "Suivi installé. Les premières visites apparaîtront après le passage d’un visiteur sur la boutique.": {
+  "en": "Tracking installed. The first visits will appear once a visitor browses the store.",
+  "it": "Tracciamento installato. Le prime visite appariranno dopo il passaggio di un visitatore nel negozio.",
+  "de": "Tracking installiert. Die ersten Besuche erscheinen, sobald ein Besucher den Shop aufruft.",
+  "pt": "Rastreamento instalado. As primeiras visitas aparecerão quando um visitante passar pela loja.",
+  "ru": "Отслеживание установлено. Первые визиты появятся, когда посетитель зайдёт в магазин."
+ },
+ "Suivi non installé. Cliquez sur Installer le suivi.": {
+  "en": "Tracking not installed. Click Install tracking.",
+  "it": "Tracciamento non installato. Fai clic su Installa il tracciamento.",
+  "de": "Tracking nicht installiert. Klicken Sie auf Tracking installieren.",
+  "pt": "Rastreamento não instalado. Clique em Instalar rastreamento.",
+  "ru": "Отслеживание не установлено. Нажмите «Установить отслеживание»."
+ },
+ "Suivi des visiteurs actif.": {
+  "en": "Visitor tracking active.",
+  "it": "Tracciamento dei visitatori attivo.",
+  "de": "Besucher-Tracking aktiv.",
+  "pt": "Rastreamento de visitantes ativo.",
+  "ru": "Отслеживание посетителей активно."
+ },
+ "Suivi des visiteurs installé.": {
+  "en": "Visitor tracking installed.",
+  "it": "Tracciamento dei visitatori installato.",
+  "de": "Besucher-Tracking installiert.",
+  "pt": "Rastreamento de visitantes instalado.",
+  "ru": "Отслеживание посетителей установлено."
+ },
+ "Autorisations manquantes (write_pixels, read_customer_events) : déployez la configuration puis réouvrez l’application pour les accepter.": {
+  "en": "Missing permissions (write_pixels, read_customer_events): deploy the configuration, then reopen the app to accept them.",
+  "it": "Autorizzazioni mancanti (write_pixels, read_customer_events): distribuisci la configurazione e riapri l’app per accettarle.",
+  "de": "Fehlende Berechtigungen (write_pixels, read_customer_events): Konfiguration bereitstellen und die App erneut öffnen, um sie zu akzeptieren.",
+  "pt": "Permissões ausentes (write_pixels, read_customer_events): implante a configuração e reabra o aplicativo para aceitá-las.",
+  "ru": "Не хватает разрешений (write_pixels, read_customer_events): разверните конфигурацию и снова откройте приложение, чтобы принять их."
+ },
+ "Extension pixel non déployée : lancez « shopify app deploy ».": {
+  "en": "Pixel extension not deployed: run “shopify app deploy”.",
+  "it": "Estensione pixel non distribuita: esegui «shopify app deploy».",
+  "de": "Pixel-Erweiterung nicht bereitgestellt: Führen Sie „shopify app deploy“ aus.",
+  "pt": "Extensão de pixel não implantada: execute “shopify app deploy”.",
+  "ru": "Расширение пикселя не развернуто: выполните «shopify app deploy»."
+ },
+ "Mode démonstration : aucun pixel à installer.": {
+  "en": "Demo mode: no pixel to install.",
+  "it": "Modalità dimostrativa: nessun pixel da installare.",
+  "de": "Demomodus: kein Pixel zu installieren.",
+  "pt": "Modo demonstração: nenhum pixel para instalar.",
+  "ru": "Демо-режим: пиксель устанавливать не нужно."
+ },
+ "Panier abandonné : articles ajoutés sans achat après {minutes} min d’inactivité. Temps passé : temps de lecture mesuré par l’extension de thème, sinon écart entre la première et la dernière page. Données anonymes conservées {days} jours.": {
+  "en": "Abandoned cart: items added without purchase after {minutes} min of inactivity. Time spent: reading time measured by the theme extension, otherwise the gap between the first and last page. Anonymous data kept for {days} days.",
+  "it": "Carrello abbandonato: articoli aggiunti senza acquisto dopo {minutes} min di inattività. Tempo trascorso: tempo di lettura misurato dall’estensione del tema, altrimenti intervallo tra la prima e l’ultima pagina. Dati anonimi conservati {days} giorni.",
+  "de": "Abgebrochener Warenkorb: Artikel ohne Kauf nach {minutes} Min. Inaktivität. Verweildauer: von der Theme-Erweiterung gemessene Lesezeit, sonst Abstand zwischen erster und letzter Seite. Anonyme Daten werden {days} Tage gespeichert.",
+  "pt": "Carrinho abandonado: itens adicionados sem compra após {minutes} min de inatividade. Tempo gasto: tempo de leitura medido pela extensão do tema, senão o intervalo entre a primeira e a última página. Dados anônimos mantidos por {days} dias.",
+  "ru": "Брошенная корзина: товары добавлены без покупки после {minutes} мин бездействия. Время на сайте: время чтения по расширению темы, иначе интервал между первой и последней страницей. Анонимные данные хранятся {days} дн."
+ },
+ "Pages": {
+  "en": "Pages",
+  "it": "Pagine",
+  "de": "Seiten",
+  "pt": "Páginas",
+  "ru": "Страницы"
+ },
+ "Route inconnue.": {
+  "en": "Unknown route.",
+  "it": "Percorso sconosciuto.",
+  "de": "Unbekannte Route.",
+  "pt": "Rota desconhecida.",
+  "ru": "Неизвестный маршрут."
+ },
+ "Évolution des visiteurs": {
+  "en": "Visitor trend",
+  "it": "Andamento dei visitatori",
+  "de": "Besucherentwicklung",
+  "pt": "Evolução dos visitantes",
+  "ru": "Динамика посетителей"
+ },
+ "Jours de la semaine": {
+  "en": "Days of the week",
+  "it": "Giorni della settimana",
+  "de": "Wochentage",
+  "pt": "Dias da semana",
+  "ru": "Дни недели"
+ },
+ "Pas de données précédentes": {
+  "en": "No previous data",
+  "it": "Nessun dato precedente",
+  "de": "Keine Vergleichsdaten",
+  "pt": "Sem dados anteriores",
+  "ru": "Нет данных для сравнения"
+ },
+ "contre {value}": {
+  "en": "vs {value}",
+  "it": "contro {value}",
+  "de": "gegenüber {value}",
+  "pt": "contra {value}",
+  "ru": "против {value}"
+ },
+ "Période actuelle": {
+  "en": "Current period",
+  "it": "Periodo attuale",
+  "de": "Aktueller Zeitraum",
+  "pt": "Período atual",
+  "ru": "Текущий период"
+ },
+ "Période précédente": {
+  "en": "Previous period",
+  "it": "Periodo precedente",
+  "de": "Vorheriger Zeitraum",
+  "pt": "Período anterior",
+  "ru": "Предыдущий период"
+ },
+ "Période précédente incomplète : les visites sont conservées {days} jours.": {
+  "en": "Previous period incomplete: visits are kept for {days} days.",
+  "it": "Periodo precedente incompleto: le visite sono conservate {days} giorni.",
+  "de": "Vorheriger Zeitraum unvollständig: Besuche werden {days} Tage gespeichert.",
+  "pt": "Período anterior incompleto: as visitas são mantidas por {days} dias.",
+  "ru": "Предыдущий период неполный: визиты хранятся {days} дн."
+ },
+ "Visiteurs : {cur} sur la période actuelle contre {prev} sur la période précédente.": {
+  "en": "Visitors: {cur} in the current period vs {prev} in the previous period.",
+  "it": "Visitatori: {cur} nel periodo attuale contro {prev} nel periodo precedente.",
+  "de": "Besucher: {cur} im aktuellen Zeitraum gegenüber {prev} im vorherigen Zeitraum.",
+  "pt": "Visitantes: {cur} no período atual contra {prev} no período anterior.",
+  "ru": "Посетители: {cur} за текущий период против {prev} за предыдущий."
+ },
+ "{count} visiteurs · {visits} visites": {
+  "en": "{count} visitors · {visits} visits",
+  "it": "{count} visitatori · {visits} visite",
+  "de": "{count} Besucher · {visits} Besuche",
+  "pt": "{count} visitantes · {visits} visitas",
+  "ru": "Посетителей: {count} · визитов: {visits}"
+ },
+ "{count} visiteurs": {
+  "en": "{count} visitors",
+  "it": "{count} visitatori",
+  "de": "{count} Besucher",
+  "pt": "{count} visitantes",
+  "ru": "Посетителей: {count}"
+ },
+ "Simuler une baisse d’audience": {
+  "en": "Simulate an audience drop",
+  "it": "Simula un calo del pubblico",
+  "de": "Besucherrückgang simulieren",
+  "pt": "Simular queda de audiência",
+  "ru": "Смоделировать падение аудитории"
+ },
+ "Baisse des visiteurs : −{percent} par rapport à la période précédente": {
+  "en": "Visitors down −{percent} vs the previous period",
+  "it": "Visitatori in calo: −{percent} rispetto al periodo precedente",
+  "de": "Besucherrückgang: −{percent} gegenüber dem vorherigen Zeitraum",
+  "pt": "Queda de visitantes: −{percent} em relação ao período anterior",
+  "ru": "Падение посетителей: −{percent} по сравнению с предыдущим периодом"
+ },
+ "{current} visiteurs contre {previous} sur la période précédente, soit {lost} de moins. Seuil d’alerte : baisse de {threshold} %.": {
+  "en": "{current} visitors vs {previous} in the previous period, {lost} fewer. Alert threshold: {threshold} % drop.",
+  "it": "{current} visitatori contro {previous} nel periodo precedente, {lost} in meno. Soglia di avviso: calo del {threshold} %.",
+  "de": "{current} Besucher gegenüber {previous} im vorherigen Zeitraum, also {lost} weniger. Warnschwelle: Rückgang um {threshold} %.",
+  "pt": "{current} visitantes contra {previous} no período anterior, {lost} a menos. Limite de alerta: queda de {threshold} %.",
+  "ru": "Посетителей: {current} против {previous} за предыдущий период, на {lost} меньше. Порог оповещения: падение на {threshold} %."
+ },
+ "Principales baisses par provenance :": {
+  "en": "Biggest drops by source:",
+  "it": "Cali principali per provenienza:",
+  "de": "Größte Rückgänge nach Herkunft:",
+  "pt": "Maiores quedas por origem:",
+  "ru": "Наибольшее падение по источникам:"
+ },
+ "Vérifiez les campagnes en pause ou épuisées, les liens des publicités et le suivi de la boutique.": {
+  "en": "Check for paused or exhausted campaigns, ad links and store tracking.",
+  "it": "Controlla le campagne in pausa o esaurite, i link degli annunci e il tracciamento del negozio.",
+  "de": "Prüfen Sie pausierte oder ausgeschöpfte Kampagnen, die Anzeigenlinks und das Shop-Tracking.",
+  "pt": "Verifique campanhas pausadas ou esgotadas, os links dos anúncios e o rastreamento da loja.",
+  "ru": "Проверьте приостановленные или исчерпанные кампании, ссылки в объявлениях и отслеживание магазина."
+ },
+ "Voir l’évolution": {
+  "en": "View trend",
+  "it": "Vedi l’andamento",
+  "de": "Entwicklung ansehen",
+  "pt": "Ver evolução",
+  "ru": "Посмотреть динамику"
+ },
+ "Masquer l’alerte": {
+  "en": "Dismiss alert",
+  "it": "Nascondi avviso",
+  "de": "Warnung ausblenden",
+  "pt": "Ocultar alerta",
+  "ru": "Скрыть оповещение"
+ }
+}

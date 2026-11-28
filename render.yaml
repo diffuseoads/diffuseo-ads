@@ -1,0 +1,26 @@
+# Render Blueprint : New > Blueprint > choisir ce dépôt. Renseignez ensuite les variables "sync: false".
+services:
+  - type: web
+    name: diffuseo-ads
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: APP_URL
+        sync: false
+      - key: APP_ENCRYPTION_KEY
+        sync: false
+      - key: SHOPIFY_API_KEY
+        sync: false
+      - key: SHOPIFY_API_SECRET
+        sync: false
+      - key: APP_PUBLISHER
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false

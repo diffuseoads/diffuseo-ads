@@ -1,0 +1,27 @@
+# fly launch --no-deploy ; fly volumes create data --size 1 ; fly secrets set APP_URL=... SHOPIFY_API_KEY=... ; fly deploy
+app = "diffuseo-ads"
+primary_region = "cdg"
+
+[build]
+
+[env]
+  HOST = "0.0.0.0"
+  PORT = "8080"
+  DATA_DIR = "/data"
+
+[mounts]
+  source = "data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"

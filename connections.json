@@ -1,0 +1,21 @@
+{
+  "base_url": "http://127.0.0.1:8765",
+  "meta": {
+    "client_id": "",
+    "version": ""
+  },
+  "google": {
+    "client_id": "",
+    "version": "v26"
+  },
+  "tiktok": {
+    "client_id": "",
+    "authorization_url": "https://business-api.tiktok.com/portal/auth"
+  },
+  "microsoft": {
+    "client_id": ""
+  },
+  "pinterest": {
+    "client_id": ""
+  }
+}

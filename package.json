@@ -1,0 +1,14 @@
+{
+  "name": "diffuseo-ads",
+  "private": true,
+  "license": "UNLICENSED",
+  "workspaces": ["extensions/*"],
+  "scripts": {
+    "predeploy": "python verifier_soumission.py --deploy",
+    "deploy": "shopify app deploy",
+    "info": "shopify app info"
+  },
+  "devDependencies": {
+    "@shopify/cli": "^3.80.0"
+  }
+}

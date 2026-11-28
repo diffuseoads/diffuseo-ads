@@ -1,0 +1,351 @@
+"""Publication réelle des campagnes Meta (Facebook et Instagram) via la Marketing API.
+
+Parcours : image -> campagne (budget quotidien de campagne) -> ensemble de publicités -> création -> publicité.
+Tout est créé EN PAUSE : aucune dépense tant que le marchand n'a pas cliqué sur « Activer ».
+
+- Autorisations Meta nécessaires : ads_management (création), ads_read (résultats), pages_show_list et
+  pages_read_engagement (choix de la Page Facebook qui signe l'annonce). Elles exigent la revue d'application Meta
+  avant l'ouverture au public ; en mode développement, elles fonctionnent pour les administrateurs de l'app Meta.
+- Objectif pris en charge : Visites du site (OUTCOME_TRAFFIC, optimisation des clics sur le lien).
+- UE : les champs bénéficiaire / payeur (DSA) sont obligatoires et transmis quand un pays de l'UE est ciblé.
+- Les résultats affichés proviennent de l'API Insights de Meta (aucune valeur simulée).
+"""
+import base64
+import binascii
+import json
+import re
+import time
+from urllib.error import HTTPError
+from urllib.parse import urlencode, urlsplit
+
+import app_config as cfg
+import connectors
+import store
+from shopify_catalog import authenticate
+
+GRAPH = 'https://graph.facebook.com/'
+MAX_IMAGE_BYTES = 4 * 1024 * 1024
+MAX_BODY = 6 * 1024 * 1024
+MIN_DAILY_CENTS = 100       # 1,00 par jour : minimum de l'app, Meta peut exiger davantage
+MAX_DAILY_CENTS = 1000000   # garde-fou contre une faute de frappe (10 000 par jour)
+OBJECTIVES = {'traffic': ('OUTCOME_TRAFFIC', 'LINK_CLICKS')}
+CTA = {'traffic': 'LEARN_MORE', 'sales': 'SHOP_NOW'}
+PLACEMENTS = ('facebook', 'instagram')
+# Devises sans sous-unité : Meta attend le montant en unités entières.
+ZERO_DECIMAL = {'JPY', 'KRW', 'CLP', 'VND', 'ISK', 'HUF', 'TWD', 'COP', 'IDR', 'PYG', 'CRC', 'UGX'}
+# Pays de l'UE et territoires associés (DSA) : bénéficiaire et payeur obligatoires.
+DSA_COUNTRIES = set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE '
+                    'GF GP MQ YT RE MF AX IC'.split())
+COUNTRY = re.compile(r'[A-Z]{2}')
+META_ID = re.compile(r'\d{1,30}')
+FIELDS_INSIGHTS = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,cpc,account_currency'
+
+
+class MetaError(Exception):
+    """Erreur présentable au marchand (message déjà rédigé)."""
+
+    def __init__(self, message, status=400):
+        super().__init__(message)
+        self.status = status
+
+
+def version():
+    return connectors.param('meta', 'version')
+
+
+def call(token, method, path, fields=None):
+    """Appel Graph API. POST : champs encodés en formulaire (objets JSON sérialisés)."""
+    url = GRAPH + version() + '/' + path.lstrip('/')
+    headers = {'Authorization': 'Bearer ' + token}
+    if method == 'GET':
+        if fields:
+            url += '?' + urlencode(fields)
+        return connectors.request_json(url, headers=headers)
+    data = urlencode({k: (json.dumps(v) if isinstance(v, (dict, list)) else str(v))
+                      for k, v in (fields or {}).items()}).encode()
+    headers['Content-Type'] = 'application/x-www-form-urlencoded'
+    return connectors.request_json(url, data, headers, method)
+
+
+def explain(error):
+    """Traduit une erreur Meta en message clair pour le marchand."""
+    if isinstance(error, MetaError):
+        return error
+    if isinstance(error, HTTPError):
+        body = getattr(error, 'body', None) or {}
+        detail = body.get('error') if isinstance(body, dict) else None
+        detail = detail if isinstance(detail, dict) else {}
+        code = detail.get('code')
+        if code in (102, 190) or error.code == 401:
+            return MetaError('Accès Meta expiré ou révoqué : reconnectez Meta dans Comptes publicitaires.', 409)
+        if code in (10, 200, 294) or (isinstance(code, int) and 200 <= code < 300):
+            return MetaError('Autorisation Meta insuffisante : reconnectez Meta et acceptez la gestion des '
+                             'publicités (ads_management) et l’accès aux Pages.', 403)
+        if code in (4, 17, 32, 613, 80004):
+            return MetaError('Meta limite temporairement les demandes. Réessayez dans quelques minutes.', 429)
+        message = detail.get('error_user_msg') or detail.get('message') or ''
+        title = detail.get('error_user_title') or ''
+        text = ' — '.join(part for part in (title, message) if part)[:400]
+        return MetaError('Meta a refusé la demande' + (' : ' + text if text else '.'), 502)
+    if isinstance(error, OSError):
+        return MetaError('Meta est momentanément injoignable. Réessayez dans un instant.', 502)
+    return MetaError('Réponse inattendue de Meta.', 502)
+
+
+def connection(shop):
+    """Retourne (jeton, compte publicitaire act_…, devise) ou lève MetaError."""
+    if not connectors.configured('meta'):
+        raise MetaError('Meta n’est pas configuré sur le serveur.', 409)
+    token = connectors.valid_token(shop, 'meta')
+    conn = store.get_connection(shop, 'meta')
+    if not token or not conn:
+        raise MetaError('Connectez Meta dans Comptes publicitaires.', 409)
+    account = next((a for a in conn['accounts'] if a['id'] == conn['selected']), None)
+    if not account:
+        raise MetaError('Choisissez le compte publicitaire Meta à utiliser.', 409)
+    account_id = account['id'] if account['id'].startswith('act_') else 'act_' + account['id']
+    return token, account_id, (account.get('currency') or 'EUR').upper()
+
+
+def list_pages(token):
+    pages, url_fields = [], {'fields': 'id,name', 'limit': 100}
+    data = call(token, 'GET', 'me/accounts', url_fields)
+    for _ in range(connectors.MAX_PAGES):
+        pages += [{'id': p['id'], 'name': p.get('name') or p['id']} for p in data.get('data', []) if 'id' in p]
+        nxt = (data.get('paging') or {}).get('next')
+        if not nxt or not nxt.startswith(GRAPH):
+            break
+        data = connectors.request_json(nxt, headers={'Authorization': 'Bearer ' + token})
+    return pages
+
+
+def amount_for(currency, cents):
+    return cents // 100 if currency in ZERO_DECIMAL else cents
+
+
+def decode_image(raw):
+    """Image envoyée par le navigateur (data URL ou base64) : JPEG ou PNG, 4 Mo maximum."""
+    if not isinstance(raw, str) or not raw:
+        raise MetaError('Ajoutez une photo du produit (JPEG ou PNG) pour créer l’annonce.')
+    if raw.startswith('data:'):
+        raw = raw.split(',', 1)[-1]
+    try:
+        data = base64.b64decode(raw, validate=True)
+    except (binascii.Error, ValueError):
+        raise MetaError('Image illisible.') from None
+    if len(data) > MAX_IMAGE_BYTES:
+        raise MetaError('Image trop lourde (4 Mo maximum).')
+    if not (data.startswith(b'\xff\xd8\xff') or data.startswith(b'\x89PNG\r\n\x1a\n')):
+        raise MetaError('Format d’image non pris en charge : utilisez JPEG ou PNG.')
+    return data
+
+
+def clean_text(value, limit, label, required=True):
+    text = value.strip() if isinstance(value, str) else ''
+    text = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', text)
+    if required and not text:
+        raise MetaError(f'{label} : champ obligatoire.')
+    return text[:limit]
+
+
+def validate(body):
+    """Contrôle la demande de campagne et retourne une spécification normalisée."""
+    if not isinstance(body, dict):
+        raise MetaError('Demande invalide.')
+    objective = body.get('objective')
+    if objective not in OBJECTIVES:
+        raise MetaError('La publication automatique sur Meta est disponible pour l’objectif « Visites du site ».')
+    page_id = str(body.get('page_id') or '')
+    if not META_ID.fullmatch(page_id):
+        raise MetaError('Choisissez la Page Facebook qui publiera l’annonce.')
+    try:
+        cents = int(body.get('budget_cents'))
+    except (TypeError, ValueError):
+        raise MetaError('Budget quotidien invalide.') from None
+    if not MIN_DAILY_CENTS <= cents <= MAX_DAILY_CENTS:
+        raise MetaError('Budget quotidien hors limites.')
+    countries = body.get('countries')
+    if (not isinstance(countries, list) or not 1 <= len(countries) <= 25
+            or not all(isinstance(c, str) and COUNTRY.fullmatch(c) for c in countries)):
+        raise MetaError('Choisissez au moins un pays de diffusion.')
+    placements = body.get('placements') or list(PLACEMENTS)
+    if not isinstance(placements, list) or not placements or any(p not in PLACEMENTS for p in placements):
+        raise MetaError('Choisissez Facebook, Instagram ou les deux.')
+    link = clean_text(body.get('link'), 1000, 'Lien de destination')
+    parsed = urlsplit(link)
+    if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password:
+        raise MetaError('Le lien de destination doit être une adresse HTTPS.')
+    spec = {
+        'objective': objective, 'page_id': page_id, 'cents': cents, 'countries': sorted(set(countries)),
+        'placements': sorted(set(placements)), 'link': link,
+        'title': clean_text(body.get('title'), 255, 'Titre'),
+        'message': clean_text(body.get('message'), 2000, 'Texte de l’annonce'),
+        'description': clean_text(body.get('description'), 255, 'Description', required=False),
+        'image': decode_image(body.get('image_data')),
+        'beneficiary': clean_text(body.get('beneficiary'), 512, 'Bénéficiaire', required=False),
+        'payor': clean_text(body.get('payor'), 512, 'Payeur', required=False),
+    }
+    spec['dsa'] = bool(DSA_COUNTRIES.intersection(spec['countries']))
+    if spec['dsa'] and not spec['beneficiary']:
+        raise MetaError('Ciblage dans l’Union européenne : indiquez le bénéficiaire de la publicité '
+                        '(nom de votre entreprise ou de votre marque).')
+    spec['payor'] = spec['payor'] or spec['beneficiary']
+    spec['name'] = ('Diffuséo · ' + spec['title'])[:120]
+    return spec
+
+
+def create_campaign(shop, body):
+    """Crée campagne, ensemble, création et publicité EN PAUSE. Supprime la campagne si une étape échoue."""
+    spec = validate(body)
+    token, account, currency = connection(shop)
+    objective, goal = OBJECTIVES[spec['objective']]
+    campaign_id = None
+    try:
+        images = call(token, 'POST', f'{account}/adimages',
+                      {'bytes': base64.b64encode(spec['image']).decode('ascii')})
+        image_hash = next(iter((images.get('images') or {}).values()), {}).get('hash')
+        if not image_hash:
+            raise MetaError('Meta n’a pas accepté l’image.', 502)
+        campaign_id = call(token, 'POST', f'{account}/campaigns', {
+            'name': spec['name'], 'objective': objective, 'status': 'PAUSED', 'special_ad_categories': [],
+            'buying_type': 'AUCTION', 'daily_budget': amount_for(currency, spec['cents']),
+            'bid_strategy': 'LOWEST_COST_WITHOUT_CAP'})['id']
+        targeting = {'geo_locations': {'countries': spec['countries']}, 'age_min': 18,
+                     'publisher_platforms': spec['placements'],
+                     'targeting_automation': {'advantage_audience': 0}}
+        adset_fields = {'name': spec['name'] + ' · ensemble', 'campaign_id': campaign_id, 'status': 'PAUSED',
+                        'billing_event': 'IMPRESSIONS', 'optimization_goal': goal, 'destination_type': 'WEBSITE',
+                        'targeting': targeting}
+        if spec['dsa']:
+            adset_fields.update(dsa_beneficiary=spec['beneficiary'], dsa_payor=spec['payor'])
+        adset_id = call(token, 'POST', f'{account}/adsets', adset_fields)['id']
+        link_data = {'link': spec['link'], 'message': spec['message'], 'name': spec['title'],
+                     'image_hash': image_hash,
+                     'call_to_action': {'type': CTA.get(spec['objective'], 'LEARN_MORE'),
+                                        'value': {'link': spec['link']}}}
+        if spec['description']:
+            link_data['description'] = spec['description']
+        creative_id = call(token, 'POST', f'{account}/adcreatives', {
+            'name': spec['name'] + ' · création',
+            'object_story_spec': {'page_id': spec['page_id'], 'link_data': link_data}})['id']
+        ad_id = call(token, 'POST', f'{account}/ads', {
+            'name': spec['name'], 'adset_id': adset_id, 'status': 'PAUSED',
+            'creative': {'creative_id': creative_id}})['id']
+    except Exception as error:  # nettoyage : ne laisse pas de campagne incomplète chez Meta
+        if campaign_id:
+            try:
+                call(token, 'POST', campaign_id, {'status': 'DELETED'})
+            except Exception:  # noqa: BLE001 - le nettoyage ne doit pas masquer l'erreur d'origine
+                pass
+        if isinstance(error, (MetaError, HTTPError, OSError, KeyError, TypeError, ValueError, StopIteration)):
+            raise explain(error) from None
+        raise
+    record = {'provider': 'meta', 'campaign_id': campaign_id, 'adset_id': adset_id, 'ad_id': ad_id,
+              'creative_id': creative_id, 'account': account, 'name': spec['name'], 'status': 'PAUSED',
+              'currency': currency, 'daily_cents': spec['cents'], 'countries': spec['countries'],
+              'placements': spec['placements'], 'link': spec['link'], 'created_at': time.time()}
+    store.save_campaign(shop, record)
+    return record
+
+
+def set_status(shop, campaign_id, status):
+    record = store.get_campaign(shop, 'meta', campaign_id)
+    if not record:
+        raise MetaError('Campagne introuvable pour cette boutique.', 404)
+    token, _, _ = connection(shop)
+    try:
+        if status == 'ACTIVE':  # l'ensemble et la publicité doivent aussi être actifs pour diffuser
+            for object_id in (record['ad_id'], record['adset_id'], record['campaign_id']):
+                call(token, 'POST', object_id, {'status': 'ACTIVE'})
+        else:
+            call(token, 'POST', record['campaign_id'], {'status': 'PAUSED'})
+    except (HTTPError, OSError, KeyError, TypeError, ValueError) as error:
+        raise explain(error) from None
+    store.update_campaign_status(shop, 'meta', campaign_id, status)
+    return {**record, 'status': status}
+
+
+def _number(value, cast=float):
+    try:
+        return cast(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def insights(shop, campaign_id):
+    """Résultats réels (Meta Insights). Les mesures indisponibles valent None, pas 0."""
+    record = store.get_campaign(shop, 'meta', campaign_id)
+    if not record:
+        raise MetaError('Campagne introuvable pour cette boutique.', 404)
+    token, _, _ = connection(shop)
+    try:
+        state = call(token, 'GET', record['campaign_id'], {'fields': 'effective_status,status'})
+        data = call(token, 'GET', record['campaign_id'] + '/insights',
+                    {'fields': FIELDS_INSIGHTS, 'date_preset': 'maximum'}).get('data') or []
+    except (HTTPError, OSError, KeyError, TypeError, ValueError) as error:
+        raise explain(error) from None
+    row = data[0] if data else {}
+    return {
+        'campaign_id': record['campaign_id'], 'name': record['name'], 'status': record['status'],
+        'effective_status': state.get('effective_status'), 'currency': row.get('account_currency') or record['currency'],
+        'has_data': bool(data), 'spend': _number(row.get('spend')), 'impressions': _number(row.get('impressions'), int),
+        'reach': _number(row.get('reach'), int), 'clicks': _number(row.get('inline_link_clicks') or row.get('clicks'), int),
+        'ctr': _number(row.get('ctr')), 'cpc': _number(row.get('cpc')), 'fetched_at': time.time(),
+        'manager_url': 'https://adsmanager.facebook.com/adsmanager/manage/campaigns?act='
+                       + record['account'].removeprefix('act_') + '&selected_campaign_ids=' + record['campaign_id'],
+    }
+
+
+def _read_body(handler):
+    try:
+        size = int(handler.headers.get('Content-Length', '0'))
+    except ValueError:
+        return None
+    if not 0 < size <= MAX_BODY:
+        return None
+    try:
+        return json.loads(handler.rfile.read(size))
+    except (ValueError, UnicodeError):
+        return None
+
+
+def route(handler, method):
+    path = urlsplit(handler.path).path
+    if not path.startswith('/api/campaigns'):
+        return False
+    if method == 'POST' and handler.headers.get('Origin') not in (None, cfg.BASE_URL):
+        handler.error_json(403, 'Origine non autorisée.')
+        return True
+    shop, _ = authenticate(handler)
+    if not shop:
+        handler.error_json(401, 'Session Shopify invalide ou expirée.')
+        return True
+    try:
+        if path == '/api/campaigns' and method == 'GET':
+            payload = {'campaigns': store.list_campaigns(shop), 'meta_ready': connectors.configured('meta')}
+        elif path == '/api/campaigns/meta/pages' and method == 'GET':
+            token, _, _ = connection(shop)
+            try:
+                payload = {'pages': list_pages(token)}
+            except (HTTPError, OSError, KeyError, TypeError, ValueError) as error:
+                raise explain(error) from None
+        elif path == '/api/campaigns/meta' and method == 'POST':
+            body = _read_body(handler)
+            if body is None:
+                raise MetaError('Demande invalide ou trop volumineuse.', 413)
+            payload = {'campaign': create_campaign(shop, body)}
+        else:
+            match = re.fullmatch(r'/api/campaigns/meta/(\d{1,30})/(activate|pause|insights)', path)
+            if not match or (match.group(2) == 'insights') != (method == 'GET') or method not in ('GET', 'POST'):
+                handler.error_json(404, 'Route inconnue.')
+                return True
+            campaign_id, action = match.groups()
+            if action == 'insights':
+                payload = insights(shop, campaign_id)
+            else:
+                payload = {'campaign': set_status(shop, campaign_id, 'ACTIVE' if action == 'activate' else 'PAUSED')}
+    except MetaError as error:
+        handler.error_json(error.status, str(error))
+        return True
+    handler.reply(200, json.dumps(payload, ensure_ascii=False).encode(), 'application/json')
+    return True

@@ -1,0 +1,142 @@
+"""Pages publiques demandées par la fiche Shopify App Store : politique de confidentialité et support.
+
+URL à saisir dans le Partner Dashboard :
+  - Politique de confidentialité : APP_URL/privacy   (alias /confidentialite)
+  - Support                       : APP_URL/support
+
+Variables : APP_PUBLISHER (nom de l'éditeur), SUPPORT_EMAIL (adresse de contact).
+Le texte décrit le fonctionnement réel du code (aucune donnée nominative, pas d'adresse IP stockée).
+Faites-le relire avant publication : il ne remplace pas un avis juridique.
+"""
+import html
+from urllib.parse import parse_qs, urlsplit
+
+import app_config as cfg
+
+PUBLISHER = cfg.env('APP_PUBLISHER') or 'L’éditeur de Diffuséo Ads'
+SUPPORT_EMAIL = cfg.env('SUPPORT_EMAIL')
+UPDATED = '28/11/2026'
+
+
+def _retention():
+    try:
+        import analytics
+        return analytics.RETENTION_DAYS
+    except Exception:  # pragma: no cover
+        return 90
+
+
+TEXT = {
+    'fr': {
+        'privacy_title': 'Politique de confidentialité',
+        'support_title': 'Support',
+        'updated': 'Mise à jour : {date}',
+        'privacy': [
+            ('Responsable', '{publisher} édite l’application Diffuséo Ads pour les boutiques Shopify. '
+                            'Le marchand qui installe l’application reste responsable du traitement des données de ses visiteurs ; '
+                            '{publisher} agit comme sous-traitant.'),
+            ('Données du marchand', 'Nom de domaine de la boutique, jeton d’accès Shopify, forfait choisi et date de début '
+                                     'd’essai. Les accès aux régies publicitaires (Meta, Google, TikTok, Microsoft, Pinterest) '
+                                     'sont chiffrés sur le serveur et servent uniquement aux fonctions demandées par le marchand.'),
+            ('Campagnes Meta', 'Quand le marchand publie une campagne Facebook ou Instagram, Diffuséo Ads envoie à Meta '
+                               'le texte, l’image, le lien, le budget, les pays ciblés et le bénéficiaire indiqués, puis '
+                               'conserve les identifiants de la campagne pour l’activer, la mettre en pause et afficher ses '
+                               'résultats agrégés (dépenses, impressions, clics). Aucune donnée de visiteur n’est envoyée à Meta.'),
+            ('Données des visiteurs', 'Avec l’accord du visiteur (bannière de consentement Shopify, catégorie mesure d’audience), '
+                                       'le pixel enregistre des données anonymes : pages, collections et produits consultés, '
+                                       'panier, achat, source de visite, pays et ville estimés. Aucun nom, e-mail, téléphone, '
+                                       'adresse postale ni adresse IP n’est conservé. L’adresse IP sert seulement à estimer la '
+                                       'ville au moment de la visite puis n’est pas stockée.'),
+            ('Durée de conservation', 'Les visites sont supprimées après {retention} jours. Toutes les données de la boutique '
+                                       'sont effacées à la désinstallation, sauf la date de début d’essai gratuit, effacée à la '
+                                       'demande de suppression de Shopify (48 heures après la désinstallation).'),
+            ('Partage', 'Aucune vente ni location de données. La facturation est assurée par Shopify. '
+                        'L’hébergeur du serveur traite les données pour le compte de {publisher}.'),
+            ('Vos droits', 'Les demandes d’accès et d’effacement transmises par Shopify sont traitées automatiquement. '
+                           'Vous pouvez aussi écrire à {contact}.'),
+        ],
+        'support': [
+            ('Contact', 'Écrivez à {contact}. Réponse sous 2 jours ouvrés, sous 24 heures avec le forfait Business.'),
+            ('Forfait', 'Changez ou résiliez votre forfait à tout moment depuis la section Forfait de l’application. '
+                        'Les frais sont facturés par Shopify.'),
+            ('Suivi des visiteurs', 'Le pixel s’installe à l’ouverture de l’application. Activez ensuite l’intégration '
+                                    'Diffuséo Ads dans l’éditeur de thème (Applications intégrées).'),
+        ],
+        'no_contact': 'l’adresse de support indiquée dans la fiche de l’application',
+    },
+    'en': {
+        'privacy_title': 'Privacy policy',
+        'support_title': 'Support',
+        'updated': 'Last updated: {date}',
+        'privacy': [
+            ('Controller', '{publisher} publishes the Diffuséo Ads app for Shopify stores. The merchant who installs the app '
+                           'remains the controller of their visitors’ data; {publisher} acts as a processor.'),
+            ('Merchant data', 'Store domain, Shopify access token, selected plan and free-trial start date. Access to ad '
+                              'platforms (Meta, Google, TikTok, Microsoft, Pinterest) is encrypted on the server and used only '
+                              'for the features the merchant requests.'),
+            ('Meta campaigns', 'When the merchant publishes a Facebook or Instagram campaign, Diffuséo Ads sends Meta the '
+                               'text, image, link, budget, target countries and beneficiary entered, then stores the campaign '
+                               'IDs to activate it, pause it and show its aggregated results (spend, impressions, clicks). '
+                               'No visitor data is sent to Meta.'),
+            ('Visitor data', 'With the visitor’s consent (Shopify consent banner, analytics category), the pixel records '
+                             'anonymous data: pages, collections and products viewed, cart, purchase, traffic source, estimated '
+                             'country and city. No name, email, phone number, postal address or IP address is stored. The IP '
+                             'address is only used to estimate the city at the time of the visit and is not stored.'),
+            ('Retention', 'Visits are deleted after {retention} days. All store data is erased when the app is uninstalled, '
+                          'except the free-trial start date, which is erased on Shopify’s shop deletion request (48 hours '
+                          'after uninstall).'),
+            ('Sharing', 'Data is never sold or rented. Billing is handled by Shopify. The server host processes data on '
+                        'behalf of {publisher}.'),
+            ('Your rights', 'Access and erasure requests sent by Shopify are processed automatically. You can also write to '
+                            '{contact}.'),
+        ],
+        'support': [
+            ('Contact', 'Write to {contact}. Reply within 2 business days, within 24 hours on the Business plan.'),
+            ('Plan', 'Change or cancel your plan at any time from the Plan section of the app. Charges are billed by Shopify.'),
+            ('Visitor tracking', 'The pixel is installed when you open the app. Then enable the Diffuséo Ads embed in the '
+                                 'theme editor (App embeds).'),
+        ],
+        'no_contact': 'the support address shown on the app listing',
+    },
+}
+
+
+def _language(handler):
+    query = parse_qs(urlsplit(handler.path).query)
+    wanted = (query.get('lang') or query.get('locale') or [''])[0][:2].lower()
+    if wanted in TEXT:
+        return wanted
+    accept = (handler.headers.get('Accept-Language') or '').lower()
+    return 'fr' if accept.startswith('fr') else 'en'
+
+
+def render(kind, lang):
+    t = TEXT[lang]
+    contact = (f'<a href="mailto:{html.escape(SUPPORT_EMAIL)}">{html.escape(SUPPORT_EMAIL)}</a>'
+               if SUPPORT_EMAIL else html.escape(t['no_contact']))
+    values = {'publisher': html.escape(PUBLISHER), 'retention': _retention(), 'date': UPDATED}
+    title = t[f'{kind}_title']
+    sections = ''.join(
+        f'<h2>{html.escape(head)}</h2><p>{html.escape(body.replace("{contact}", "§")).format(**values).replace("§", contact)}</p>'
+        for head, body in t[kind])
+    other = 'en' if lang == 'fr' else 'fr'
+    return (f'<!doctype html><html lang="{lang}"><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · Diffuséo Ads</title>'
+            '<style>body{margin:0;font:16px/1.6 system-ui;color:#192439;background:#f5f7fb}'
+            'main{max-width:760px;margin:0 auto;padding:40px 22px}h1{font-size:28px;margin:0 0 4px}'
+            'h2{font-size:18px;margin:28px 0 6px}small{color:#5b6475}a{color:#1d4ed8}'
+            'nav{margin-top:36px;font-size:14px}</style>'
+            f'<main><h1>{title}</h1><small>Diffuséo Ads · {t["updated"].format(**values)}</small>{sections}'
+            f'<nav><a href="?lang={other}">{"English" if other == "en" else "Français"}</a></nav></main></html>')
+
+
+ROUTES = {'/privacy': 'privacy', '/confidentialite': 'privacy', '/support': 'support'}
+
+
+def handle_legal(handler):
+    kind = ROUTES.get(urlsplit(handler.path).path)
+    if not kind:
+        return False
+    body = render(kind, _language(handler)).encode('utf-8')
+    handler.reply(200, body, 'text/html; charset=utf-8')
+    return True

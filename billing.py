@@ -1,0 +1,331 @@
+"""Facturation Shopify (Billing API) : forfaits Gratuit, Starter, Pro et Business.
+
+- Abonnements récurrents créés avec appSubscriptionCreate, facturés par Shopify sur la facture du marchand.
+- Paiement mensuel (EVERY_30_DAYS) ou annuel (ANNUAL, 17 % de remise).
+- Essai gratuit de 7 jours, décompté une seule fois par boutique (changement de forfait ou réinstallation
+  rapide compris) : les jours déjà consommés sont déduits.
+- Retour au forfait Gratuit : appSubscriptionCancel, sans contacter le support.
+- Le budget publicitaire n'est pas facturé par l'app : il est payé directement à chaque régie.
+"""
+import json
+import math
+import time
+from urllib.parse import quote, urlsplit
+
+import app_config as cfg
+import store
+
+CURRENCY = 'USD'
+TRIAL_DAYS = max(0, int(cfg.env('BILLING_TRIAL_DAYS') or 7))
+ANNUAL_DISCOUNT = 17  # %
+SYNC_EVERY = 600  # secondes entre deux relectures de l'abonnement chez Shopify
+NAME_PREFIX = 'Diffuséo Ads '
+OLD_PREFIXES = ('Autopilote Ads ',)  # abonnements créés avant le changement de nom
+ORDER = ('free', 'starter', 'pro', 'business')
+
+PLANS = {
+    'free': {'name': 'Gratuit', 'monthly': 0, 'history_days': 7, 'providers': 1,
+             'alerts': False, 'voice': False, 'export': False, 'priority_support': False,
+             'features': ['Audience sur 7 jours', '1 régie publicitaire', 'Création d’annonces et de vidéos']},
+    'starter': {'name': 'Starter', 'monthly': 19, 'history_days': 30, 'providers': 2,
+                'alerts': True, 'voice': False, 'export': False, 'priority_support': False,
+                'features': ['Audience sur 30 jours', 'Alertes de baisse des visiteurs', '2 régies publicitaires']},
+    'pro': {'name': 'Pro', 'monthly': 49, 'history_days': 90, 'providers': 5,
+            'alerts': True, 'voice': True, 'export': False, 'priority_support': False,
+            'features': ['Audience sur 90 jours', '5 régies publicitaires', 'Vidéos avec voix off']},
+    'business': {'name': 'Business', 'monthly': 99, 'history_days': 90, 'providers': 5,
+                 'alerts': True, 'voice': True, 'export': True, 'priority_support': True,
+                 'features': ['Tout le forfait Pro', 'Export CSV des visites', 'Support prioritaire sous 24 h']},
+}
+INTERVALS = {'monthly': 'EVERY_30_DAYS', 'annual': 'ANNUAL'}
+PERIOD_DAYS = {'24h': 1, '7d': 7, '30d': 30, '90d': 90}
+
+
+def annual_price(plan):
+    """Prix annuel = 12 mois avec 17 % de remise, arrondi au dollar."""
+    return round(PLANS[plan]['monthly'] * 12 * (100 - ANNUAL_DISCOUNT) / 100)
+
+
+def price(plan, interval):
+    return annual_price(plan) if interval == 'annual' else PLANS[plan]['monthly']
+
+
+def subscription_name(plan, interval):
+    return NAME_PREFIX + PLANS[plan]['name'] + (' (annuel)' if interval == 'annual' else ' (mensuel)')
+
+
+def parse_name(name):
+    """« Diffuséo Ads Pro (annuel) » -> ('pro', 'annual')."""
+    if not isinstance(name, str):
+        return None, None
+    prefix = next((p for p in (NAME_PREFIX,) + OLD_PREFIXES if name.startswith(p)), None)
+    if prefix is None:
+        return None, None
+    rest = name[len(prefix):]
+    interval = 'annual' if rest.endswith('(annuel)') else 'monthly'
+    label = rest.rsplit(' (', 1)[0].strip()
+    plan = next((key for key, conf in PLANS.items() if conf['name'] == label and key != 'free'), None)
+    return plan, (interval if plan else None)
+
+
+def trial_days_left(shop, now=None):
+    now = time.time() if now is None else now
+    started = store.trial_started(shop)
+    if started is None:
+        return TRIAL_DAYS
+    return max(0, TRIAL_DAYS - math.floor(max(0.0, now - started) / 86400))  # jours entamés offerts
+
+
+def _local_shop(shop):
+    import shopify_catalog
+    return shop == shopify_catalog.LOCAL_SHOP
+
+
+def default_plan(shop):
+    if _local_shop(shop):
+        demo = cfg.env('BILLING_DEMO_PLAN') or 'business'
+        return demo if demo in PLANS else 'business'
+    return 'free'
+
+
+def current(shop):
+    """Forfait en cache (aucun appel réseau). Utilisé pour appliquer les limites."""
+    row = store.get_billing(shop)
+    if not row or row['plan'] not in PLANS or row['status'] not in ('ACTIVE', 'DEMO'):
+        plan = default_plan(shop)
+        return {'plan': plan, 'interval': 'monthly' if plan != 'free' else None, 'status': 'NONE' if not row else row['status'],
+                'subscription_id': None, 'test': False, 'trial_ends': None, 'period_end': None}
+    return row
+
+
+def limits(shop):
+    plan = current(shop)['plan']
+    return {'plan': plan, **{k: v for k, v in PLANS[plan].items() if k not in ('features',)}}
+
+
+def required_plan(feature, value=None):
+    """Premier forfait qui débloque une fonctionnalité (pour le message d'invitation)."""
+    for key in ORDER:
+        conf = PLANS[key]
+        if feature == 'history_days' and conf['history_days'] >= (value or 0):
+            return key
+        if feature == 'providers' and conf['providers'] >= (value or 0):
+            return key
+        if feature in ('alerts', 'voice', 'export') and conf[feature]:
+            return key
+    return 'business'
+
+
+def period_allowed(shop, period):
+    return PERIOD_DAYS.get(period, 7) <= limits(shop)['history_days']
+
+
+# ---- Shopify Billing API -----------------------------------------------------------
+
+SUBSCRIPTIONS_QUERY = '''{ currentAppInstallation { activeSubscriptions { id name status test trialDays createdAt
+  currentPeriodEnd lineItems { plan { pricingDetails { __typename ... on AppRecurringPricing { interval
+  price { amount currencyCode } } } } } } } }'''
+
+CREATE_MUTATION = '''mutation AppSubscriptionCreate($name: String!, $returnUrl: URL!,
+  $lineItems: [AppSubscriptionLineItemInput!]!, $trialDays: Int, $test: Boolean,
+  $replacementBehavior: AppSubscriptionReplacementBehavior) {
+  appSubscriptionCreate(name: $name, returnUrl: $returnUrl, lineItems: $lineItems, trialDays: $trialDays,
+    test: $test, replacementBehavior: $replacementBehavior) {
+    userErrors { field message } confirmationUrl appSubscription { id status } } }'''
+
+CANCEL_MUTATION = '''mutation AppSubscriptionCancel($id: ID!, $prorate: Boolean) {
+  appSubscriptionCancel(id: $id, prorate: $prorate) { userErrors { field message } appSubscription { id status } } }'''
+
+DEV_STORE_QUERY = '{ shop { plan { partnerDevelopment } } }'
+
+
+def _graphql(shop, query, variables=None, id_token=None):
+    import shopify_catalog  # import tardif : shopify_catalog importe la configuration Shopify
+    return shopify_catalog.graphql(shop, query, variables, id_token=id_token)
+
+
+def _timestamp(value):
+    if not value:
+        return None
+    try:
+        from datetime import datetime
+        return datetime.fromisoformat(str(value).replace('Z', '+00:00')).timestamp()
+    except ValueError:
+        return None
+
+
+def sync(shop, id_token=None, now=None):
+    """Relit l'abonnement actif chez Shopify et met le cache à jour."""
+    now = time.time() if now is None else now
+    data = _graphql(shop, SUBSCRIPTIONS_QUERY, id_token=id_token)
+    subscriptions = ((data.get('currentAppInstallation') or {}).get('activeSubscriptions')) or []
+    chosen = None
+    for sub in subscriptions:
+        plan, interval = parse_name(sub.get('name'))
+        if plan and sub.get('status') == 'ACTIVE':
+            details = ((sub.get('lineItems') or [{}])[0].get('plan') or {}).get('pricingDetails') or {}
+            if details.get('interval') == 'ANNUAL':
+                interval = 'annual'
+            elif details.get('interval') == 'EVERY_30_DAYS':
+                interval = 'monthly'
+            chosen = (plan, interval, sub)
+            break
+    if not chosen:
+        store.save_billing(shop, 'free', None, 'NONE', None, False, None, None, now)
+        return current(shop)
+    plan, interval, sub = chosen
+    created = _timestamp(sub.get('createdAt')) or now
+    trial = int(sub.get('trialDays') or 0)
+    if trial > 0:
+        store.start_trial(shop, created)  # n'écrase jamais une date d'essai plus ancienne
+    trial_ends = created + trial * 86400 if trial > 0 else None
+    store.save_billing(shop, plan, interval, 'ACTIVE', sub.get('id'), bool(sub.get('test')), trial_ends,
+                       _timestamp(sub.get('currentPeriodEnd')), now)
+    return current(shop)
+
+
+def ensure_synced(shop, id_token=None, force=False, now=None):
+    now = time.time() if now is None else now
+    if _local_shop(shop):
+        return current(shop)
+    row = store.get_billing(shop)
+    if force or not row or row['stale'] or now - (row['synced_at'] or 0) > SYNC_EVERY:
+        return sync(shop, id_token, now)
+    return row
+
+
+def test_charges(shop, id_token=None):
+    """Charges de test sur les boutiques de développement (obligatoire), réelles ailleurs.
+
+    SHOPIFY_BILLING_TEST=1 force le mode test, =0 le désactive."""
+    forced = cfg.env('SHOPIFY_BILLING_TEST')
+    if forced in ('0', '1'):
+        return forced == '1'
+    data = _graphql(shop, DEV_STORE_QUERY, id_token=id_token)
+    return bool(((data.get('shop') or {}).get('plan') or {}).get('partnerDevelopment'))
+
+
+def return_url(shop):
+    store_name = shop.split('.', 1)[0]
+    handle = cfg.env('SHOPIFY_APP_HANDLE') or cfg.SHOPIFY_API_KEY
+    return f'https://admin.shopify.com/store/{quote(store_name)}/apps/{quote(handle)}?billing=retour'
+
+
+def subscribe(shop, plan, interval, id_token=None, now=None):
+    """Retourne {'confirmation_url': …} (Shopify) ou {'ok': True, 'plan': …} (changement immédiat)."""
+    now = time.time() if now is None else now
+    if plan not in PLANS or (plan != 'free' and interval not in INTERVALS):
+        raise ValueError('Forfait inconnu.')
+    if _local_shop(shop):  # démonstration locale : aucun paiement
+        store.save_billing(shop, plan, interval if plan != 'free' else None, 'DEMO', None, True,
+                           None, None, now)
+        return {'ok': True, 'plan': plan, 'demo': True}
+    active = ensure_synced(shop, id_token, force=True, now=now)
+    if plan == 'free':
+        if active.get('subscription_id'):
+            result = _graphql(shop, CANCEL_MUTATION, {'id': active['subscription_id'], 'prorate': False},
+                              id_token=id_token)['appSubscriptionCancel']
+            if result.get('userErrors'):
+                raise ValueError('; '.join(e.get('message', '') for e in result['userErrors']))
+        store.save_billing(shop, 'free', None, 'NONE', None, False, None, None, now)
+        return {'ok': True, 'plan': 'free'}
+    if active['plan'] == plan and active.get('interval') == interval and active.get('subscription_id'):
+        return {'ok': True, 'plan': plan, 'unchanged': True}
+    line = {'plan': {'appRecurringPricingDetails': {
+        'price': {'amount': float(price(plan, interval)), 'currencyCode': CURRENCY},
+        'interval': INTERVALS[interval]}}}
+    variables = {'name': subscription_name(plan, interval), 'returnUrl': return_url(shop), 'lineItems': [line],
+                 'trialDays': trial_days_left(shop, now), 'test': test_charges(shop, id_token),
+                 'replacementBehavior': 'STANDARD'}
+    result = _graphql(shop, CREATE_MUTATION, variables, id_token=id_token)['appSubscriptionCreate']
+    if result.get('userErrors'):
+        raise ValueError('; '.join(e.get('message', '') for e in result['userErrors']))
+    url = result.get('confirmationUrl') or ''
+    host = (urlsplit(url).hostname or '').lower()
+    if urlsplit(url).scheme != 'https' or not (host == 'admin.shopify.com' or host.endswith('.myshopify.com')):
+        raise ValueError('Adresse de confirmation Shopify invalide.')
+    return {'confirmation_url': url}
+
+
+def handle_webhook(shop, payload, now=None):
+    """app_subscriptions/update : met le cache à jour et force une relecture complète."""
+    sub = payload.get('app_subscription') if isinstance(payload, dict) else None
+    if not isinstance(sub, dict) or not cfg.SHOP_HOST.fullmatch(shop or ''):
+        return False
+    plan, interval = parse_name(sub.get('name'))
+    status = str(sub.get('status', '')).upper()
+    row = store.get_billing(shop)
+    sub_id = sub.get('admin_graphql_api_id')
+    if status == 'ACTIVE' and plan:
+        store.save_billing(shop, plan, interval or (row or {}).get('interval'), 'ACTIVE', sub_id,
+                           bool((row or {}).get('test')), (row or {}).get('trial_ends'), (row or {}).get('period_end'),
+                           0, stale=True)
+    elif row and row.get('subscription_id') == sub_id and status in ('CANCELLED', 'DECLINED', 'EXPIRED', 'FROZEN'):
+        store.save_billing(shop, 'free', None, status, None, False, None, None, 0, stale=True)
+    else:
+        store.mark_billing_stale(shop)
+    return True
+
+
+# ---- Routes ---------------------------------------------------------------------
+
+def payload(shop, now=None):
+    now = time.time() if now is None else now
+    state = current(shop)
+    plans = []
+    for key in ORDER:
+        conf = PLANS[key]
+        plans.append({'id': key, 'name': conf['name'], 'monthly': conf['monthly'], 'annual': annual_price(key),
+                      'annual_monthly': round(annual_price(key) / 12, 2), 'features': conf['features'],
+                      'history_days': conf['history_days'], 'providers': conf['providers'],
+                      'alerts': conf['alerts'], 'voice': conf['voice'], 'export': conf['export']})
+    trial_ends = state.get('trial_ends')
+    return {'plan': state['plan'], 'interval': state.get('interval'), 'status': state['status'],
+            'test': bool(state.get('test')), 'trial_ends': trial_ends,
+            'in_trial': bool(trial_ends and trial_ends > now), 'trial_days_left': trial_days_left(shop, now),
+            'trial_days': TRIAL_DAYS, 'annual_discount': ANNUAL_DISCOUNT, 'currency': CURRENCY,
+            'period_end': state.get('period_end'), 'demo': _local_shop(shop), 'plans': plans,
+            'limits': limits(shop)}
+
+
+def route(handler, method):
+    path = urlsplit(handler.path).path
+    if not path.startswith('/api/billing'):
+        return False
+    import shopify_catalog
+    if method == 'POST' and handler.headers.get('Origin') not in (None, cfg.BASE_URL):
+        handler.error_json(403, 'Origine non autorisée.')
+        return True
+    shop, id_token = shopify_catalog.authenticate(handler)
+    if not shop:
+        handler.error_json(401, 'Session Shopify invalide ou expirée.')
+        return True
+    try:
+        if path == '/api/billing' and method == 'GET':
+            force = 'refresh=1' in (urlsplit(handler.path).query or '')
+            ensure_synced(shop, id_token, force=force)
+            handler.reply(200, json.dumps(payload(shop), ensure_ascii=False).encode(), 'application/json')
+            return True
+        if path == '/api/billing/subscribe' and method == 'POST':
+            try:
+                size = int(handler.headers.get('Content-Length') or 0)
+                body = json.loads(handler.rfile.read(size)) if 0 < size <= 1024 else {}
+            except (ValueError, UnicodeError):
+                body = {}
+            plan = body.get('plan') if isinstance(body, dict) else None
+            interval = body.get('interval') if isinstance(body, dict) else None
+            if plan not in PLANS or (plan != 'free' and interval not in INTERVALS):
+                handler.error_json(400, 'Forfait inconnu.')
+                return True
+            result = subscribe(shop, plan, interval, id_token)
+            result['billing'] = payload(shop)
+            handler.reply(200, json.dumps(result, ensure_ascii=False).encode(), 'application/json')
+            return True
+    except PermissionError as error:
+        handler.error_json(401, str(error))
+        return True
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        handler.error_json(502, 'Facturation Shopify indisponible. Réessayez dans un instant.')
+        return True
+    handler.error_json(404, 'Route inconnue.')
+    return True
