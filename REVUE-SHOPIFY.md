@@ -19,7 +19,7 @@ Sources officielles
 2. Connecter le catalogue avec les accès minimaux. Ajouter les webhooks obligatoires de confidentialité, vérifier leur signature, puis traiter les demandes conformément aux données stockées. Tester installation, désinstallation et suppression des données.
 3. Tester d’abord Meta pour Facebook et Instagram avec un compte autorisé et un scénario complet : créer une campagne en pause, vérifier la destination, le budget et la validation, activer, mettre en pause et remonter les rapports. Exposer des états distincts pour les refus et les lancements partiels.
 4. Configurer les événements de conversion et leur attribution aux commandes. Les paramètres UTM servent à identifier la source d’une visite. Ils ne suffisent pas à rapprocher ou dédupliquer des ventes. Remplacer les compteurs simulés par des données sourcées. Distinguer métriques indisponibles et valeurs nulles.
-5. Facturation de l’abonnement par la Billing API Shopify (4 forfaits, essai de 7 jours, −17 % en annuel). Stripe et PayPal retirés. Le budget média est payé directement aux régies.
+5. Facturation de l’abonnement par la Billing API Shopify (3 forfaits payants, essai de 7 jours, −17 % en annuel). Stripe et PayPal retirés. Le budget média est payé directement aux régies.
 6. Fournir à Shopify un accès de revue, les instructions d’essai et une fiche fidèle aux intégrations livrées. Réaliser les tests dans l’admin intégré, en navigation privée, sur mobile et avec une deuxième boutique de développement.
 
 Références Shopify

@@ -205,7 +205,7 @@ def main():
 
     print('\nRestant hors code (à faire par l’éditeur)')
     for item in ('Validation des apps développeur par chaque régie (accès API / app review Meta, jeton Google standard).',
-                 'Fiche App Store : saisir les 4 forfaits (mêmes prix) dans la section Tarification du Partner Dashboard.',
+                 'Fiche App Store : saisir les 3 forfaits payants Starter, Pro et Business (mêmes prix) dans la section Tarification du Partner Dashboard.',
                  'Fiche App Store : captures, vidéo de démonstration en anglais, identifiants de test, contact d’urgence.',
                  'Dev Dashboard : demander l’accès aux données client protégées (niveau 1), sans champs nominatifs.',
                  'Meta : revue d’application pour ads_management, pages_show_list et pages_read_engagement, puis test réel (création en pause, activation, résultats). Autres régies : préparées pour export seulement.'):
