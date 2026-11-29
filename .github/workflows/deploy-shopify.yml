@@ -70,7 +70,7 @@ jobs:
           SHOPIFY_SERVICE_ACCOUNT_TOKEN: ${{ secrets.SHOPIFY_SERVICE_ACCOUNT_TOKEN }}
           SHOPIFY_CLI_NO_ANALYTICS: '1'
         run: >-
-          npm run deploy -- --allow-updates --message "Diffuséo Ads v58 : webhooks de conformité"
+          npm run deploy -- --allow-updates --allow-deletes --message "Diffuséo Ads v58 : webhooks de conformité"
       - name: Afficher la configuration publiée
         if: always()
         working-directory: Diffuseo-Ads-v58
