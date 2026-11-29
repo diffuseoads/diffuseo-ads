@@ -24,7 +24,7 @@ OLD_PREFIXES = ('Autopilote Ads ',)  # abonnements créés avant le changement d
 ORDER = ('free', 'starter', 'pro', 'business')
 
 PLANS = {
-    'free': {'name': 'Gratuit', 'monthly': 0, 'history_days': 7, 'providers': 1,
+    'free': {'name': 'Sans abonnement', 'monthly': 0, 'history_days': 7, 'providers': 1,
              'alerts': False, 'voice': False, 'export': False, 'priority_support': False,
              'features': ['Audience sur 7 jours', '1 régie publicitaire', 'Création d’annonces et de vidéos']},
     'starter': {'name': 'Starter', 'monthly': 19, 'history_days': 30, 'providers': 2,
