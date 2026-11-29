@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import html
 import json
+import logging
 import threading
 import time
 from urllib.error import HTTPError
@@ -16,6 +17,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 import app_config as cfg
 import store
 
+logger = logging.getLogger(__name__)
 LOCAL_SHOP = 'local'
 _refresh_locks = {}
 _refresh_guard = threading.Lock()
@@ -30,35 +32,40 @@ def decode(value):
     return base64.b64decode(value + '=' * (-len(value) % 4), altchars=b'-_', validate=True)
 
 
-def verify_id_token(token, client_id, secret, now=None):
+def verify_id_token(token, client_id, secret, now=None, *, log_rejection=False):
     """Retourne le domaine de la boutique si le jeton de session App Bridge est valide, sinon None."""
+    def reject(reason):
+        if log_rejection:
+            logger.warning('Lancement Shopify refusé : %s', reason)
+        return None
+
     try:
         if not token or len(token) > 8192:
-            return None
+            return reject('jeton absent ou trop long')
         header, payload, signature = token.split('.')
         if json.loads(decode(header)).get('alg') != 'HS256':
-            return None
+            return reject('algorithme non accepté')
         expected = hmac.new(secret.encode(), (header + '.' + payload).encode('ascii'), hashlib.sha256).digest()
         if not hmac.compare_digest(expected, decode(signature)):
-            return None
+            return reject('signature HS256 non concordante')
         claims = json.loads(decode(payload))
         now = time.time() if now is None else now
         if any(type(claims.get(key)) is not int for key in ('iat', 'nbf', 'exp')):
-            return None
+            return reject('horodatages invalides')
         dest = urlsplit(str(claims.get('dest', '')))
         shop = (dest.hostname or '').lower()
         if dest.scheme != 'https' or not cfg.SHOP_HOST.fullmatch(shop):
-            return None
+            return reject('destination invalide')
         origin = 'https://' + shop
         valid = (claims.get('aud') == client_id and claims.get('iss') == origin + '/admin'
                  and claims['iat'] <= now + 5 and claims['nbf'] <= now + 5 and now < claims['exp']
                  and claims['iat'] <= claims['exp'] <= claims['iat'] + 120
                  and isinstance(claims.get('sub'), str) and bool(claims['sub']))
         if not valid or (cfg.SHOPIFY_ALLOWED_SHOPS and shop not in cfg.SHOPIFY_ALLOWED_SHOPS):
-            return None
+            return reject('claims invalides ou boutique non autorisée')
         return shop
     except (ValueError, UnicodeError, KeyError, TypeError, AttributeError):
-        return None
+        return reject('format du jeton invalide')
 
 
 def verify_launch_hmac(query, secret):
@@ -167,7 +174,8 @@ def handle_catalog(handler):
         embedded = params.get('embedded') == '1'
         launch_shop = None
         if embedded and params.get('id_token'):
-            launch_shop = verify_id_token(params['id_token'], cfg.SHOPIFY_API_KEY, cfg.SHOPIFY_API_SECRET)
+            launch_shop = verify_id_token(params['id_token'], cfg.SHOPIFY_API_KEY,
+                                          cfg.SHOPIFY_API_SECRET, log_rejection=True)
         if launch_shop != shop and not verify_launch_hmac(path.query, cfg.SHOPIFY_API_SECRET):
             handler.error_json(401, 'Signature Shopify invalide.')
             return True
