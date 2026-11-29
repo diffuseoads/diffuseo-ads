@@ -1580,7 +1580,7 @@ function renderBilling(){
   byId('billingStatus').textContent=billingStatusText(data);
   byId('planBadge').textContent=planName(data.plan);
   const annual=billing.interval==='annual';
-  byId('billingPlans').replaceChildren(...data.plans.map(plan=>{
+  byId('billingPlans').replaceChildren(...data.plans.filter(plan=>plan.id!=='free').map(plan=>{
     const current=plan.id===data.plan&&(plan.id==='free'||data.interval===billing.interval);
     const card=audEl('article',{className:'billCard'+(current?' current':'')+(plan.id==='pro'?' popular':'')});
     if(current)card.append(audEl('span',{className:'billTag',text:localized('Forfait actuel')}));
