@@ -52,6 +52,6 @@ Le serveur répond correctement aux webhooks de conformité : 200 avec une signa
 
 1. Partner Dashboard → **Diffuséo Ads** → Configuration : copiez le **Client ID** et le **Client secret** de cette application.
 2. Render → service `diffuseo-ads` → Environment : `SHOPIFY_API_KEY` = ce Client ID, `SHOPIFY_API_SECRET` = ce Client secret, puis redéployez.
-3. GitHub → Settings → Secrets and variables → Actions → **Variables** : créez `SHOPIFY_API_KEY` avec ce Client ID. Vérifiez que le secret `SHOPIFY_CLI_PARTNERS_TOKEN` provient de l’organisation Partner propriétaire de l’app, sinon régénérez-le.
+3. GitHub → Settings → Secrets and variables → Actions → **Variables** : créez `SHOPIFY_API_KEY` avec ce Client ID. Le secret `SHOPIFY_SERVICE_ACCOUNT_TOKEN` (compte de service de l’organisation, permission Développement d’applis sur Diffuséo Ads) authentifie Shopify CLI 5.
 4. GitHub → Actions → **Publier Diffuseo Ads sur Shopify** → Run workflow.
 5. Partner Dashboard → Distribution → **Exécuter**.

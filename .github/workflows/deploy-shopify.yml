@@ -67,10 +67,10 @@ jobs:
       - name: Publier la configuration et les extensions
         working-directory: Diffuseo-Ads-v58
         env:
-          SHOPIFY_CLI_PARTNERS_TOKEN: ${{ secrets.SHOPIFY_CLI_PARTNERS_TOKEN }}
+          SHOPIFY_SERVICE_ACCOUNT_TOKEN: ${{ secrets.SHOPIFY_SERVICE_ACCOUNT_TOKEN }}
           SHOPIFY_CLI_NO_ANALYTICS: '1'
         run: >-
-          npm run deploy -- --allow-updates --client-id "$SHOPIFY_API_KEY" --message "Diffuséo Ads v58 : webhooks de conformité"
+          npm run deploy -- --allow-updates --message "Diffuséo Ads v58 : webhooks de conformité"
       - name: Afficher la configuration publiée
         if: always()
         working-directory: Diffuseo-Ads-v58
