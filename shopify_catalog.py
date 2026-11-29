@@ -164,10 +164,14 @@ def handle_catalog(handler):
         if not cfg.SHOP_HOST.fullmatch(shop) or (cfg.SHOPIFY_ALLOWED_SHOPS and shop not in cfg.SHOPIFY_ALLOWED_SHOPS):
             handler.error_json(403, 'Boutique non autorisée.')
             return True
-        if not verify_launch_hmac(path.query, cfg.SHOPIFY_API_SECRET):
+        embedded = params.get('embedded') == '1'
+        launch_shop = None
+        if embedded and params.get('id_token'):
+            launch_shop = verify_id_token(params['id_token'], cfg.SHOPIFY_API_KEY, cfg.SHOPIFY_API_SECRET)
+        if launch_shop != shop and not verify_launch_hmac(path.query, cfg.SHOPIFY_API_SECRET):
             handler.error_json(401, 'Signature Shopify invalide.')
             return True
-        if params.get('embedded') != '1' and 'host' not in params:
+        if not embedded and 'host' not in params:
             # Ouverture hors de l'admin : renvoyer vers l'app intégrée.
             store_name = shop.split('.', 1)[0]
             handler.send_response(302)
