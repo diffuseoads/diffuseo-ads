@@ -37,4 +37,5 @@ jobs:
           SHOPIFY_API_KEY: a17407e20e2bb5b8588e97d71cb57aa9
           SHOPIFY_CLI_PARTNERS_TOKEN: ${{ secrets.SHOPIFY_CLI_PARTNERS_TOKEN }}
           SHOPIFY_CLI_NO_ANALYTICS: '1'
-        run: npm run deploy -- --allow-updates --message "Diffuséo Ads v58 : pixel, thème et webhooks"
+        run: >-
+          npm run deploy -- --allow-updates --message "Diffuséo Ads v58 : pixel, thème et webhooks"
