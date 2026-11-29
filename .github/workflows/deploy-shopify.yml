@@ -1,6 +1,16 @@
 name: Publier Diffuseo Ads sur Shopify
 on:
   workflow_dispatch:
+    inputs:
+      client_id:
+        description: "Client ID de l'application Diffuséo Ads (Partner Dashboard > Diffuséo Ads > Configuration). Vide = variable SHOPIFY_API_KEY du dépôt."
+        required: false
+        type: string
+      app_url:
+        description: "Origine HTTPS du serveur (sans chemin)"
+        required: false
+        default: https://diffuseo-ads.onrender.com
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -10,6 +20,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      APP_URL: ${{ inputs.app_url || vars.APP_URL || 'https://diffuseo-ads.onrender.com' }}
+      SHOPIFY_API_KEY: ${{ inputs.client_id || vars.SHOPIFY_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,8 +33,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Extraire le projet Shopify
-        run: unzip -q Diffuseo-Ads-v58-Shopify-corrige.zip
+      - name: Vérifier le Client ID
+        run: |
+          if [ -z "$SHOPIFY_API_KEY" ]; then
+            echo "::error::Client ID manquant : renseignez client_id au lancement ou la variable SHOPIFY_API_KEY du dépôt (celui de l'app Diffuséo Ads)."
+            exit 1
+          fi
+          echo "Client ID ciblé : $SHOPIFY_API_KEY"
+      - name: Extraire le projet Shopify (le code à la racine du dépôt fait foi)
+        run: |
+          unzip -q Diffuseo-Ads-v58-Shopify-corrige.zip
+          rsync -a --exclude .git --exclude .github --exclude Diffuseo-Ads-v58 --exclude '*.zip' ./ Diffuseo-Ads-v58/
       - name: Installer les dépendances verrouillées
         working-directory: Diffuseo-Ads-v58
         run: |
@@ -30,12 +52,27 @@ jobs:
       - name: Exécuter les tests Python
         working-directory: Diffuseo-Ads-v58
         run: python -m unittest discover -s tests -q
+      - name: Vérifier les webhooks de conformité en ligne (signature invalide = 401)
+        run: |
+          for topic in customers/data_request customers/redact shop/redact; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$APP_URL/webhooks/shopify/privacy" \
+              -H 'Content-Type: application/json' -H "X-Shopify-Topic: $topic" \
+              -H 'X-Shopify-Hmac-Sha256: signature-invalide' -d '{}')
+            echo "$topic -> $code"
+            if [ "$code" != "401" ]; then
+              echo "::error::$APP_URL/webhooks/shopify/privacy doit répondre 401 à une signature invalide (reçu $code). Vérifiez SHOPIFY_API_SECRET chez l'hébergeur."
+              exit 1
+            fi
+          done
       - name: Publier la configuration et les extensions
         working-directory: Diffuseo-Ads-v58
         env:
-          APP_URL: https://diffuseo-ads.onrender.com
-          SHOPIFY_API_KEY: a17407e20e2bb5b8588e97d71cb57aa9
           SHOPIFY_CLI_PARTNERS_TOKEN: ${{ secrets.SHOPIFY_CLI_PARTNERS_TOKEN }}
           SHOPIFY_CLI_NO_ANALYTICS: '1'
         run: >-
-          npm run deploy -- --allow-updates --message "Diffuséo Ads v58 : pixel, thème et webhooks"
+          npm run deploy -- --allow-updates --client-id "$SHOPIFY_API_KEY" --message "Diffuséo Ads v58 : webhooks de conformité"
+      - name: Afficher la configuration publiée
+        if: always()
+        working-directory: Diffuseo-Ads-v58
+        run: |
+          grep -E '^(client_id|application_url)|uri|topics' shopify.app.toml || true

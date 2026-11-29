@@ -45,3 +45,13 @@ La commande génère `shopify.app.toml` depuis le Client ID et l’origine défi
 - Vérifiez les extensions de thème et le pixel, y compris le respect des choix de consentement. Vérifiez la navigation et lancez un abonnement en mode test.
 - Pour Meta, ajoutez `META_CLIENT_ID`, `META_APP_SECRET` et `META_VERSION` dans l’environnement de l’hébergeur, enregistrez l’URL de retour dans Meta et connectez un compte autorisé. Créez d’abord une campagne en pause.
 - Avant la soumission publique, vérifiez les autorisations Shopify et Meta, les webhooks, les pages publiques et la fiche App Store. Adaptez `SHOPIFY_ALLOWED_SHOPS` et `SHOPIFY_BILLING_TEST` à la distribution choisie.
+
+## 5. Corriger « Vérifications automatisées des erreurs courantes » (webhooks)
+
+Le serveur répond correctement aux webhooks de conformité : 200 avec une signature valide, 401 avec une signature invalide. Il faut cependant que la configuration soit publiée sur la bonne application et que le serveur utilise son secret.
+
+1. Partner Dashboard → **Diffuséo Ads** → Configuration : copiez le **Client ID** et le **Client secret** de cette application.
+2. Render → service `diffuseo-ads` → Environment : `SHOPIFY_API_KEY` = ce Client ID, `SHOPIFY_API_SECRET` = ce Client secret, puis redéployez.
+3. GitHub → Settings → Secrets and variables → Actions → **Variables** : créez `SHOPIFY_API_KEY` avec ce Client ID. Vérifiez que le secret `SHOPIFY_CLI_PARTNERS_TOKEN` provient de l’organisation Partner propriétaire de l’app, sinon régénérez-le.
+4. GitHub → Actions → **Publier Diffuseo Ads sur Shopify** → Run workflow.
+5. Partner Dashboard → Distribution → **Exécuter**.
