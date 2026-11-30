@@ -25,6 +25,23 @@ VOICES = {"fr": "fr", "en": "en-gb", "it": "it", "de": "de", "pt": "pt-pt", "ru"
 QUIET = ('/meta/', '/connect/', '/webhooks/', '/shopify', '/api/', '/healthz', '/pixel/')
 
 
+class _HeadOnly:
+    """Laisse passer les en-têtes (un seul envoi à end_headers) et ignore le corps."""
+
+    def __init__(self, real):
+        self.real = real
+        self.sent = False
+
+    def write(self, data):
+        if not self.sent:
+            self.sent = True
+            self.real.write(data)
+        return len(data)
+
+    def flush(self):
+        self.real.flush()
+
+
 class Handler(SimpleHTTPRequestHandler):
     server_version = 'DiffuseoAds/58'
     sys_version = ''
@@ -67,6 +84,15 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', '11')
             self.end_headers()
+            return
+        if urlsplit(self.path).path in ('/', '/index.html', '/privacy', '/confidentialite', '/support'):
+            # HEAD des pages publiques : mêmes en-têtes que GET, sans corps (vérificateurs de liens des régies).
+            real = self.wfile
+            self.wfile = _HeadOnly(real)
+            try:
+                self.do_GET()
+            finally:
+                self.wfile = real
             return
         self.send_error(405)
 
