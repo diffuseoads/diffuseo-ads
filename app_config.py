@@ -89,3 +89,13 @@ def provider_value(provider, key):
 
 def secret(name):
     return env(name)
+
+
+def origin_ok(headers):
+    """Origine acceptée : absente, adresse publique ou même hôte que la requête (domaine personnalisé)."""
+    origin = headers.get('Origin')
+    if origin in (None, BASE_URL):
+        return True
+    host = headers.get('X-Forwarded-Host') or headers.get('Host') or ''
+    host = host.split(',')[0].strip()
+    return bool(host) and origin in ('https://' + host, 'http://' + host if LOCAL else None)

@@ -689,7 +689,7 @@ def route(handler, method):
         return False
     import billing
     from shopify_catalog import authenticate
-    if method == 'POST' and handler.headers.get('Origin') not in (None, cfg.BASE_URL):
+    if method == 'POST' and not cfg.origin_ok(handler.headers):
         handler.error_json(403, 'Origine non autorisée.')
         return True
     shop, _ = authenticate(handler)

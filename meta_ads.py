@@ -313,7 +313,7 @@ def route(handler, method):
     path = urlsplit(handler.path).path
     if not path.startswith('/api/campaigns'):
         return False
-    if method == 'POST' and handler.headers.get('Origin') not in (None, cfg.BASE_URL):
+    if method == 'POST' and not cfg.origin_ok(handler.headers):
         handler.error_json(403, 'Origine non autorisée.')
         return True
     shop, _ = authenticate(handler)

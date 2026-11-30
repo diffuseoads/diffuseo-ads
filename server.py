@@ -165,7 +165,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if urlsplit(self.path).path != '/voice':
             return self.error_json(404, 'Route inconnue.')
-        if self.headers.get('Origin') not in (None, cfg.BASE_URL):
+        if not cfg.origin_ok(self.headers):
             return self.error_json(403, 'Origine non autorisée.')
         shop, _ = authenticate(self)
         if not shop:
