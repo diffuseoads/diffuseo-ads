@@ -255,7 +255,8 @@ def subscribe(shop, plan, interval, id_token=None, now=None):
                 raise ValueError('; '.join(e.get('message', '') for e in result['userErrors']))
         store.save_billing(shop, 'free', None, 'NONE', None, False, None, None, now)
         return {'ok': True, 'plan': 'free'}
-    if active['plan'] == plan and active.get('interval') == interval and active.get('subscription_id'):
+    legacy_trial = bool(active.get('trial_ends')) and not TRIAL_DAYS  # ancien essai gratuit : recréer sans essai
+    if active['plan'] == plan and active.get('interval') == interval and active.get('subscription_id') and not legacy_trial:
         return {'ok': True, 'plan': plan, 'unchanged': True}
     line = {'plan': {'appRecurringPricingDetails': {
         'price': {'amount': float(price(plan, interval)), 'currencyCode': CURRENCY},
