@@ -74,6 +74,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.error_json(404, 'Langue indisponible.')
         if handle_catalog(self):
             return
+        if self._locked():
+            return
         if connector_route(self, 'GET'):
             return
         if analytics.route(self, 'GET'):
@@ -86,6 +88,13 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_error(404)
         self.path = '/index.html'
         super().do_GET()
+
+    def _locked(self):
+        """Refuse l'accès aux fonctions de l'app tant qu'aucun abonnement n'est souscrit."""
+        if not urlsplit(self.path).path.startswith(billing.GATE_PREFIXES):
+            return False
+        shop, token = authenticate(self)
+        return billing.gate(self, shop, token)
 
     def do_HEAD(self):
         if urlsplit(self.path).path == '/healthz':
@@ -133,6 +142,8 @@ class Handler(SimpleHTTPRequestHandler):
         if analytics.handle_collect(self):
             return
         if handle_privacy(self):
+            return
+        if self._locked():
             return
         if connector_route(self, 'POST'):
             return

@@ -98,6 +98,32 @@ def current(shop):
     return row
 
 
+def subscribed(shop):
+    """Vrai si la boutique a un abonnement payant actif (ou si l'on est en démonstration locale)."""
+    return current(shop)['plan'] != 'free'
+
+
+GATE_PREFIXES = ('/api/analytics', '/api/conn', '/api/campaigns', '/voice')
+LOCK_MESSAGE = 'Un abonnement est requis pour utiliser Diffuséo Ads. Choisissez un forfait pour continuer.'
+
+
+def gate(handler, shop, id_token=None):
+    """Bloque (402) toute utilisation sans abonnement. Retourne True si la requête a été refusée."""
+    path = urlsplit(handler.path).path
+    if not path.startswith(GATE_PREFIXES) or not shop:
+        return False
+    if not subscribed(shop):
+        try:  # le webhook peut ne pas être encore arrivé : on interroge Shopify une fois
+            ensure_synced(shop, id_token)
+        except Exception:
+            pass
+    if subscribed(shop):
+        return False
+    body = json.dumps({'error': LOCK_MESSAGE, 'subscription_required': True}, ensure_ascii=False).encode()
+    handler.reply(402, body, 'application/json')
+    return True
+
+
 def limits(shop):
     plan = current(shop)['plan']
     return {'plan': plan, **{k: v for k, v in PLANS[plan].items() if k not in ('features',)}}

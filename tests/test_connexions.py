@@ -256,6 +256,7 @@ class ConnexionsTest(unittest.TestCase):
         self.assertEqual(info['last_result'], 'ok')
 
     def test_03_isolation_par_boutique(self):
+        store.save_billing('beta.myshopify.com', 'starter', 'monthly', 'ACTIVE', 'gid://shopify/AppSubscription/3', True, None, None, time.time())
         self.assertFalse(status_of('google', 'beta.myshopify.com')['connected'])
 
     def test_04_refresh_automatique(self):
@@ -720,13 +721,19 @@ class ConnexionsTest(unittest.TestCase):
         import billing
         shop = 'limite.myshopify.com'
         store.delete_shop(shop)
-        self.assertEqual(call('/api/analytics/summary?period=30d', shop=shop)[0], 403)
-        self.assertEqual(call('/api/analytics/export.csv?period=7d', shop=shop)[0], 403)
-        # Gratuit : 1 régie, la 2e est refusée.
+        # Sans abonnement : toute utilisation est bloquée (402).
+        self.assertEqual(call('/api/analytics/summary?period=30d', shop=shop)[0], 402)
+        self.assertEqual(call('/api/analytics/export.csv?period=7d', shop=shop)[0], 402)
         store.save_billing(shop, 'free', None, 'NONE', None, False, None, None, time.time())
+        self.assertEqual(call('/api/connect/meta/start', 'POST', shop=shop)[0], 402)
+        # Starter : 2 régies, la 3e est refusée.
+        store.save_billing(shop, 'starter', 'monthly', 'ACTIVE', 'gid://s', True, None, None, time.time())
+        self.assertEqual(call('/api/analytics/summary?period=30d', shop=shop)[0], 200)
+        self.assertEqual(call('/api/analytics/summary?period=90d', shop=shop)[0], 403)
         store.save_connection(shop, 'google', 'tok', None, None, [{'id': '1', 'name': 'A'}])
+        store.save_connection(shop, 'tiktok', 'tok', None, None, [{'id': '2', 'name': 'B'}])
         status, body, _ = call('/api/connect/meta/start', 'POST', shop=shop)
-        self.assertEqual((status, json.loads(body)['upgrade']), (403, 'starter'))
+        self.assertEqual((status, json.loads(body)['upgrade']), (403, 'pro'))
         store.save_billing(shop, 'business', 'monthly', 'ACTIVE', 'gid://x', True, None, None, time.time())
         self.assertEqual(call('/api/connect/meta/start', 'POST', shop=shop)[0], 200)
         analytics.seed_demo(shop, count=20)
@@ -743,6 +750,7 @@ class ConnexionsTest(unittest.TestCase):
 
     def test_94_routes_campagnes_meta_securisees(self):
         shop = 'campagnes.myshopify.com'
+        store.save_billing(shop, 'starter', 'monthly', 'ACTIVE', 'gid://shopify/AppSubscription/4', True, None, None, time.time())
         self.assertEqual(call('/api/campaigns', headers={'Authorization': 'Bearer faux'})[0], 401)
         self.assertEqual(call('/api/campaigns/meta', 'POST', {}, shop=shop, headers={'Origin': 'https://evil.example'})[0], 403)
         status, body, _ = call('/api/campaigns', shop=shop)
@@ -753,6 +761,19 @@ class ConnexionsTest(unittest.TestCase):
         self.assertEqual(call('/api/campaigns/meta/999/activate', 'POST', {}, shop=shop)[0], 404)
         self.assertEqual(call('/api/campaigns/meta/999/insights', 'POST', {}, shop=shop)[0], 404)
         self.assertEqual(call('/api/campaigns/meta', 'POST', b'x' * 10, shop=shop)[0], 413)
+
+    def test_95_blocage_sans_abonnement(self):
+        shop = 'bloque.myshopify.com'
+        store.delete_shop(shop)
+        for path, method in (('/api/connections', 'GET'), ('/api/campaigns', 'GET'), ('/api/analytics/summary?period=7d', 'GET'),
+                             ('/api/connect/meta/start', 'POST'), ('/voice', 'POST')):
+            status, body, _ = call(path, method, shop=shop)
+            self.assertEqual(status, 402, path)
+            self.assertTrue(json.loads(body)['subscription_required'], path)
+        self.assertEqual(call('/api/billing', shop=shop)[0], 200)  # le choix du forfait reste accessible
+        self.assertEqual(call('/healthz')[0], 200)
+        store.save_billing(shop, 'pro', 'monthly', 'ACTIVE', 'gid://p', True, None, None, time.time())
+        self.assertEqual(call('/api/connections', shop=shop)[0], 200)
 
     def test_93_pages_publiques_voix_et_langue(self):
         status, body, headers = call('/privacy?lang=en')
