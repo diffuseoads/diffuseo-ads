@@ -145,6 +145,16 @@ TEXT['zht'] = {'privacy_title': '隱私權政策',
              ('訪客追蹤', '像素會在您開啟應用程式時安裝。然後請在佈景主題編輯器（應用程式嵌入）中啟用 Diffuséo Ads 嵌入。')],
  'no_contact': '應用程式頁面中顯示的支援電子郵件地址'}
 
+_AI_PRIVACY = {
+    'fr': ('Assistant IA', 'Quand le marchand utilise l’assistant IA, le nom, la description et le lien du produit, ainsi que des indicateurs agrégés de la boutique (pays, appareils, provenances, conversions), peuvent être transmis à un fournisseur de modèles de langage pour proposer un ciblage, des annonces et une répartition de budget. Aucune donnée personnelle de visiteur n’est transmise. L’IA propose, le marchand valide : aucune campagne n’est lancée sans son action.'),
+    'en': ('AI assistant', 'When the merchant uses the AI assistant, the product name, description and link, plus aggregated store indicators (countries, devices, sources, conversions), may be sent to a language-model provider to suggest targeting, ads and a budget split. No personal visitor data is sent. The AI suggests and the merchant approves: no campaign is launched without the merchant’s action.'),
+    'zh': ('AI 助手', '商家使用 AI 助手时，商品名称、描述和链接，以及商店的汇总指标（国家、设备、来源、转化），可能会发送给语言模型服务商，用于建议受众定位、广告文案和预算分配。不会发送任何访客个人数据。AI 只提供建议，由商家确认：未经商家操作，不会启动任何广告活动。'),
+    'zht': ('AI 助理', '商家使用 AI 助理時，商品名稱、描述和連結，以及商店的彙總指標（國家、裝置、來源、轉換），可能會傳送給語言模型服務供應商，用於建議受眾定位、廣告文案和預算分配。不會傳送任何訪客個人資料。AI 僅提供建議，由商家確認：未經商家操作，不會啟動任何廣告活動。'),
+}
+for _code, _item in _AI_PRIVACY.items():
+    TEXT[_code]['privacy'].append(_item)
+
+
 
 for _code, (_title, _sections) in {'fr': ('À propos', [('Qui sommes-nous', '{publisher} édite Diffuséo Ads, une application Shopify qui prépare des campagnes publicitaires à partir des produits de la boutique et les publie sur Facebook, Instagram, Google, TikTok, Microsoft Ads et Pinterest.'), ('Ce que fait l’application', 'Diffuséo Ads génère des annonces et des vidéos, aide à choisir les pays cibles, suit l’audience de la boutique et connecte les comptes publicitaires du marchand avec son autorisation. Le budget publicitaire est payé directement à chaque régie ; l’abonnement est facturé par Shopify.'), ('Pinterest', 'Avec l’accord du marchand, l’application lit ses comptes publicitaires Pinterest (lecture seule) afin de choisir le compte et d’afficher les campagnes. Aucun mot de passe n’est demandé : l’autorisation passe par la fenêtre officielle de Pinterest.'), ('Entreprise', '{publisher}, {address}. Site : {site}.'), ('Contact', '{contact}'), ('Documents', '{docs}')]), 'en': ('About', [('Who we are', '{publisher} publishes Diffuséo Ads, a Shopify app that prepares advertising campaigns from a store’s products and publishes them on Facebook, Instagram, Google, TikTok, Microsoft Ads and Pinterest.'), ('What the app does', 'Diffuséo Ads generates ads and videos, helps choose target countries, tracks store audience and connects the merchant’s ad accounts with their authorization. Ad spend is paid directly to each ad platform; the subscription is billed by Shopify.'), ('Pinterest', 'With the merchant’s consent, the app reads their Pinterest ad accounts (read-only) to choose the account and display campaigns. No password is requested: authorization goes through Pinterest’s official window.'), ('Company', '{publisher}, {address}. Website: {site}.'), ('Contact', '{contact}'), ('Documents', '{docs}')]), 'zh': ('关于我们', [('我们是谁', '{publisher} 发布 Diffuséo Ads。这是一款 Shopify 应用，可根据店铺商品准备广告活动，并发布到 Facebook、Instagram、Google、TikTok、Microsoft Ads 和 Pinterest。'), ('应用功能', 'Diffuséo Ads 生成广告和视频，协助选择目标国家/地区，跟踪店铺受众，并在商家授权后连接其广告账户。广告预算直接支付给各广告平台，订阅费用由 Shopify 收取。'), ('Pinterest', '经商家同意，应用以只读方式读取其 Pinterest 广告账户，用于选择账户和显示广告活动。不会索取密码，授权通过 Pinterest 官方窗口完成。'), ('公司', '{publisher}，{address}。网站：{site}。'), ('联系方式', '{contact}'), ('文件', '{docs}')]), 'zht': ('關於我們', [('我們是誰', '{publisher} 發佈 Diffuséo Ads。這是一款 Shopify 應用程式，可依據商店商品準備廣告活動，並發佈到 Facebook、Instagram、Google、TikTok、Microsoft Ads 和 Pinterest。'), ('應用程式功能', 'Diffuséo Ads 產生廣告和影片，協助選擇目標國家/地區，追蹤商店受眾，並在商家授權後連結其廣告帳戶。廣告預算直接支付給各廣告平台，訂閱費用由 Shopify 收取。'), ('Pinterest', '經商家同意，應用程式以唯讀方式讀取其 Pinterest 廣告帳戶，用於選擇帳戶和顯示廣告活動。不會索取密碼，授權透過 Pinterest 官方視窗完成。'), ('公司', '{publisher}，{address}。網站：{site}。'), ('聯絡方式', '{contact}'), ('文件', '{docs}')])}.items():
     TEXT[_code]['about_title'] = _title
@@ -159,15 +169,15 @@ _PRICING = {
     'en': ('Plans', 'Each plan is billed by Shopify on your invoice, with no free trial. Ad spend is paid directly to each ad platform. Annual billing: −{discount}%.', '${price} per month', ' · ',
            {'Audience sur 30 jours': '30-day audience', 'Audience sur 90 jours': '90-day audience', 'Alertes de baisse des visiteurs': 'Visitor drop alerts',
             '2 régies publicitaires': '2 ad platforms', '5 régies publicitaires': '5 ad platforms', 'Vidéos avec voix off': 'Videos with voice-over',
-            'Tout le forfait Pro': 'Everything in Pro', 'Export CSV des visites': 'CSV export of visits', 'Support prioritaire sous 24 h': 'Priority support within 24 h'}),
+            'Tout le forfait Pro': 'Everything in Pro', 'Export CSV des visites': 'CSV export of visits', 'Support prioritaire sous 24 h': 'Priority support within 24 h', 'Assistant IA : 30 requêtes par mois': 'AI assistant: 30 requests per month', 'Assistant IA : 300 requêtes par mois': 'AI assistant: 300 requests per month', 'Assistant IA : 1 500 requêtes par mois': 'AI assistant: 1,500 requests per month'}),
     'zh': ('套餐', '每个套餐由 Shopify 在您的账单中收取，不提供免费试用。广告预算直接支付给各广告平台。按年付费：-{discount}%。', '每月 {price} 美元', '；',
            {'Audience sur 30 jours': '30 天受众数据', 'Audience sur 90 jours': '90 天受众数据', 'Alertes de baisse des visiteurs': '访客下降提醒',
             '2 régies publicitaires': '2 个广告平台', '5 régies publicitaires': '5 个广告平台', 'Vidéos avec voix off': '带配音的视频',
-            'Tout le forfait Pro': '包含 Pro 全部功能', 'Export CSV des visites': '导出访问数据 CSV', 'Support prioritaire sous 24 h': '24 小时内优先支持'}),
+            'Tout le forfait Pro': '包含 Pro 全部功能', 'Export CSV des visites': '导出访问数据 CSV', 'Support prioritaire sous 24 h': '24 小时内优先支持', 'Assistant IA : 30 requêtes par mois': 'AI 助手：每月 30 次请求', 'Assistant IA : 300 requêtes par mois': 'AI 助手：每月 300 次请求', 'Assistant IA : 1 500 requêtes par mois': 'AI 助手：每月 1,500 次请求'}),
     'zht': ('方案', '每個方案由 Shopify 在您的帳單中收取，不提供免費試用。廣告預算直接支付給各廣告平台。按年付費：-{discount}%。', '每月 {price} 美元', '；',
             {'Audience sur 30 jours': '30 天受眾資料', 'Audience sur 90 jours': '90 天受眾資料', 'Alertes de baisse des visiteurs': '訪客下降提醒',
              '2 régies publicitaires': '2 個廣告平台', '5 régies publicitaires': '5 個廣告平台', 'Vidéos avec voix off': '附配音的影片',
-             'Tout le forfait Pro': '包含 Pro 全部功能', 'Export CSV des visites': '匯出造訪資料 CSV', 'Support prioritaire sous 24 h': '24 小時內優先支援'}),
+             'Tout le forfait Pro': '包含 Pro 全部功能', 'Export CSV des visites': '匯出造訪資料 CSV', 'Support prioritaire sous 24 h': '24 小時內優先支援', 'Assistant IA : 30 requêtes par mois': 'AI 助理：每月 30 次請求', 'Assistant IA : 300 requêtes par mois': 'AI 助理：每月 300 次請求', 'Assistant IA : 1 500 requêtes par mois': 'AI 助理：每月 1,500 次請求'}),
 }
 for _code, (_title, _intro, _fmt, _sep, _tr) in _PRICING.items():
     TEXT[_code]['pricing_title'] = _title

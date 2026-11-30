@@ -44,3 +44,13 @@ Contrôles : `python diagnostic_connexions.py` (connexions) et `python verifier_
 - `DEPLOIEMENT-SHOPIFY.md` : déploiement et configuration Shopify.
 - `DOSSIER-SHOPIFY.md` et `REVUE-SHOPIFY.md` : dossier de soumission et points de revue.
 - `fiche-app-store/` : visuels et textes de la fiche App Store.
+
+## Assistant IA
+
+Le module `ai.py` ajoute un assistant marketing : ciblage intelligent, rédaction des annonces par canal (avec limites de caractères), optimisation du budget d'après les résultats réels, analyse des résultats de la boutique, plan de campagne en un clic et assistant en langage naturel.
+
+- Sans configuration, un moteur local à règles répond (aucun envoi de données à un tiers).
+- Pour activer un modèle de langage, définir sur Render : `AI_API_KEY` (obligatoire), `AI_BASE_URL` (API compatible OpenAI, HTTPS, défaut `https://api.openai.com/v1`) et `AI_MODEL` (défaut `gpt-4o-mini`). Si l'appel échoue, le moteur local prend le relais.
+- Quotas mensuels par boutique : Starter 30, Pro 300, Business 1 500 requêtes, et 12 requêtes par minute au maximum.
+- L'IA propose, le marchand valide : aucune campagne n'est lancée, activée ni dépensée par ce module. Sur Meta, la campagne reste créée en pause.
+- Routes : `GET /api/ai/status`, `GET /api/ai/insights`, `POST /api/ai/targeting|copy|budget|autopilot|chat` (authentifiées et réservées aux boutiques abonnées).

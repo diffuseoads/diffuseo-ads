@@ -27,13 +27,13 @@ PLANS = {
              'features': ['Audience sur 7 jours', '1 régie publicitaire', 'Création d’annonces et de vidéos']},
     'starter': {'name': 'Starter', 'monthly': 19, 'history_days': 30, 'providers': 2,
                 'alerts': True, 'voice': False, 'export': False, 'priority_support': False,
-                'features': ['Audience sur 30 jours', 'Alertes de baisse des visiteurs', '2 régies publicitaires']},
+                'features': ['Audience sur 30 jours', 'Alertes de baisse des visiteurs', '2 régies publicitaires', 'Assistant IA : 30 requêtes par mois']},
     'pro': {'name': 'Pro', 'monthly': 49, 'history_days': 90, 'providers': 5,
             'alerts': True, 'voice': True, 'export': False, 'priority_support': False,
-            'features': ['Audience sur 90 jours', '5 régies publicitaires', 'Vidéos avec voix off']},
+            'features': ['Audience sur 90 jours', '5 régies publicitaires', 'Vidéos avec voix off', 'Assistant IA : 300 requêtes par mois']},
     'business': {'name': 'Business', 'monthly': 99, 'history_days': 90, 'providers': 5,
                  'alerts': True, 'voice': True, 'export': True, 'priority_support': True,
-                 'features': ['Tout le forfait Pro', 'Export CSV des visites', 'Support prioritaire sous 24 h']},
+                 'features': ['Tout le forfait Pro', 'Export CSV des visites', 'Assistant IA : 1 500 requêtes par mois', 'Support prioritaire sous 24 h']},
 }
 INTERVALS = {'monthly': 'EVERY_30_DAYS', 'annual': 'ANNUAL'}
 PERIOD_DAYS = {'24h': 1, '7d': 7, '30d': 30, '90d': 90}
@@ -103,7 +103,7 @@ def subscribed(shop):
     return current(shop)['plan'] != 'free'
 
 
-GATE_PREFIXES = ('/api/analytics', '/api/conn', '/api/campaigns', '/voice')
+GATE_PREFIXES = ('/api/analytics', '/api/conn', '/api/campaigns', '/api/ai', '/voice')
 LOCK_MESSAGE = 'Un abonnement est requis pour utiliser Diffuséo Ads. Choisissez un forfait pour continuer.'
 
 

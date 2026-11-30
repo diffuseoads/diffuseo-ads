@@ -406,5 +406,29 @@
   "pt": "As campanhas do Facebook e do Instagram são publicadas na sua conta Meta. As outras plataformas são preparadas para exportação.",
   "ru": "Кампании Facebook и Instagram публикуются в вашем аккаунте Meta. Остальные площадки подготавливаются для экспорта.",
   "zh": "Facebook 和 Instagram 广告活动将发布到您的 Meta 账户。其他广告平台仅准备导出。"
+ },
+ "Assistant IA : 30 requêtes par mois": {
+  "en": "AI assistant: 30 requests per month",
+  "it": "Assistente IA: 30 richieste al mese",
+  "de": "KI-Assistent: 30 Anfragen pro Monat",
+  "pt": "Assistente de IA: 30 pedidos por mês",
+  "ru": "ИИ-ассистент: 30 запросов в месяц",
+  "zh": "AI 助手：每月 30 次请求"
+ },
+ "Assistant IA : 300 requêtes par mois": {
+  "en": "AI assistant: 300 requests per month",
+  "it": "Assistente IA: 300 richieste al mese",
+  "de": "KI-Assistent: 300 Anfragen pro Monat",
+  "pt": "Assistente de IA: 300 pedidos por mês",
+  "ru": "ИИ-ассистент: 300 запросов в месяц",
+  "zh": "AI 助手：每月 300 次请求"
+ },
+ "Assistant IA : 1 500 requêtes par mois": {
+  "en": "AI assistant: 1,500 requests per month",
+  "it": "Assistente IA: 1.500 richieste al mese",
+  "de": "KI-Assistent: 1.500 Anfragen pro Monat",
+  "pt": "Assistente de IA: 1.500 pedidos por mês",
+  "ru": "ИИ-ассистент: 1 500 запросов в месяц",
+  "zh": "AI 助手：每月 1,500 次请求"
  }
 }

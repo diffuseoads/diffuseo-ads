@@ -16,6 +16,7 @@ import store
 from connectors import route as connector_route, start_background_refresh
 import billing
 import meta_ads
+import ai
 from shopify_catalog import handle_catalog
 from shopify_privacy import handle_privacy
 from shopify_catalog import authenticate
@@ -83,6 +84,8 @@ class Handler(SimpleHTTPRequestHandler):
         if billing.route(self, 'GET'):
             return
         if meta_ads.route(self, 'GET'):
+            return
+        if ai.route(self, 'GET'):
             return
         if path in ('/', '/index.html'):
             self.path = '/index.html'
@@ -157,6 +160,8 @@ class Handler(SimpleHTTPRequestHandler):
         if billing.route(self, 'POST'):
             return
         if meta_ads.route(self, 'POST'):
+            return
+        if ai.route(self, 'POST'):
             return
         if urlsplit(self.path).path != '/voice':
             return self.error_json(404, 'Route inconnue.')
