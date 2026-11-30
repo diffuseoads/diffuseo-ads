@@ -558,5 +558,8 @@
  "Connectez vos comptes publicitaires en un clic.": "一键连接您的广告账户。",
  "Une fenêtre officielle s’ouvre, vous autorisez, et c’est terminé.": "官方窗口会自动打开，您授权即可完成。",
  "Comment ça marche": "使用说明",
- "Ouvrir {label}": "打开 {label}"
+ "Ouvrir {label}": "打开 {label}",
+ "Retirer ce canal": "移除此渠道",
+ "Ajouter un canal": "添加渠道",
+ "Retirer {label} et déconnecter le compte ?": "移除 {label} 并断开账户？"
 }
