@@ -198,5 +198,29 @@
   "pt": "Opções avançadas",
   "ru": "Дополнительно",
   "zh": "高级选项"
+ },
+ "Connectez vos comptes publicitaires en un clic.": {
+  "en": "Connect your ad accounts in one click.",
+  "it": "Collega i tuoi account pubblicitari con un clic.",
+  "de": "Verbinden Sie Ihre Werbekonten mit einem Klick.",
+  "pt": "Ligue as suas contas de anúncios com um clique.",
+  "ru": "Подключите рекламные кабинеты одним щелчком.",
+  "zh": "一键连接您的广告账户。"
+ },
+ "Une fenêtre officielle s’ouvre, vous autorisez, et c’est terminé.": {
+  "en": "An official window opens, you authorize, and you are done.",
+  "it": "Si apre una finestra ufficiale, autorizzi e hai finito.",
+  "de": "Ein offizielles Fenster öffnet sich, Sie bestätigen, fertig.",
+  "pt": "Abre-se uma janela oficial, autoriza e está concluído.",
+  "ru": "Откроется официальное окно, вы подтверждаете доступ, и всё готово.",
+  "zh": "官方窗口会自动打开，您授权即可完成。"
+ },
+ "Comment ça marche": {
+  "en": "How it works",
+  "it": "Come funziona",
+  "de": "So funktioniert es",
+  "pt": "Como funciona",
+  "ru": "Как это работает",
+  "zh": "使用说明"
  }
 }
