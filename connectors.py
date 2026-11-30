@@ -30,7 +30,7 @@ PROVIDERS = {
              'params': ['client_id', 'version'], 'secrets': ['META_APP_SECRET'],
              'scope': 'ads_read,ads_management,pages_show_list,pages_read_engagement'},
     'google': {'label': 'Google Ads · Search et YouTube', 'callback': '/connect/google/callback',
-               'params': ['client_id', 'version'], 'secrets': ['GOOGLE_APP_SECRET', 'GOOGLE_DEVELOPER_TOKEN'],
+               'params': ['client_id', 'version'], 'secrets': ['GOOGLE_APP_SECRET'],
                'auth': 'https://accounts.google.com/o/oauth2/v2/auth', 'token': 'https://oauth2.googleapis.com/token',
                'scope': 'https://www.googleapis.com/auth/adwords', 'pkce': True},
     'tiktok': {'label': 'TikTok Ads', 'callback': '/connect/tiktok/callback',
@@ -252,9 +252,11 @@ def list_accounts(provider, token):
                 break
         return accounts
     if provider == 'google':
+        headers = {'Authorization': 'Bearer ' + token}
+        if cfg.secret('GOOGLE_DEVELOPER_TOKEN'):  # facultatif depuis le 9 septembre 2026
+            headers['developer-token'] = cfg.secret('GOOGLE_DEVELOPER_TOKEN')
         data = request_json(f'https://googleads.googleapis.com/{param("google", "version")}/customers:listAccessibleCustomers',
-                            headers={'Authorization': 'Bearer ' + token,
-                                     'developer-token': cfg.secret('GOOGLE_DEVELOPER_TOKEN')})
+                            headers=headers)
         ids = [name.split('/')[-1] for name in data.get('resourceNames', [])]
         return [{'id': i, 'name': f'{i[:3]}-{i[3:6]}-{i[6:]}' if len(i) == 10 else i} for i in ids]
     if provider == 'pinterest':

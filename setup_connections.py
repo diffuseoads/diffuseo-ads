@@ -196,7 +196,7 @@ def main(argv=None):
             values['META_VERSION'] = ask('Version Graph API', values.get('META_VERSION', ''), pattern=r'v\d+\.\d+', hint=' (ex. v24.0)')
         if provider == 'google':
             values['GOOGLE_VERSION'] = ask('Version Google Ads API', values.get('GOOGLE_VERSION', 'v26'), pattern=r'v\d+')
-            values['GOOGLE_DEVELOPER_TOKEN'] = ask('Jeton développeur Google Ads', values.get('GOOGLE_DEVELOPER_TOKEN', ''), secret=True)
+            values['GOOGLE_DEVELOPER_TOKEN'] = ask('Jeton développeur Google Ads (facultatif, laisser vide)', values.get('GOOGLE_DEVELOPER_TOKEN', ''), secret=True)
         if provider == 'microsoft':
             values['MICROSOFT_DEVELOPER_TOKEN'] = ask('Developer token Microsoft Ads', values.get('MICROSOFT_DEVELOPER_TOKEN', ''), secret=True)
         if provider == 'tiktok':
