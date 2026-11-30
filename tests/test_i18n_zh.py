@@ -39,4 +39,4 @@ class TraditionalChineseTest(unittest.TestCase):
     def test_zht_legal(self):
         import legal
         self.assertIn('zht', legal.TEXT)
-        self.assertEqual(legal.TEXT['zht']['privacy_title'], '隱私政策')
+        self.assertEqual(legal.TEXT['zht']['privacy_title'], '隱私權政策')
