@@ -21,7 +21,9 @@ from shopify_privacy import handle_privacy
 from shopify_catalog import authenticate
 from legal import handle_legal
 
-VOICES = {"fr": "fr", "en": "en-gb", "it": "it", "de": "de", "pt": "pt-pt", "ru": "ru"}
+VOICES = {"fr": "fr", "en": "en-gb", "it": "it", "de": "de", "pt": "pt-pt", "ru": "ru", "zh": "cmn"}
+# Dictionnaires chargés à la demande par l'interface (ajouter ici zh-Hant.json pour le chinois traditionnel).
+I18N_FILES = {"zh-Hans": "i18n/zh-Hans.json", "zh-Hant": "i18n/zh-Hant.json"}
 QUIET = ('/meta/', '/connect/', '/webhooks/', '/shopify', '/api/', '/healthz', '/pixel/')
 
 
@@ -53,6 +55,7 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
+        self.send_header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
         if cfg.SECURE:
             self.send_header('Strict-Transport-Security', 'max-age=31536000')
         super().end_headers()
@@ -63,6 +66,12 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(200, b'{"ok":true}', 'application/json')
         if handle_legal(self):
             return
+        if path.startswith('/i18n/') and path.endswith('.json'):
+            target = I18N_FILES.get(path[len('/i18n/'):-len('.json')])
+            if target and (cfg.ROOT / target).is_file():
+                return self.reply(200, (cfg.ROOT / target).read_bytes(), 'application/json; charset=utf-8',
+                                  {'Cache-Control': 'public, max-age=300'})
+            return self.error_json(404, 'Langue indisponible.')
         if handle_catalog(self):
             return
         if connector_route(self, 'GET'):
@@ -85,7 +94,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header('Content-Length', '11')
             self.end_headers()
             return
-        if urlsplit(self.path).path in ('/', '/index.html', '/privacy', '/confidentialite', '/support'):
+        if urlsplit(self.path).path in ('/', '/index.html', '/privacy', '/confidentialite', '/support', '/shopify') or urlsplit(self.path).path.startswith('/i18n/'):
             # HEAD des pages publiques : mêmes en-têtes que GET, sans corps (vérificateurs de liens des régies).
             real = self.wfile
             self.wfile = _HeadOnly(real)
@@ -110,7 +119,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type', mime)
         self.send_header('Content-Length', str(len(body)))
-        self.send_header('Cache-Control', 'no-store')
+        if 'Cache-Control' not in (headers or {}):
+            self.send_header('Cache-Control', 'no-store')
         for name, value in (headers or {}).items():
             self.send_header(name, value)
         self.end_headers()

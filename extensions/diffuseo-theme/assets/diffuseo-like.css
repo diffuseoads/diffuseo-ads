@@ -1,0 +1,6 @@
+.diffuseo-like{margin:12px 0}
+.diffuseo-like__button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid var(--diffuseo-like-color,#d6336c);border-radius:999px;background:transparent;color:var(--diffuseo-like-color,#d6336c);font:inherit;font-weight:600;cursor:pointer}
+.diffuseo-like__button svg{fill:none;stroke:currentColor;stroke-width:2}
+.diffuseo-like__button[aria-pressed="true"]{background:var(--diffuseo-like-color,#d6336c);color:#fff}
+.diffuseo-like__button[aria-pressed="true"] svg{fill:currentColor}
+.diffuseo-like__button:focus-visible{outline:3px solid currentColor;outline-offset:2px}

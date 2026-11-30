@@ -1,0 +1,4 @@
+# Extension de thème Diffuséo Ads : bouton J'aime (bloc de fiche produit) et mesure du temps
+# passé (intégration d'application). Activation : éditeur de thème > Intégrations d'applications.
+name = "diffuseo-theme"
+type = "theme"

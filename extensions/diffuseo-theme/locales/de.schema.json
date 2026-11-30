@@ -1,0 +1,28 @@
+{
+  "blocks": {
+    "like": {
+      "name": "Gefällt-mir-Button",
+      "settings": {
+        "label": {
+          "label": "Button-Text",
+          "info": "Leer lassen, um die Shop-Sprache zu verwenden."
+        },
+        "liked_label": {
+          "label": "Text nach dem Liken",
+          "info": "Leer lassen, um die Shop-Sprache zu verwenden."
+        },
+        "color": {
+          "label": "Farbe"
+        }
+      }
+    },
+    "embed": {
+      "name": "Diffuséo Ads · Publikum",
+      "settings": {
+        "track_time": {
+          "label": "Verweildauer auf jeder Seite messen"
+        }
+      }
+    }
+  }
+}

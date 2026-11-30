@@ -1,0 +1,34 @@
+{% comment %}
+  Bouton J'aime de Diffuséo Ads. À placer sur le modèle de fiche produit.
+{% endcomment %}
+{%- if block.settings.label != blank -%}{%- assign label = block.settings.label -%}{%- else -%}{%- assign label = 'diffuseo.like.label' | t -%}{%- endif -%}
+{%- if block.settings.liked_label != blank -%}{%- assign liked_label = block.settings.liked_label -%}{%- else -%}{%- assign liked_label = 'diffuseo.like.liked_label' | t -%}{%- endif -%}
+<div class="diffuseo-like" {{ block.shopify_attributes }}>
+  <button type="button" class="diffuseo-like__button" aria-pressed="false"
+          data-diffuseo-like
+          data-product-id="{{ product.id }}"
+          data-product-title="{{ product.title | escape }}"
+          data-label="{{ label | escape }}"
+          data-liked-label="{{ liked_label | escape }}"
+          style="--diffuseo-like-color: {{ block.settings.color }};">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20">
+      <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.6 2.6.9-1.5 2.5-2.6 4.6-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/>
+    </svg>
+    <span class="diffuseo-like__label">{{ label | escape }}</span>
+  </button>
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.like.name",
+  "target": "section",
+  "javascript": "diffuseo-tracking.js",
+  "stylesheet": "diffuseo-like.css",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "label", "label": "t:blocks.like.settings.label.label", "info": "t:blocks.like.settings.label.info" },
+    { "type": "text", "id": "liked_label", "label": "t:blocks.like.settings.liked_label.label", "info": "t:blocks.like.settings.liked_label.info" },
+    { "type": "color", "id": "color", "label": "t:blocks.like.settings.color.label", "default": "#d6336c" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,28 @@
+{
+  "blocks": {
+    "like": {
+      "name": "Botão Gosto",
+      "settings": {
+        "label": {
+          "label": "Texto do botão",
+          "info": "Deixe em branco para usar o idioma da loja."
+        },
+        "liked_label": {
+          "label": "Texto depois de gostar",
+          "info": "Deixe em branco para usar o idioma da loja."
+        },
+        "color": {
+          "label": "Cor"
+        }
+      }
+    },
+    "embed": {
+      "name": "Diffuséo Ads · Audiência",
+      "settings": {
+        "track_time": {
+          "label": "Medir o tempo passado em cada página"
+        }
+      }
+    }
+  }
+}

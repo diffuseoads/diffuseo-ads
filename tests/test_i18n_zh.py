@@ -1,0 +1,26 @@
+import json, re, unittest, pathlib
+import connectors
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PH = re.compile(r'\{[a-zA-Z_]+\}')
+
+class ChineseTest(unittest.TestCase):
+    def test_zh_file_placeholders(self):
+        zh = json.loads((ROOT/'i18n'/'zh-Hans.json').read_text(encoding='utf8'))
+        self.assertGreater(len(zh), 500)
+        for k, v in zh.items():
+            self.assertEqual(sorted(PH.findall(k)), sorted(PH.findall(v)), k)
+            self.assertTrue(v.strip(), k)
+
+    def test_extra_keys_all_languages(self):
+        extra = json.loads((ROOT/'i18n'/'extra.json').read_text(encoding='utf8'))
+        for k, langs in extra.items():
+            self.assertEqual(sorted(langs), ['de', 'en', 'it', 'pt', 'ru', 'zh'], k)
+
+    def test_permissions_defined(self):
+        for p in ('meta', 'google', 'microsoft', 'tiktok', 'pinterest'):
+            self.assertTrue(connectors.PERMISSIONS.get(p), p)
+
+    def test_zh_html_lang(self):
+        html = (ROOT/'index.html').read_text(encoding='utf8')
+        self.assertIn('简体中文', html)
+        self.assertIn('zh-Hans', html)

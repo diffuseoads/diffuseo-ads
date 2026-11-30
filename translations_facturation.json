@@ -4,391 +4,447 @@
   "it": "Piano",
   "de": "Tarif",
   "pt": "Plano",
-  "ru": "Тариф"
+  "ru": "Тариф",
+  "zh": "套餐"
  },
  "Forfait Diffuséo Ads": {
   "en": "Diffuséo Ads plan",
   "it": "Piano Diffuséo Ads",
   "de": "Diffuséo Ads-Tarif",
   "pt": "Plano Diffuséo Ads",
-  "ru": "Тариф Diffuséo Ads"
+  "ru": "Тариф Diffuséo Ads",
+  "zh": "Diffuséo Ads 套餐"
  },
  "Facturé par Shopify sur votre facture Shopify. Essai gratuit de 7 jours sur les forfaits payants. Le budget publicitaire est payé directement aux régies.": {
   "en": "Billed by Shopify on your Shopify invoice. 7-day free trial on paid plans. Ad spend is paid directly to the ad platforms.",
   "it": "Fatturato da Shopify nella tua fattura Shopify. Prova gratuita di 7 giorni sui piani a pagamento. Il budget pubblicitario si paga direttamente alle piattaforme.",
   "de": "Abrechnung durch Shopify über Ihre Shopify-Rechnung. 7 Tage kostenlos testen bei den kostenpflichtigen Tarifen. Das Werbebudget zahlen Sie direkt an die Werbeplattformen.",
   "pt": "Faturado pela Shopify na sua fatura Shopify. Teste grátis de 7 dias nos planos pagos. O orçamento de anúncios é pago diretamente às plataformas.",
-  "ru": "Оплата через Shopify в вашем счёте Shopify. 7 дней бесплатно на платных тарифах. Рекламный бюджет оплачивается напрямую рекламным площадкам."
+  "ru": "Оплата через Shopify в вашем счёте Shopify. 7 дней бесплатно на платных тарифах. Рекламный бюджет оплачивается напрямую рекламным площадкам.",
+  "zh": "通过 Shopify 账单收费。付费套餐含 7 天免费试用。广告预算直接支付给各广告平台。"
  },
  "Période de facturation": {
   "en": "Billing period",
   "it": "Periodo di fatturazione",
   "de": "Abrechnungszeitraum",
   "pt": "Período de faturação",
-  "ru": "Период оплаты"
+  "ru": "Период оплаты",
+  "zh": "计费周期"
  },
  "Mensuel": {
   "en": "Monthly",
   "it": "Mensile",
   "de": "Monatlich",
   "pt": "Mensal",
-  "ru": "Помесячно"
+  "ru": "Помесячно",
+  "zh": "按月"
  },
  "Annuel · −17 %": {
   "en": "Yearly · −17%",
   "it": "Annuale · −17%",
   "de": "Jährlich · −17 %",
   "pt": "Anual · −17%",
-  "ru": "Годовой · −17 %"
+  "ru": "Годовой · −17 %",
+  "zh": "按年 · 减 17%"
  },
  "Chargement du forfait…": {
   "en": "Loading plan…",
   "it": "Caricamento del piano…",
   "de": "Tarif wird geladen…",
   "pt": "A carregar o plano…",
-  "ru": "Загрузка тарифа…"
+  "ru": "Загрузка тарифа…",
+  "zh": "正在加载套餐…"
  },
  "Gratuit": {
   "en": "Free",
   "it": "Gratuito",
   "de": "Kostenlos",
   "pt": "Grátis",
-  "ru": "Бесплатный"
+  "ru": "Бесплатный",
+  "zh": "免费"
  },
  "/ mois": {
   "en": "/ month",
   "it": "/ mese",
   "de": "/ Monat",
   "pt": "/ mês",
-  "ru": "/ месяц"
+  "ru": "/ месяц",
+  "zh": "/ 月"
  },
  "/ an": {
   "en": "/ year",
   "it": "/ anno",
   "de": "/ Jahr",
   "pt": "/ ano",
-  "ru": "/ год"
+  "ru": "/ год",
+  "zh": "/ 年"
  },
  "soit {price} par mois": {
   "en": "that is {price} per month",
   "it": "ovvero {price} al mese",
   "de": "also {price} pro Monat",
   "pt": "ou seja, {price} por mês",
-  "ru": "то есть {price} в месяц"
+  "ru": "то есть {price} в месяц",
+  "zh": "折合每月 {price}"
  },
  "Le plus choisi": {
   "en": "Most popular",
   "it": "Il più scelto",
   "de": "Am beliebtesten",
   "pt": "O mais escolhido",
-  "ru": "Самый популярный"
+  "ru": "Самый популярный",
+  "zh": "最受欢迎"
  },
  "Forfait actuel": {
   "en": "Current plan",
   "it": "Piano attuale",
   "de": "Aktueller Tarif",
   "pt": "Plano atual",
-  "ru": "Текущий тариф"
+  "ru": "Текущий тариф",
+  "zh": "当前套餐"
  },
  "Essayer gratuitement {days} jours": {
   "en": "Try free for {days} days",
   "it": "Prova gratis per {days} giorni",
   "de": "{days} Tage kostenlos testen",
   "pt": "Experimentar grátis durante {days} dias",
-  "ru": "Попробовать бесплатно {days} дн."
+  "ru": "Попробовать бесплатно {days} дн.",
+  "zh": "免费试用 {days} 天"
  },
  "Choisir {plan}": {
   "en": "Choose {plan}",
   "it": "Scegli {plan}",
   "de": "{plan} wählen",
   "pt": "Escolher {plan}",
-  "ru": "Выбрать {plan}"
+  "ru": "Выбрать {plan}",
+  "zh": "选择 {plan}"
  },
  "Passer à l’annuel": {
   "en": "Switch to yearly",
   "it": "Passa all’annuale",
   "de": "Zu jährlich wechseln",
   "pt": "Mudar para anual",
-  "ru": "Перейти на годовой"
+  "ru": "Перейти на годовой",
+  "zh": "改为按年"
  },
  "Passer au mensuel": {
   "en": "Switch to monthly",
   "it": "Passa al mensile",
   "de": "Zu monatlich wechseln",
   "pt": "Mudar para mensal",
-  "ru": "Перейти на помесячный"
+  "ru": "Перейти на помесячный",
+  "zh": "改为按月"
  },
  "Revenir au forfait Gratuit": {
   "en": "Switch to the Free plan",
   "it": "Torna al piano Gratuito",
   "de": "Zum kostenlosen Tarif wechseln",
   "pt": "Voltar ao plano Grátis",
-  "ru": "Вернуться на бесплатный тариф"
+  "ru": "Вернуться на бесплатный тариф",
+  "zh": "返回免费套餐"
  },
  "Revenir au forfait Gratuit ? L’abonnement en cours sera annulé.": {
   "en": "Switch to the Free plan? Your current subscription will be cancelled.",
   "it": "Tornare al piano Gratuito? L’abbonamento in corso sarà annullato.",
   "de": "Zum kostenlosen Tarif wechseln? Ihr laufendes Abo wird gekündigt.",
   "pt": "Voltar ao plano Grátis? A assinatura atual será cancelada.",
-  "ru": "Вернуться на бесплатный тариф? Текущая подписка будет отменена."
+  "ru": "Вернуться на бесплатный тариф? Текущая подписка будет отменена.",
+  "zh": "返回免费套餐？当前订阅将被取消。"
  },
  "Forfait actuel : {plan}.": {
   "en": "Current plan: {plan}.",
   "it": "Piano attuale: {plan}.",
   "de": "Aktueller Tarif: {plan}.",
   "pt": "Plano atual: {plan}.",
-  "ru": "Текущий тариф: {plan}."
+  "ru": "Текущий тариф: {plan}.",
+  "zh": "当前套餐：{plan}。"
  },
  "Essai gratuit jusqu’au {date}.": {
   "en": "Free trial until {date}.",
   "it": "Prova gratuita fino al {date}.",
   "de": "Kostenloser Test bis {date}.",
   "pt": "Teste grátis até {date}.",
-  "ru": "Бесплатный период до {date}."
+  "ru": "Бесплатный период до {date}.",
+  "zh": "免费试用至 {date}。"
  },
  "Facturation de test (boutique de développement).": {
   "en": "Test billing (development store).",
   "it": "Fatturazione di prova (negozio di sviluppo).",
   "de": "Testabrechnung (Entwicklungsshop).",
   "pt": "Faturação de teste (loja de desenvolvimento).",
-  "ru": "Тестовая оплата (магазин разработки)."
+  "ru": "Тестовая оплата (магазин разработки).",
+  "zh": "测试计费（开发店铺）。"
  },
  "Mode démonstration : aucun paiement, le forfait change immédiatement.": {
   "en": "Demo mode: no payment, the plan changes immediately.",
   "it": "Modalità demo: nessun pagamento, il piano cambia subito.",
   "de": "Demomodus: keine Zahlung, der Tarif wechselt sofort.",
   "pt": "Modo de demonstração: sem pagamento, o plano muda de imediato.",
-  "ru": "Демо-режим: без оплаты, тариф меняется сразу."
+  "ru": "Демо-режим: без оплаты, тариф меняется сразу.",
+  "zh": "演示模式：无需付款，套餐立即变更。"
  },
  "Ouverture de la page de confirmation Shopify…": {
   "en": "Opening the Shopify confirmation page…",
   "it": "Apertura della pagina di conferma Shopify…",
   "de": "Shopify-Bestätigungsseite wird geöffnet…",
   "pt": "A abrir a página de confirmação da Shopify…",
-  "ru": "Открывается страница подтверждения Shopify…"
+  "ru": "Открывается страница подтверждения Shopify…",
+  "zh": "正在打开 Shopify 确认页面…"
  },
  "Forfait {plan} activé.": {
   "en": "{plan} plan activated.",
   "it": "Piano {plan} attivato.",
   "de": "Tarif {plan} aktiviert.",
   "pt": "Plano {plan} ativado.",
-  "ru": "Тариф {plan} активирован."
+  "ru": "Тариф {plan} активирован.",
+  "zh": "{plan} 套餐已启用。"
  },
  "Facturation Shopify indisponible. Réessayez dans un instant.": {
   "en": "Shopify billing is unavailable. Try again in a moment.",
   "it": "Fatturazione Shopify non disponibile. Riprova tra poco.",
   "de": "Shopify-Abrechnung nicht verfügbar. Bitte gleich erneut versuchen.",
   "pt": "Faturação Shopify indisponível. Tente novamente daqui a pouco.",
-  "ru": "Оплата Shopify недоступна. Повторите попытку чуть позже."
+  "ru": "Оплата Shopify недоступна. Повторите попытку чуть позже.",
+  "zh": "Shopify 计费暂不可用。请稍后重试。"
  },
  "Audience sur 7 jours": {
   "en": "7-day audience history",
   "it": "Pubblico su 7 giorni",
   "de": "Zielgruppe über 7 Tage",
   "pt": "Audiência de 7 dias",
-  "ru": "Аудитория за 7 дней"
+  "ru": "Аудитория за 7 дней",
+  "zh": "7 天受众数据"
  },
  "1 régie publicitaire": {
   "en": "1 ad platform",
   "it": "1 piattaforma pubblicitaria",
   "de": "1 Werbeplattform",
   "pt": "1 plataforma de anúncios",
-  "ru": "1 рекламная площадка"
+  "ru": "1 рекламная площадка",
+  "zh": "1 个广告平台"
  },
  "Création d’annonces et de vidéos": {
   "en": "Ad and video creation",
   "it": "Creazione di annunci e video",
   "de": "Erstellung von Anzeigen und Videos",
   "pt": "Criação de anúncios e vídeos",
-  "ru": "Создание объявлений и видео"
+  "ru": "Создание объявлений и видео",
+  "zh": "创建广告和视频"
  },
  "Audience sur 30 jours": {
   "en": "30-day audience history",
   "it": "Pubblico su 30 giorni",
   "de": "Zielgruppe über 30 Tage",
   "pt": "Audiência de 30 dias",
-  "ru": "Аудитория за 30 дней"
+  "ru": "Аудитория за 30 дней",
+  "zh": "30 天受众数据"
  },
  "Alertes de baisse des visiteurs": {
   "en": "Visitor drop alerts",
   "it": "Avvisi di calo dei visitatori",
   "de": "Warnungen bei Besucherrückgang",
   "pt": "Alertas de queda de visitantes",
-  "ru": "Оповещения о падении посещаемости"
+  "ru": "Оповещения о падении посещаемости",
+  "zh": "访客下降提醒"
  },
  "2 régies publicitaires": {
   "en": "2 ad platforms",
   "it": "2 piattaforme pubblicitarie",
   "de": "2 Werbeplattformen",
   "pt": "2 plataformas de anúncios",
-  "ru": "2 рекламные площадки"
+  "ru": "2 рекламные площадки",
+  "zh": "2 个广告平台"
  },
  "Audience sur 90 jours": {
   "en": "90-day audience history",
   "it": "Pubblico su 90 giorni",
   "de": "Zielgruppe über 90 Tage",
   "pt": "Audiência de 90 dias",
-  "ru": "Аудитория за 90 дней"
+  "ru": "Аудитория за 90 дней",
+  "zh": "90 天受众数据"
  },
  "5 régies publicitaires": {
   "en": "5 ad platforms",
   "it": "5 piattaforme pubblicitarie",
   "de": "5 Werbeplattformen",
   "pt": "5 plataformas de anúncios",
-  "ru": "5 рекламных площадок"
+  "ru": "5 рекламных площадок",
+  "zh": "5 个广告平台"
  },
  "Vidéos avec voix off": {
   "en": "Videos with voice-over",
   "it": "Video con voce fuori campo",
   "de": "Videos mit Sprecherstimme",
   "pt": "Vídeos com locução",
-  "ru": "Видео с озвучкой"
+  "ru": "Видео с озвучкой",
+  "zh": "带配音的视频"
  },
  "Tout le forfait Pro": {
   "en": "Everything in Pro",
   "it": "Tutto il piano Pro",
   "de": "Alles aus dem Pro-Tarif",
   "pt": "Tudo do plano Pro",
-  "ru": "Всё из тарифа Pro"
+  "ru": "Всё из тарифа Pro",
+  "zh": "包含 Pro 套餐的全部内容"
  },
  "Export CSV des visites": {
   "en": "CSV export of visits",
   "it": "Esportazione CSV delle visite",
   "de": "CSV-Export der Besuche",
   "pt": "Exportação CSV das visitas",
-  "ru": "Экспорт визитов в CSV"
+  "ru": "Экспорт визитов в CSV",
+  "zh": "访问数据 CSV 导出"
  },
  "Support prioritaire sous 24 h": {
   "en": "Priority support within 24 h",
   "it": "Supporto prioritario entro 24 h",
   "de": "Priorisierter Support innerhalb von 24 Std.",
   "pt": "Suporte prioritário em 24 h",
-  "ru": "Приоритетная поддержка за 24 ч"
+  "ru": "Приоритетная поддержка за 24 ч",
+  "zh": "24 小时内优先支持"
  },
  "Période disponible à partir du forfait {plan}.": {
   "en": "Period available from the {plan} plan.",
   "it": "Periodo disponibile dal piano {plan}.",
   "de": "Zeitraum ab dem Tarif {plan} verfügbar.",
   "pt": "Período disponível a partir do plano {plan}.",
-  "ru": "Период доступен начиная с тарифа {plan}."
+  "ru": "Период доступен начиная с тарифа {plan}.",
+  "zh": "该时间范围自 {plan} 套餐起可用。"
  },
  "L’export CSV est inclus dans le forfait Business.": {
   "en": "CSV export is included in the Business plan.",
   "it": "L’esportazione CSV è inclusa nel piano Business.",
   "de": "Der CSV-Export ist im Business-Tarif enthalten.",
   "pt": "A exportação CSV está incluída no plano Business.",
-  "ru": "Экспорт в CSV входит в тариф Business."
+  "ru": "Экспорт в CSV входит в тариф Business.",
+  "zh": "CSV 导出包含在 Business 套餐中。"
  },
  "Votre forfait permet {count} régie(s). Passez au forfait {plan} pour en connecter davantage.": {
   "en": "Your plan allows {count} ad platform(s). Upgrade to {plan} to connect more.",
   "it": "Il tuo piano consente {count} piattaforma/e. Passa al piano {plan} per collegarne altre.",
   "de": "Ihr Tarif erlaubt {count} Werbeplattform(en). Wechseln Sie zu {plan}, um weitere zu verbinden.",
   "pt": "O seu plano permite {count} plataforma(s). Mude para o plano {plan} para ligar mais.",
-  "ru": "Ваш тариф допускает площадок: {count}. Перейдите на {plan}, чтобы подключить больше."
+  "ru": "Ваш тариф допускает площадок: {count}. Перейдите на {plan}, чтобы подключить больше.",
+  "zh": "您的套餐允许连接 {count} 个广告平台。升级到 {plan} 套餐可连接更多。"
  },
  "Voir les forfaits": {
   "en": "See plans",
   "it": "Vedi i piani",
   "de": "Tarife ansehen",
   "pt": "Ver planos",
-  "ru": "Посмотреть тарифы"
+  "ru": "Посмотреть тарифы",
+  "zh": "查看套餐"
  },
  "Exporter en CSV": {
   "en": "Export to CSV",
   "it": "Esporta in CSV",
   "de": "Als CSV exportieren",
   "pt": "Exportar para CSV",
-  "ru": "Экспорт в CSV"
+  "ru": "Экспорт в CSV",
+  "zh": "导出为 CSV"
  },
  "Export impossible.": {
   "en": "Export failed.",
   "it": "Esportazione non riuscita.",
   "de": "Export fehlgeschlagen.",
   "pt": "Não foi possível exportar.",
-  "ru": "Экспорт не удался."
+  "ru": "Экспорт не удался.",
+  "zh": "导出失败。"
  },
  "Historique au-delà de {days} jours inclus à partir du forfait {plan}.": {
   "en": "History beyond {days} days is included from the {plan} plan.",
   "it": "Lo storico oltre {days} giorni è incluso dal piano {plan}.",
   "de": "Verlauf über {days} Tage ist ab dem Tarif {plan} enthalten.",
   "pt": "O histórico além de {days} dias está incluído a partir do plano {plan}.",
-  "ru": "История дольше {days} дн. доступна начиная с тарифа {plan}."
+  "ru": "История дольше {days} дн. доступна начиная с тарифа {plan}.",
+  "zh": "超过 {days} 天的历史数据自 {plan} 套餐起包含。"
  },
  "Voix off incluse à partir du forfait Pro.": {
   "en": "Voice-over included from the Pro plan.",
   "it": "Voce fuori campo inclusa dal piano Pro.",
   "de": "Sprecherstimme ab dem Pro-Tarif enthalten.",
   "pt": "Locução incluída a partir do plano Pro.",
-  "ru": "Озвучка доступна начиная с тарифа Pro."
+  "ru": "Озвучка доступна начиная с тарифа Pro.",
+  "zh": "配音自 Pro 套餐起包含。"
  },
  "La voix off est incluse à partir du forfait Pro.": {
   "en": "Voice-over is included from the Pro plan.",
   "it": "La voce fuori campo è inclusa dal piano Pro.",
   "de": "Die Sprecherstimme ist ab dem Pro-Tarif enthalten.",
   "pt": "A locução está incluída a partir do plano Pro.",
-  "ru": "Озвучка доступна начиная с тарифа Pro."
+  "ru": "Озвучка доступна начиная с тарифа Pro.",
+  "zh": "配音自 Pro 套餐起包含。"
  },
  "Simuler le lancement · {amount} par jour": {
   "en": "Simulate launch · {amount} per day",
   "it": "Simula il lancio · {amount} al giorno",
   "de": "Start simulieren · {amount} pro Tag",
   "pt": "Simular lançamento · {amount} por dia",
-  "ru": "Смоделировать запуск · {amount} в день"
+  "ru": "Смоделировать запуск · {amount} в день",
+  "zh": "模拟启动 · 每天 {amount}"
  },
  "Lancement simulé. Canaux soumis dans la démonstration.": {
   "en": "Simulated launch. Channels submitted in the demo.",
   "it": "Lancio simulato. Canali inviati nella demo.",
   "de": "Simulierter Start. Kanäle in der Demo übermittelt.",
   "pt": "Lançamento simulado. Canais enviados na demonstração.",
-  "ru": "Запуск смоделирован. Каналы отправлены в демо."
+  "ru": "Запуск смоделирован. Каналы отправлены в демо.",
+  "zh": "已模拟启动。渠道已在演示中提交。"
  },
  "Mode démonstration. Diffusion simulée. Le budget publicitaire est payé directement à chaque régie.": {
   "en": "Demo mode. Simulated delivery. Ad spend is paid directly to each ad platform.",
   "it": "Modalità demo. Diffusione simulata. Il budget pubblicitario si paga direttamente a ogni piattaforma.",
   "de": "Demomodus. Simulierte Auslieferung. Das Werbebudget zahlen Sie direkt an jede Werbeplattform.",
   "pt": "Modo de demonstração. Veiculação simulada. O orçamento de anúncios é pago diretamente a cada plataforma.",
-  "ru": "Демо-режим. Показ смоделирован. Рекламный бюджет оплачивается напрямую каждой площадке."
+  "ru": "Демо-режим. Показ смоделирован. Рекламный бюджет оплачивается напрямую каждой площадке.",
+  "zh": "演示模式。模拟投放。广告预算直接支付给各广告平台。"
  },
  "Shopify · Démonstration": {
   "en": "Shopify · Demo",
   "it": "Shopify · Demo",
   "de": "Shopify · Demo",
   "pt": "Shopify · Demonstração",
-  "ru": "Shopify · Демо"
+  "ru": "Shopify · Демо",
+  "zh": "Shopify · 演示"
  },
  "Prix en dollars américains, hors taxes. Changement ou résiliation à tout moment depuis cette page.": {
   "en": "Prices in US dollars, excluding taxes. Change or cancel at any time from this page.",
   "it": "Prezzi in dollari USA, tasse escluse. Cambia o annulla in qualsiasi momento da questa pagina.",
   "de": "Preise in US-Dollar, zzgl. Steuern. Jederzeit über diese Seite änderbar oder kündbar.",
   "pt": "Preços em dólares americanos, sem impostos. Altere ou cancele a qualquer momento nesta página.",
-  "ru": "Цены в долларах США без налогов. Сменить или отменить тариф можно в любой момент на этой странице."
+  "ru": "Цены в долларах США без налогов. Сменить или отменить тариф можно в любой момент на этой странице.",
+  "zh": "价格以美元计，不含税。可随时在此页面更改或取消。"
  },
  "Politique de confidentialité": {
   "en": "Privacy policy",
   "it": "Informativa sulla privacy",
   "de": "Datenschutzerklärung",
   "pt": "Política de privacidade",
-  "ru": "Политика конфиденциальности"
+  "ru": "Политика конфиденциальности",
+  "zh": "隐私政策"
  },
  "Aide et support": {
   "en": "Help and support",
   "it": "Assistenza",
   "de": "Hilfe und Support",
   "pt": "Ajuda e suporte",
-  "ru": "Помощь и поддержка"
+  "ru": "Помощь и поддержка",
+  "zh": "帮助与支持"
  },
  "Trop de demandes de voix off. Réessayez dans une minute.": {
   "en": "Too many voice-over requests. Try again in a minute.",
   "it": "Troppe richieste di voce fuori campo. Riprova tra un minuto.",
   "de": "Zu viele Sprecheranfragen. Versuchen Sie es in einer Minute erneut.",
   "pt": "Muitos pedidos de narração. Tente novamente em um minuto.",
-  "ru": "Слишком много запросов озвучки. Повторите через минуту."
+  "ru": "Слишком много запросов озвучки. Повторите через минуту.",
+  "zh": "配音请求过多。请一分钟后重试。"
  },
  "Les campagnes Facebook et Instagram sont publiées sur votre compte Meta. Les autres régies sont préparées pour export.": {
   "en": "Facebook and Instagram campaigns are published to your Meta account. Other ad platforms are prepared for export.",
   "it": "Le campagne Facebook e Instagram vengono pubblicate sul tuo account Meta. Le altre piattaforme sono preparate per l’esportazione.",
   "de": "Facebook- und Instagram-Kampagnen werden in Ihrem Meta-Konto veröffentlicht. Andere Werbeplattformen werden für den Export vorbereitet.",
   "pt": "As campanhas do Facebook e do Instagram são publicadas na sua conta Meta. As outras plataformas são preparadas para exportação.",
-  "ru": "Кампании Facebook и Instagram публикуются в вашем аккаунте Meta. Остальные площадки подготавливаются для экспорта."
+  "ru": "Кампании Facebook и Instagram публикуются в вашем аккаунте Meta. Остальные площадки подготавливаются для экспорта.",
+  "zh": "Facebook 和 Instagram 广告活动将发布到您的 Meta 账户。其他广告平台仅准备导出。"
  }
 }

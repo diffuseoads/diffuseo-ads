@@ -98,6 +98,26 @@ TEXT = {
         ],
         'no_contact': 'the support address shown on the app listing',
     },
+    'zh': {
+        'privacy_title': '隐私政策',
+        'support_title': '支持',
+        'updated': '最后更新：{date}',
+        'privacy': [
+            ('责任主体', '{publisher} 为 Shopify 店铺发布应用 Diffuséo Ads。安装该应用的商家仍是其访客数据的控制者；{publisher} 仅作为数据处理者。'),
+            ('商家数据', '店铺域名、Shopify 访问令牌、所选套餐和免费试用开始日期。与广告平台（Meta、Google、TikTok、Microsoft、Pinterest）的连接凭据在服务器上加密存储，仅用于商家请求的功能。'),
+            ('Meta 广告活动', '当商家发布 Facebook 或 Instagram 广告活动时，Diffuséo Ads 会向 Meta 发送所填写的文案、图片、链接、预算、目标国家/地区和受益方，并保存广告活动标识符，以便启用、暂停并显示其汇总结果（花费、展示、点击）。不会向 Meta 发送任何访客数据。'),
+            ('访客数据', '在访客同意的前提下（Shopify 同意横幅，受众衡量类别），像素会记录匿名数据：浏览的页面、商品系列和商品、购物车、购买、访问来源以及估算的国家/地区和城市。不会保存姓名、电子邮件、电话、邮寄地址或 IP 地址。IP 地址仅用于在访问时估算城市，不会被存储。'),
+            ('保存期限', '访问数据在 {retention} 天后删除。卸载应用时，店铺的所有数据都会被清除；免费试用开始日期除外，该日期将在 Shopify 的店铺删除请求（卸载后 48 小时）时清除。'),
+            ('数据共享', '绝不出售或出租数据。计费由 Shopify 负责。服务器托管方代表 {publisher} 处理数据。'),
+            ('您的权利', 'Shopify 转发的访问和删除请求会被自动处理。您也可以写信至 {contact}。'),
+        ],
+        'support': [
+            ('联系方式', '请写信至 {contact}。2 个工作日内回复，Business 套餐 24 小时内回复。'),
+            ('套餐', '您可随时在应用的“套餐”部分更改或取消套餐。费用由 Shopify 收取。'),
+            ('访客跟踪', '像素会在您打开应用时安装。然后请在主题编辑器（应用嵌入）中启用 Diffuséo Ads 嵌入。'),
+        ],
+        'no_contact': '应用页面中显示的支持邮箱',
+    },
 }
 
 
@@ -107,7 +127,7 @@ def _language(handler):
     if wanted in TEXT:
         return wanted
     accept = (handler.headers.get('Accept-Language') or '').lower()
-    return 'fr' if accept.startswith('fr') else 'en'
+    return 'fr' if accept.startswith('fr') else 'zh' if accept.startswith('zh') else 'en'
 
 
 def render(kind, lang):
@@ -119,15 +139,16 @@ def render(kind, lang):
     sections = ''.join(
         f'<h2>{html.escape(head)}</h2><p>{html.escape(body.replace("{contact}", "§")).format(**values).replace("§", contact)}</p>'
         for head, body in t[kind])
-    other = 'en' if lang == 'fr' else 'fr'
+    names = {'fr': 'Français', 'en': 'English', 'zh': '简体中文'}
+    links = ' · '.join(f'<a href="?lang={code}">{name}</a>' for code, name in names.items() if code != lang)
     return (f'<!doctype html><html lang="{lang}"><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · Diffuséo Ads</title>'
             '<style>body{margin:0;font:16px/1.6 system-ui;color:#192439;background:#f5f7fb}'
-            'main{max-width:760px;margin:0 auto;padding:40px 22px}h1{font-size:28px;margin:0 0 4px}'
+            'html:lang(zh){font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:40px 22px}h1{font-size:28px;margin:0 0 4px}'
             'h2{font-size:18px;margin:28px 0 6px}small{color:#5b6475}a{color:#1d4ed8}'
             'nav{margin-top:36px;font-size:14px}</style>'
             f'<main><h1>{title}</h1><small>Diffuséo Ads · {t["updated"].format(**values)}</small>{sections}'
-            f'<nav><a href="?lang={other}">{"English" if other == "en" else "Français"}</a></nav></main></html>')
+            f'<nav>{links}</nav></main></html>')
 
 
 ROUTES = {'/privacy': 'privacy', '/confidentialite': 'privacy', '/support': 'support'}

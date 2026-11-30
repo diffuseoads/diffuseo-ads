@@ -1,0 +1,24 @@
+{% comment %}
+  Intégration d'application Diffuséo Ads : mesure le temps de lecture réel des pages et active
+  les boutons J'aime. Aucune donnée personnelle n'est collectée.
+{% endcomment %}
+<script>
+  window.DiffuseoAds = window.DiffuseoAds || {};
+  window.DiffuseoAds.trackTime = {{ block.settings.track_time | json }};
+</script>
+
+{% schema %}
+{
+  "name": "t:blocks.embed.name",
+  "target": "body",
+  "javascript": "diffuseo-tracking.js",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "track_time",
+      "label": "t:blocks.embed.settings.track_time.label",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

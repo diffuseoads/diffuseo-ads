@@ -45,6 +45,16 @@ PROVIDERS = {
                   'auth': 'https://www.pinterest.com/oauth/', 'token': 'https://api.pinterest.com/v5/oauth/token',
                   'scope': 'ads:read,user_accounts:read'},
 }
+# Autorisations demandées, affichées au client avant l'ouverture de la fenêtre officielle de la régie.
+PERMISSIONS = {
+    'meta': ['Lire vos comptes publicitaires et leurs résultats',
+             'Créer et gérer des campagnes sur vos comptes publicitaires (créées en pause)',
+             'Lister vos Pages Facebook pour signer les annonces'],
+    'google': ['Lire et gérer vos campagnes Google Ads'],
+    'tiktok': ['Lire vos comptes publicitaires TikTok et leurs résultats'],
+    'microsoft': ['Lire et gérer vos campagnes Microsoft Ads'],
+    'pinterest': ['Lire vos comptes publicitaires Pinterest', 'Lire les informations de base de votre compte Pinterest'],
+}
 DEFAULT_VERSIONS = {'google': 'v26', 'meta': 'v24.0'}
 TIKTOK_HOSTS = ('ads.tiktok.com', 'business-api.tiktok.com')
 TIKTOK_TOKEN_ERRORS = (40100, 40104, 40105)  # jeton absent, invalide ou révoqué
@@ -396,6 +406,7 @@ def status_payload(shop):
             'last_check': check[0], 'checked_at': check[1],
             'last_result': last[0], 'last_result_at': last[1],
             'id': provider, 'label': spec['label'], 'configured': configured(provider),
+            'permissions': PERMISSIONS.get(provider, []),
             'missing': missing_settings(provider), 'callback': callback_url(provider),
             'connected': bool(connection and connection['access_token'] and connection['status'] != 'reconnexion'),
             'status': connection['status'] if connection else None,

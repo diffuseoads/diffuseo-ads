@@ -1,0 +1,28 @@
+{
+  "blocks": {
+    "like": {
+      "name": "Pulsante Mi piace",
+      "settings": {
+        "label": {
+          "label": "Testo del pulsante",
+          "info": "Lascia vuoto per usare la lingua del negozio."
+        },
+        "liked_label": {
+          "label": "Testo dopo il Mi piace",
+          "info": "Lascia vuoto per usare la lingua del negozio."
+        },
+        "color": {
+          "label": "Colore"
+        }
+      }
+    },
+    "embed": {
+      "name": "Diffuséo Ads · Pubblico",
+      "settings": {
+        "track_time": {
+          "label": "Misura il tempo trascorso su ogni pagina"
+        }
+      }
+    }
+  }
+}

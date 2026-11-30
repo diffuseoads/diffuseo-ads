@@ -1,0 +1,28 @@
+{
+  "blocks": {
+    "like": {
+      "name": "Botão Curtir",
+      "settings": {
+        "label": {
+          "label": "Texto do botão",
+          "info": "Deixe em branco para usar o idioma da loja."
+        },
+        "liked_label": {
+          "label": "Texto depois de curtir",
+          "info": "Deixe em branco para usar o idioma da loja."
+        },
+        "color": {
+          "label": "Cor"
+        }
+      }
+    },
+    "embed": {
+      "name": "Diffuséo Ads · Audiência",
+      "settings": {
+        "track_time": {
+          "label": "Medir o tempo gasto em cada página"
+        }
+      }
+    }
+  }
+}

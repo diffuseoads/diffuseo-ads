@@ -1,0 +1,28 @@
+{
+  "blocks": {
+    "like": {
+      "name": "Like button",
+      "settings": {
+        "label": {
+          "label": "Button text",
+          "info": "Leave blank to use the store language."
+        },
+        "liked_label": {
+          "label": "Text once liked",
+          "info": "Leave blank to use the store language."
+        },
+        "color": {
+          "label": "Color"
+        }
+      }
+    },
+    "embed": {
+      "name": "Diffuséo Ads · Audience",
+      "settings": {
+        "track_time": {
+          "label": "Measure time spent on each page"
+        }
+      }
+    }
+  }
+}

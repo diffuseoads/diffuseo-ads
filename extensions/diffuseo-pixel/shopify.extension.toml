@@ -1,0 +1,29 @@
+# Pixel d'application Diffuséo Ads : pages, collections, fiches produits, recherche, panier,
+# paiement et achats. Le serveur l'installe automatiquement (webPixelCreate) à l'ouverture de l'app.
+# L'identifiant « uid » est ajouté par Shopify CLI lors du premier « shopify app deploy ».
+api_version = "2025-10"
+type = "web_pixel_extension"
+name = "diffuseo-pixel"
+runtime_context = "strict"
+
+# Chargé uniquement si le visiteur accepte la mesure d'audience (bannière de consentement Shopify).
+[customer_privacy]
+analytics = true
+marketing = false
+preferences = false
+sale_of_data = "disabled"
+
+[settings]
+type = "object"
+
+[settings.fields.endpoint]
+name = "Adresse de collecte"
+description = "Adresse du serveur Diffuséo Ads (renseignée automatiquement)"
+type = "single_line_text_field"
+validations = [{ name = "min", value = "8" }]
+
+[settings.fields.key]
+name = "Clé de la boutique"
+description = "Clé d'envoi propre à la boutique (renseignée automatiquement)"
+type = "single_line_text_field"
+validations = [{ name = "min", value = "16" }]

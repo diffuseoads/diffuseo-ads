@@ -1,0 +1,28 @@
+{
+  "blocks": {
+    "like": {
+      "name": "Bouton J'aime",
+      "settings": {
+        "label": {
+          "label": "Texte du bouton",
+          "info": "Laissez vide pour suivre la langue de la boutique."
+        },
+        "liked_label": {
+          "label": "Texte une fois aimé",
+          "info": "Laissez vide pour suivre la langue de la boutique."
+        },
+        "color": {
+          "label": "Couleur"
+        }
+      }
+    },
+    "embed": {
+      "name": "Diffuséo Ads · Audience",
+      "settings": {
+        "track_time": {
+          "label": "Mesurer le temps passé sur chaque page"
+        }
+      }
+    }
+  }
+}
