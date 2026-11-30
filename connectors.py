@@ -45,7 +45,7 @@ PROVIDERS = {
                   'auth': 'https://www.pinterest.com/oauth/', 'token': 'https://api.pinterest.com/v5/oauth/token',
                   'scope': 'ads:read,user_accounts:read'},
 }
-DEFAULT_VERSIONS = {'google': 'v26'}
+DEFAULT_VERSIONS = {'google': 'v26', 'meta': 'v24.0'}
 TIKTOK_HOSTS = ('ads.tiktok.com', 'business-api.tiktok.com')
 TIKTOK_TOKEN_ERRORS = (40100, 40104, 40105)  # jeton absent, invalide ou révoqué
 MAX_PAGES = 20
