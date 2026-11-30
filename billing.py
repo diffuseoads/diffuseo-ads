@@ -309,7 +309,7 @@ def payload(shop, now=None):
     trial_ends = state.get('trial_ends')
     return {'plan': state['plan'], 'interval': state.get('interval'), 'status': state['status'],
             'test': bool(state.get('test')), 'trial_ends': trial_ends,
-            'in_trial': bool(trial_ends and trial_ends > now), 'trial_days_left': trial_days_left(shop, now),
+            'in_trial': bool(trial_ends and trial_ends > now), 'legacy_trial': bool(trial_ends) and not TRIAL_DAYS, 'trial_days_left': trial_days_left(shop, now),
             'trial_days': TRIAL_DAYS, 'annual_discount': ANNUAL_DISCOUNT, 'currency': CURRENCY,
             'period_end': state.get('period_end'), 'demo': _local_shop(shop), 'plans': plans,
             'limits': limits(shop)}

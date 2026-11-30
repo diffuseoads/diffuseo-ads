@@ -1662,7 +1662,7 @@ function renderBilling(){
   byId('planBadge').textContent=planName(data.plan);
   const annual=billing.interval==='annual';
   byId('billingPlans').replaceChildren(...data.plans.filter(plan=>plan.id!=='free').map(plan=>{
-    const current=plan.id===data.plan&&(plan.id==='free'||data.interval===billing.interval);
+    const current=plan.id===data.plan&&(plan.id==='free'||data.interval===billing.interval)&&!data.legacy_trial;
     const card=audEl('article',{className:'billCard'+(current?' current':'')+(plan.id==='pro'?' popular':'')});
     if(current)card.append(audEl('span',{className:'billTag',text:localized('Forfait actuel')}));
     else if(plan.id==='pro')card.append(audEl('span',{className:'billTag',text:localized('Le plus choisi')}));
