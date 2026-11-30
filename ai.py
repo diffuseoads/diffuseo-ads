@@ -254,7 +254,38 @@ def _cut(text, limit):
     if len(text) <= limit:
         return text
     cut = text[:limit].rsplit(' ', 1)[0].rstrip(',;:.-– ')
+    stop = {'la', 'le', 'les', 'un', 'une', 'des', 'de', 'du', 'et', 'ou', 'à', 'au', 'aux', 'pour', 'avec', 'the', 'a', 'an',
+            'and', 'or', 'for', 'with', 'of', 'to', 'in', 'on'}
+    words = cut.split(' ')
+    while len(words) > 2 and words[-1].lower().rstrip(',;:') in stop:
+        words.pop()
+    cut = ' '.join(words).rstrip(',;:.-– ')
     return cut or text[:limit]
+
+
+def _fit(candidates, limit):
+    # Garde les propositions qui tiennent entières; sinon coupe proprement la première.
+    whole = []
+    for x in candidates:
+        x = clean(x, 1000)
+        if x and len(x) <= limit and x not in whole:
+            whole.append(x)
+    if whole:
+        return whole
+    return [_cut(candidates[0], limit)] if candidates else []
+
+
+def _clause(fact, limit):
+    # Plus longue partie de la phrase (séparée par virgules) qui tient dans la limite.
+    parts = [p.strip() for p in re.split(r'(?<=,)\s+', fact) if p.strip()]
+    out = ''
+    for p in parts:
+        cand = (out + ' ' + p) if out else p
+        if len(cand.rstrip(',')) <= limit:
+            out = cand
+        else:
+            break
+    return out.rstrip(',; ') or _cut(fact, limit)
 
 
 def _local_copy(product, channel, language, tone):
@@ -262,15 +293,23 @@ def _local_copy(product, channel, language, tone):
     fact = re.split(r'[.\n!?]', product['facts'])[0].strip() if product['facts'] else ''
     fr = language == 'fr'
     ctas = CTAS['fr' if fr else 'en']
-    heads = ([f'{name}', f'Découvrez {name}', f'{name} : à vous de jouer', f'Offrez-vous {name}'] if fr
-             else [f'{name}', f'Discover {name}', f'{name}: made for you', f'Get {name}'])
-    texts = ([f'{name} : {fact}.' if fact else f'Découvrez {name}, pensé pour votre quotidien.',
-              f'{fact}. Livraison depuis la boutique officielle.' if fact else f'{name}, disponible dès maintenant.'] if fr
-             else [f'{name}: {fact}.' if fact else f'Discover {name}, made for everyday life.',
-                   f'{fact}. Shipped from the official store.' if fact else f'{name}, available now.'])
     h, t, d = LIMITS[channel]
-    return {'headlines': [_cut(x, h) for x in heads], 'texts': [_cut(x, t) for x in texts],
-            'descriptions': [_cut((fact or name), d)], 'ctas': ctas[:3]}
+    if fr:
+        heads = [name, f'Découvrez {name}', f'{name} : à vous de jouer', f'Offrez-vous : {name}']
+        short = _clause(fact, max(t - len(name) - 4, 20)) if fact else ''
+        if short and fact.lower().startswith(name.lower().split(' ')[0]):
+            short = ''
+        texts = [f'{name} : {short}.' if short else f'Découvrez {name}, pensé pour votre quotidien.',
+                 f'{_clause(fact, t - 1)}.' if fact else f'{name}, disponible dès maintenant.',
+                 f'{name} : livraison depuis la boutique officielle.']
+    else:
+        heads = [name, f'Discover {name}', f'{name}: made for you', f'Get {name}']
+        short = _clause(fact, max(t - len(name) - 4, 20)) if fact else ''
+        texts = [f'{name}: {short}.' if short else f'Discover {name}, made for everyday life.',
+                 f'{_clause(fact, t - 1)}.' if fact else f'{name}, available now.',
+                 f'{name}: shipped from the official store.']
+    return {'headlines': _fit(heads, h)[:4], 'texts': _fit(texts, t)[:3],
+            'descriptions': [_clause(fact, d) if fact else _cut(name, d)], 'ctas': ctas[:3]}
 
 
 def copy(shop, body):
