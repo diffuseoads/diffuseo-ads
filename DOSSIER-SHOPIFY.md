@@ -2,7 +2,7 @@
 
 ## État
 
-La v58 est déployable : application multi-boutiques, jetons hors ligne expirants chiffrés, webhooks de désinstallation et de confidentialité, connexion automatique des cinq régies, statistiques d’audience via pixel web et extension de thème. `npm run deploy` valide le serveur et génère `shopify.app.toml` avant de lancer Shopify CLI. La v58 publie réellement les campagnes Facebook et Instagram (création en pause, activation, pause, résultats Meta). Les connecteurs doivent encore être validés avec les applications développeur réelles.
+Le dépôt contient une implémentation en cours de préparation, mais ne doit pas être présenté comme déployé ou validé en production. Les jetons Shopify, webhooks, connecteurs OAuth, pixels et flux de facturation doivent être vérifiés sur une boutique de développement et avec les applications développeur réelles. Le parcours de publication Meta est implémenté dans le code, mais sa réussite en production dépend des autorisations, des identifiants et d'un test réel. Les autres régies sont à considérer comme non validées et principalement préparées pour export tant que leur parcours complet n'a pas été testé.
 
 ## Description de travail
 
@@ -30,7 +30,7 @@ Ne promettre dans la fiche de publication que les fonctions réellement disponib
 
 ## Conditions avant soumission publique
 
-- Fait en v51 : serveur HTTPS déployable, installation gérée par Shopify, données isolées par boutique. Reste à tester deux installations réelles et la désinstallation.
+- À valider : serveur HTTPS déployé, installation gérée par Shopify, données isolées par boutique, deux installations réelles et désinstallation. Le code seul ne prouve pas ces résultats.
 - Audience : déclarer dans le Partner Dashboard l’usage des scopes write_pixels et read_customer_events (statistiques anonymes, finalité analytics) et le mentionner dans la politique de confidentialité, avec la durée de conservation et l’attribution DB-IP. Le pixel n’envoie ni nom, ni e-mail, ni adresse IP.
 - Traiter les demandes de confidentialité selon les données que la version publique conserve. La version locale ne stocke pas de données clients Shopify.
 - Meta : obtenir la revue d’application Meta (accès avancé ads_management, pages_show_list, pages_read_engagement) et faire un test réel sur un compte publicitaire. Connecter et vérifier au moins un parcours publicitaire réel si cette fonction est annoncée. Tester la création en pause, l’activation et la remontée de mesures. Prévoir un compte de test accessible à la revue.

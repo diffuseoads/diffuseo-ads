@@ -8,3 +8,10 @@ node_modules/
 extensions/
 package.json
 package-lock.json
+.git
+.github
+.env.*
+!.env.example
+tests
+data
+__pycache__

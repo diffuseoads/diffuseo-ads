@@ -84,10 +84,15 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if meta_ads.route(self, 'GET'):
             return
-        if path not in ('/', '/index.html', '/test'):
-            return self.send_error(404)
-        self.path = '/index.html'
-        super().do_GET()
+        if path in ('/', '/index.html'):
+            self.path = '/index.html'
+            return super().do_GET()
+        # Ne jamais exposer le dépôt (sources Python, configuration, secrets,
+        # bases locales, tests ou documents internes) via SimpleHTTPRequestHandler.
+        # Seule l'icône explicitement publique est servie comme fichier statique.
+        if path == '/assets/icone-diffuseo-ads.png':
+            return super().do_GET()
+        return self.send_error(404)
 
     def _locked(self):
         """Refuse l'accès aux fonctions de l'app tant qu'aucun abonnement n'est souscrit."""
@@ -103,7 +108,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header('Content-Length', '11')
             self.end_headers()
             return
-        if urlsplit(self.path).path in ('/', '/index.html', '/test', '/privacy', '/confidentialite', '/support', '/about', '/a-propos', '/pricing', '/tarifs', '/shopify') or urlsplit(self.path).path.startswith('/i18n/'):
+        if urlsplit(self.path).path in ('/', '/index.html', '/test', '/privacy', '/confidentialite', '/support', '/about', '/a-propos', '/pricing', '/tarifs', '/shopify') or urlsplit(self.path).path.startswith('/i18n/') or urlsplit(self.path).path == '/assets/icone-diffuseo-ads.png':
             # HEAD des pages publiques : mêmes en-têtes que GET, sans corps (vérificateurs de liens des régies).
             real = self.wfile
             self.wfile = _HeadOnly(real)

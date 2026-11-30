@@ -5,8 +5,9 @@
   python outils.py --avec-fly   rend flyctl obligatoire (hébergement Fly.io)
   python outils.py --json       résultat lisible par une machine
 
-Outils obligatoires : Python 3.9+, modules Python (requirements.txt), Node.js 22.12+, npm, Git 2.28+,
-Shopify CLI (installé dans le projet par « npm install »).
+Outils obligatoires : Python 3.9+, cryptography, Node.js 22.12+, npm, Git 2.28+,
+Shopify CLI (installé dans le projet par « npm install »). maxminddb est facultatif : la géolocalisation
+utilise les en-têtes du proxy si la base locale ou le module n'est pas disponible.
 Outils facultatifs : flyctl (Fly.io), eSpeak NG (voix off en local), Docker (test de l'image).
 """
 import json
@@ -28,7 +29,7 @@ TOOLS = [
      'why': 'serveur et scripts', 'url': 'https://www.python.org/downloads/',
      'winget': 'Python.Python.3.12', 'brew': 'python@3.12', 'apt': 'python3 python3-pip'},
     {'id': 'modules', 'label': 'Modules Python (requirements.txt)', 'required': True,
-     'why': 'chiffrement des jetons, géolocalisation', 'url': 'https://pip.pypa.io/'},
+     'why': 'chiffrement des jetons (MaxMind est facultatif)', 'url': 'https://pip.pypa.io/'},
     {'id': 'node', 'label': 'Node.js', 'cmd': ['node', '--version'], 'min': (22, 12), 'required': True,
      'why': 'Shopify CLI, pixel web', 'url': 'https://nodejs.org/',
      'winget': 'OpenJS.NodeJS.LTS', 'brew': 'node', 'apt': None},
@@ -99,9 +100,10 @@ def missing_modules():
         return ['requirements.txt introuvable']
     import importlib.util
     module_names = {'cryptography': 'cryptography', 'maxminddb': 'maxminddb'}
+    optional_packages = {'maxminddb'}
     for raw in req.read_text(encoding='utf-8').splitlines():
         package = re.split(r'[<>=!~\[; ]', raw.strip(), maxsplit=1)[0]
-        if package and not package.startswith('#'):
+        if package and not package.startswith('#') and package.lower() not in optional_packages:
             if importlib.util.find_spec(module_names.get(package.lower(), package.replace('-', '_'))) is None:
                 names.append(package)
     return names
