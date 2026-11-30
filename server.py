@@ -103,7 +103,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header('Content-Length', '11')
             self.end_headers()
             return
-        if urlsplit(self.path).path in ('/', '/index.html', '/privacy', '/confidentialite', '/support', '/shopify') or urlsplit(self.path).path.startswith('/i18n/'):
+        if urlsplit(self.path).path in ('/', '/index.html', '/privacy', '/confidentialite', '/support', '/about', '/a-propos', '/shopify') or urlsplit(self.path).path.startswith('/i18n/'):
             # HEAD des pages publiques : mêmes en-têtes que GET, sans corps (vérificateurs de liens des régies).
             real = self.wfile
             self.wfile = _HeadOnly(real)

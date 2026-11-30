@@ -40,3 +40,15 @@ class TraditionalChineseTest(unittest.TestCase):
         import legal
         self.assertIn('zht', legal.TEXT)
         self.assertEqual(legal.TEXT['zht']['privacy_title'], '隱私權政策')
+
+
+class AboutPageTest(unittest.TestCase):
+    def test_about_all_languages(self):
+        import legal
+        for lang in ('fr', 'en', 'zh', 'zht'):
+            page = legal.render('about', lang)
+            self.assertIn('/privacy?lang=' + lang, page)
+            self.assertIn('Le Havre', page)
+            self.assertNotIn('{', page.split('</style>')[1])
+        for lang in legal.TEXT:
+            self.assertNotIn('essai', legal.render('privacy', lang).lower() if lang == 'fr' else '')

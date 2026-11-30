@@ -15,8 +15,10 @@ from urllib.parse import parse_qs, urlsplit
 import app_config as cfg
 
 PUBLISHER = cfg.env('APP_PUBLISHER') or 'L’éditeur de Diffuséo Ads'
+SITE = cfg.env('APP_SITE') or 'https://app.diffuseoads.com'
+ADDRESS = cfg.env('APP_ADDRESS') or '74 boulevard de Graville, 76600 Le Havre, France'
 SUPPORT_EMAIL = cfg.env('SUPPORT_EMAIL')
-UPDATED = '28/11/2026'
+UPDATED = '30/11/2026'
 
 
 def _retention():
@@ -36,8 +38,8 @@ TEXT = {
             ('Responsable', '{publisher} édite l’application Diffuséo Ads pour les boutiques Shopify. '
                             'Le marchand qui installe l’application reste responsable du traitement des données de ses visiteurs ; '
                             '{publisher} agit comme sous-traitant.'),
-            ('Données du marchand', 'Nom de domaine de la boutique, jeton d’accès Shopify, forfait choisi et date de début '
-                                     'd’essai. Les accès aux régies publicitaires (Meta, Google, TikTok, Microsoft, Pinterest) '
+            ('Données du marchand', 'Nom de domaine de la boutique, jeton d’accès Shopify, forfait choisi. '
+                                     'Les accès aux régies publicitaires (Meta, Google, TikTok, Microsoft, Pinterest) '
                                      'sont chiffrés sur le serveur et servent uniquement aux fonctions demandées par le marchand.'),
             ('Campagnes Meta', 'Quand le marchand publie une campagne Facebook ou Instagram, Diffuséo Ads envoie à Meta '
                                'le texte, l’image, le lien, le budget, les pays ciblés et le bénéficiaire indiqués, puis '
@@ -49,8 +51,8 @@ TEXT = {
                                        'adresse postale ni adresse IP n’est conservé. L’adresse IP sert seulement à estimer la '
                                        'ville au moment de la visite puis n’est pas stockée.'),
             ('Durée de conservation', 'Les visites sont supprimées après {retention} jours. Toutes les données de la boutique '
-                                       'sont effacées à la désinstallation, sauf la date de début d’essai gratuit, effacée à la '
-                                       'demande de suppression de Shopify (48 heures après la désinstallation).'),
+                                       'sont effacées à la désinstallation, dans un délai maximal de 48 heures '
+                                       'après la désinstallation, à réception de la demande de suppression de Shopify.'),
             ('Partage', 'Aucune vente ni location de données. La facturation est assurée par Shopify. '
                         'L’hébergeur du serveur traite les données pour le compte de {publisher}.'),
             ('Vos droits', 'Les demandes d’accès et d’effacement transmises par Shopify sont traitées automatiquement. '
@@ -72,7 +74,7 @@ TEXT = {
         'privacy': [
             ('Controller', '{publisher} publishes the Diffuséo Ads app for Shopify stores. The merchant who installs the app '
                            'remains the controller of their visitors’ data; {publisher} acts as a processor.'),
-            ('Merchant data', 'Store domain, Shopify access token, selected plan and free-trial start date. Access to ad '
+            ('Merchant data', 'Store domain, Shopify access token, selected plan. Access to ad '
                               'platforms (Meta, Google, TikTok, Microsoft, Pinterest) is encrypted on the server and used only '
                               'for the features the merchant requests.'),
             ('Meta campaigns', 'When the merchant publishes a Facebook or Instagram campaign, Diffuséo Ads sends Meta the '
@@ -84,8 +86,7 @@ TEXT = {
                              'country and city. No name, email, phone number, postal address or IP address is stored. The IP '
                              'address is only used to estimate the city at the time of the visit and is not stored.'),
             ('Retention', 'Visits are deleted after {retention} days. All store data is erased when the app is uninstalled, '
-                          'except the free-trial start date, which is erased on Shopify’s shop deletion request (48 hours '
-                          'after uninstall).'),
+                          'within 48 hours of uninstall, on receipt of Shopify’s shop deletion request.'),
             ('Sharing', 'Data is never sold or rented. Billing is handled by Shopify. The server host processes data on '
                         'behalf of {publisher}.'),
             ('Your rights', 'Access and erasure requests sent by Shopify are processed automatically. You can also write to '
@@ -105,10 +106,10 @@ TEXT = {
         'updated': '最后更新：{date}',
         'privacy': [
             ('责任主体', '{publisher} 为 Shopify 店铺发布应用 Diffuséo Ads。安装该应用的商家仍是其访客数据的控制者；{publisher} 仅作为数据处理者。'),
-            ('商家数据', '店铺域名、Shopify 访问令牌、所选套餐和免费试用开始日期。与广告平台（Meta、Google、TikTok、Microsoft、Pinterest）的连接凭据在服务器上加密存储，仅用于商家请求的功能。'),
+            ('商家数据', '店铺域名、Shopify 访问令牌、所选套餐。与广告平台（Meta、Google、TikTok、Microsoft、Pinterest）的连接凭据在服务器上加密存储，仅用于商家请求的功能。'),
             ('Meta 广告活动', '当商家发布 Facebook 或 Instagram 广告活动时，Diffuséo Ads 会向 Meta 发送所填写的文案、图片、链接、预算、目标国家/地区和受益方，并保存广告活动标识符，以便启用、暂停并显示其汇总结果（花费、展示、点击）。不会向 Meta 发送任何访客数据。'),
             ('访客数据', '在访客同意的前提下（Shopify 同意横幅，受众衡量类别），像素会记录匿名数据：浏览的页面、商品系列和商品、购物车、购买、访问来源以及估算的国家/地区和城市。不会保存姓名、电子邮件、电话、邮寄地址或 IP 地址。IP 地址仅用于在访问时估算城市，不会被存储。'),
-            ('保存期限', '访问数据在 {retention} 天后删除。卸载应用时，店铺的所有数据都会被清除；免费试用开始日期除外，该日期将在 Shopify 的店铺删除请求（卸载后 48 小时）时清除。'),
+            ('保存期限', '访问数据在 {retention} 天后删除。卸载应用时，店铺的所有数据都会被清除，最迟在卸载后 48 小时内收到 Shopify 的店铺删除请求时完成。'),
             ('数据共享', '绝不出售或出租数据。计费由 Shopify 负责。服务器托管方代表 {publisher} 处理数据。'),
             ('您的权利', 'Shopify 转发的访问和删除请求会被自动处理。您也可以写信至 {contact}。'),
         ],
@@ -128,7 +129,7 @@ TEXT['zht'] = {'privacy_title': '隱私權政策',
  'privacy': [('責任主體', '{publisher} 為 Shopify 商店發佈應用程式 Diffuséo Ads。安裝該應用程式的商家仍是其訪客資料的控制者；{publisher} 僅作為資料處理者。'),
              ('商家資料',
               '商店網域名稱、Shopify '
-              '存取權杖、所選方案和免費試用開始日期。與廣告平台（Meta、Google、TikTok、Microsoft、Pinterest）的連線憑證在伺服器上加密儲存，僅用於商家請求的功能。'),
+              '存取權杖、所選方案。與廣告平台（Meta、Google、TikTok、Microsoft、Pinterest）的連線憑證在伺服器上加密儲存，僅用於商家請求的功能。'),
              ('Meta 廣告活動',
               '當商家發佈 Facebook 或 Instagram 廣告活動時，Diffuséo Ads 會向 Meta '
               '傳送所填寫的文案、圖片、連結、預算、目標國家/地區和受益方，並儲存廣告活動識別碼，以便啟用、暫停並顯示其彙總結果（花費、曝光、點擊）。不會向 Meta 傳送任何訪客資料。'),
@@ -136,13 +137,18 @@ TEXT['zht'] = {'privacy_title': '隱私權政策',
               '在訪客同意的前提下（Shopify 同意橫幅，受眾衡量類別），像素會記錄匿名資料：瀏覽的頁面、商品系列和商品、購物車、購買、造訪來源以及估算的國家/地區和城市。不會儲存姓名、電子郵件、電話、郵寄地址或 IP '
               '位址。IP 位址僅用於在造訪時估算城市，不會被儲存。'),
              ('儲存期限',
-              '造訪資料在 {retention} 天后刪除。解除安裝應用程式時，商店的所有資料都會被清除；免費試用開始日期除外，該日期將在 Shopify 的商店刪除請求（解除安裝後 48 小時）時清除。'),
+              '造訪資料在 {retention} 天后刪除。解除安裝應用程式時，商店的所有資料都會被清除，最遲在解除安裝後 48 小時內收到 Shopify 的商店刪除請求時完成。'),
              ('資料共享', '絕不出售或出租資料。計費由 Shopify 負責。伺服器託管方代表 {publisher} 處理資料。'),
              ('您的權利', 'Shopify 轉發的存取和刪除請求會被自動處理。您也可以寫信至 {contact}。')],
  'support': [('聯絡方式', '請寫信至 {contact}。2 個工作日內回覆，Business 方案 24 小時內回覆。'),
              ('方案', '您可隨時在應用程式的「方案」區段更改或取消方案。費用由 Shopify 收取。'),
              ('訪客追蹤', '像素會在您開啟應用程式時安裝。然後請在佈景主題編輯器（應用程式嵌入）中啟用 Diffuséo Ads 嵌入。')],
  'no_contact': '應用程式頁面中顯示的支援電子郵件地址'}
+
+
+for _code, (_title, _sections) in {'fr': ('À propos', [('Qui sommes-nous', '{publisher} édite Diffuséo Ads, une application Shopify qui prépare des campagnes publicitaires à partir des produits de la boutique et les publie sur Facebook, Instagram, Google, TikTok, Microsoft Ads et Pinterest.'), ('Ce que fait l’application', 'Diffuséo Ads génère des annonces et des vidéos, aide à choisir les pays cibles, suit l’audience de la boutique et connecte les comptes publicitaires du marchand avec son autorisation. Le budget publicitaire est payé directement à chaque régie ; l’abonnement est facturé par Shopify.'), ('Pinterest', 'Avec l’accord du marchand, l’application lit ses comptes publicitaires Pinterest (lecture seule) afin de choisir le compte et d’afficher les campagnes. Aucun mot de passe n’est demandé : l’autorisation passe par la fenêtre officielle de Pinterest.'), ('Entreprise', '{publisher}, {address}. Site : {site}.'), ('Contact', '{contact}'), ('Documents', '{docs}')]), 'en': ('About', [('Who we are', '{publisher} publishes Diffuséo Ads, a Shopify app that prepares advertising campaigns from a store’s products and publishes them on Facebook, Instagram, Google, TikTok, Microsoft Ads and Pinterest.'), ('What the app does', 'Diffuséo Ads generates ads and videos, helps choose target countries, tracks store audience and connects the merchant’s ad accounts with their authorization. Ad spend is paid directly to each ad platform; the subscription is billed by Shopify.'), ('Pinterest', 'With the merchant’s consent, the app reads their Pinterest ad accounts (read-only) to choose the account and display campaigns. No password is requested: authorization goes through Pinterest’s official window.'), ('Company', '{publisher}, {address}. Website: {site}.'), ('Contact', '{contact}'), ('Documents', '{docs}')]), 'zh': ('关于我们', [('我们是谁', '{publisher} 发布 Diffuséo Ads。这是一款 Shopify 应用，可根据店铺商品准备广告活动，并发布到 Facebook、Instagram、Google、TikTok、Microsoft Ads 和 Pinterest。'), ('应用功能', 'Diffuséo Ads 生成广告和视频，协助选择目标国家/地区，跟踪店铺受众，并在商家授权后连接其广告账户。广告预算直接支付给各广告平台，订阅费用由 Shopify 收取。'), ('Pinterest', '经商家同意，应用以只读方式读取其 Pinterest 广告账户，用于选择账户和显示广告活动。不会索取密码，授权通过 Pinterest 官方窗口完成。'), ('公司', '{publisher}，{address}。网站：{site}。'), ('联系方式', '{contact}'), ('文件', '{docs}')]), 'zht': ('關於我們', [('我們是誰', '{publisher} 發佈 Diffuséo Ads。這是一款 Shopify 應用程式，可依據商店商品準備廣告活動，並發佈到 Facebook、Instagram、Google、TikTok、Microsoft Ads 和 Pinterest。'), ('應用程式功能', 'Diffuséo Ads 產生廣告和影片，協助選擇目標國家/地區，追蹤商店受眾，並在商家授權後連結其廣告帳戶。廣告預算直接支付給各廣告平台，訂閱費用由 Shopify 收取。'), ('Pinterest', '經商家同意，應用程式以唯讀方式讀取其 Pinterest 廣告帳戶，用於選擇帳戶和顯示廣告活動。不會索取密碼，授權透過 Pinterest 官方視窗完成。'), ('公司', '{publisher}，{address}。網站：{site}。'), ('聯絡方式', '{contact}'), ('文件', '{docs}')])}.items():
+    TEXT[_code]['about_title'] = _title
+    TEXT[_code]['about'] = _sections
 
 
 def _language(handler):
@@ -164,10 +170,12 @@ def render(kind, lang):
     t = TEXT[lang]
     contact = (f'<a href="mailto:{html.escape(SUPPORT_EMAIL)}">{html.escape(SUPPORT_EMAIL)}</a>'
                if SUPPORT_EMAIL else html.escape(t['no_contact']))
-    values = {'publisher': html.escape(PUBLISHER), 'retention': _retention(), 'date': UPDATED}
+    values = {'publisher': html.escape(PUBLISHER), 'address': html.escape(ADDRESS), 'site': html.escape(SITE), 'retention': _retention(), 'date': UPDATED}
     title = t[f'{kind}_title']
+    docs = (f'<a href="/privacy?lang={lang}">{html.escape(t["privacy_title"])}</a> · '
+            f'<a href="/support?lang={lang}">{html.escape(t["support_title"])}</a>')
     sections = ''.join(
-        f'<h2>{html.escape(head)}</h2><p>{html.escape(body.replace("{contact}", "§")).format(**values).replace("§", contact)}</p>'
+        f'<h2>{html.escape(head)}</h2><p>{html.escape(body.replace("{contact}", "§").replace("{docs}", "¤")).format(**values).replace("§", contact).replace("¤", docs)}</p>'
         for head, body in t[kind])
     names = {'fr': 'Français', 'en': 'English', 'zh': '简体中文', 'zht': '繁體中文'}
     links = ' · '.join(f'<a href="?lang={code}">{name}</a>' for code, name in names.items() if code != lang)
@@ -181,7 +189,7 @@ def render(kind, lang):
             f'<nav>{links}</nav></main></html>')
 
 
-ROUTES = {'/privacy': 'privacy', '/confidentialite': 'privacy', '/support': 'support'}
+ROUTES = {'/privacy': 'privacy', '/confidentialite': 'privacy', '/support': 'support', '/about': 'about', '/a-propos': 'about'}
 
 
 def handle_legal(handler):
