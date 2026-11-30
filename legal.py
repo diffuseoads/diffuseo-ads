@@ -151,6 +151,32 @@ for _code, (_title, _sections) in {'fr': ('À propos', [('Qui sommes-nous', '{pu
     TEXT[_code]['about'] = _sections
 
 
+import billing as _billing
+
+_PRICING = {
+    'fr': ('Forfaits', 'Chaque forfait est facturé par Shopify sur votre facture, sans essai gratuit. Le budget publicitaire est payé directement à chaque régie. Annuel : −{discount} %.', '{price} $ par mois', ' · ',
+           {}),
+    'en': ('Plans', 'Each plan is billed by Shopify on your invoice, with no free trial. Ad spend is paid directly to each ad platform. Annual billing: −{discount}%.', '${price} per month', ' · ',
+           {'Audience sur 30 jours': '30-day audience', 'Audience sur 90 jours': '90-day audience', 'Alertes de baisse des visiteurs': 'Visitor drop alerts',
+            '2 régies publicitaires': '2 ad platforms', '5 régies publicitaires': '5 ad platforms', 'Vidéos avec voix off': 'Videos with voice-over',
+            'Tout le forfait Pro': 'Everything in Pro', 'Export CSV des visites': 'CSV export of visits', 'Support prioritaire sous 24 h': 'Priority support within 24 h'}),
+    'zh': ('套餐', '每个套餐由 Shopify 在您的账单中收取，不提供免费试用。广告预算直接支付给各广告平台。按年付费：-{discount}%。', '每月 {price} 美元', '；',
+           {'Audience sur 30 jours': '30 天受众数据', 'Audience sur 90 jours': '90 天受众数据', 'Alertes de baisse des visiteurs': '访客下降提醒',
+            '2 régies publicitaires': '2 个广告平台', '5 régies publicitaires': '5 个广告平台', 'Vidéos avec voix off': '带配音的视频',
+            'Tout le forfait Pro': '包含 Pro 全部功能', 'Export CSV des visites': '导出访问数据 CSV', 'Support prioritaire sous 24 h': '24 小时内优先支持'}),
+    'zht': ('方案', '每個方案由 Shopify 在您的帳單中收取，不提供免費試用。廣告預算直接支付給各廣告平台。按年付費：-{discount}%。', '每月 {price} 美元', '；',
+            {'Audience sur 30 jours': '30 天受眾資料', 'Audience sur 90 jours': '90 天受眾資料', 'Alertes de baisse des visiteurs': '訪客下降提醒',
+             '2 régies publicitaires': '2 個廣告平台', '5 régies publicitaires': '5 個廣告平台', 'Vidéos avec voix off': '附配音的影片',
+             'Tout le forfait Pro': '包含 Pro 全部功能', 'Export CSV des visites': '匯出造訪資料 CSV', 'Support prioritaire sous 24 h': '24 小時內優先支援'}),
+}
+for _code, (_title, _intro, _fmt, _sep, _tr) in _PRICING.items():
+    TEXT[_code]['pricing_title'] = _title
+    TEXT[_code]['pricing'] = [({'fr': 'Facturation', 'en': 'Billing', 'zh': '计费', 'zht': '計費'}[_code], _intro.format(discount=_billing.ANNUAL_DISCOUNT))] + [
+        (f"{_billing.PLANS[k]['name']} · {_fmt.format(price=_billing.PLANS[k]['monthly'])}",
+         _sep.join(_tr.get(f, f) for f in _billing.PLANS[k]['features']))
+        for k in ('starter', 'pro', 'business')]
+
+
 def _language(handler):
     query = parse_qs(urlsplit(handler.path).query)
     wanted = (query.get('lang') or query.get('locale') or [''])[0].lower()
@@ -173,7 +199,8 @@ def render(kind, lang):
     values = {'publisher': html.escape(PUBLISHER), 'address': html.escape(ADDRESS), 'site': html.escape(SITE), 'retention': _retention(), 'date': UPDATED}
     title = t[f'{kind}_title']
     docs = (f'<a href="/privacy?lang={lang}">{html.escape(t["privacy_title"])}</a> · '
-            f'<a href="/support?lang={lang}">{html.escape(t["support_title"])}</a>')
+            f'<a href="/support?lang={lang}">{html.escape(t["support_title"])}</a> · '
+            f'<a href="/pricing?lang={lang}">{html.escape(t["pricing_title"])}</a>')
     sections = ''.join(
         f'<h2>{html.escape(head)}</h2><p>{html.escape(body.replace("{contact}", "§").replace("{docs}", "¤")).format(**values).replace("§", contact).replace("¤", docs)}</p>'
         for head, body in t[kind])
@@ -189,7 +216,7 @@ def render(kind, lang):
             f'<nav>{links}</nav></main></html>')
 
 
-ROUTES = {'/privacy': 'privacy', '/confidentialite': 'privacy', '/support': 'support', '/about': 'about', '/a-propos': 'about'}
+ROUTES = {'/privacy': 'privacy', '/confidentialite': 'privacy', '/support': 'support', '/about': 'about', '/a-propos': 'about', '/pricing': 'pricing', '/tarifs': 'pricing'}
 
 
 def handle_legal(handler):
