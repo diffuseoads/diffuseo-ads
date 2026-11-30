@@ -34,7 +34,7 @@ Ne promettre dans la fiche de publication que les fonctions réellement disponib
 - Audience : déclarer dans le Partner Dashboard l’usage des scopes write_pixels et read_customer_events (statistiques anonymes, finalité analytics) et le mentionner dans la politique de confidentialité, avec la durée de conservation et l’attribution DB-IP. Le pixel n’envoie ni nom, ni e-mail, ni adresse IP.
 - Traiter les demandes de confidentialité selon les données que la version publique conserve. La version locale ne stocke pas de données clients Shopify.
 - Meta : obtenir la revue d’application Meta (accès avancé ads_management, pages_show_list, pages_read_engagement) et faire un test réel sur un compte publicitaire. Connecter et vérifier au moins un parcours publicitaire réel si cette fonction est annoncée. Tester la création en pause, l’activation et la remontée de mesures. Prévoir un compte de test accessible à la revue.
-- Facturation : Billing API Shopify intégrée (Gratuit, Starter 19 $, Pro 49 $, Business 99 $, essai 7 jours, −17 % en annuel). Saisir les mêmes forfaits dans la fiche Partner Dashboard. Le budget publicitaire est payé directement aux régies.
+- Facturation : Billing API Shopify intégrée (Starter 19 $, Pro 49 $, Business 99 $, sans essai gratuit, −17 % en annuel). Saisir les mêmes forfaits dans la fiche Partner Dashboard. Le budget publicitaire est payé directement aux régies.
 - Fournir la politique de confidentialité applicable au produit déployé, une adresse de support, les captures finales, une vidéo de démonstration en anglais ou sous-titrée en anglais et les instructions de revue. Ne pas remettre les secrets de production.
 
 Sources

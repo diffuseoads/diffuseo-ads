@@ -667,7 +667,7 @@ class ConnexionsTest(unittest.TestCase):
         for word in ('buy.stripe.com', 'paypal.com', 'paymentDialog', '/payment-links'):
             self.assertNotIn(word, index)
         translations = json.loads((ROOT / 'translations_facturation.json').read_text(encoding='utf-8'))
-        texts = [f for k in billing.ORDER for f in billing.PLANS[k]['features']] + ['Gratuit',
+        texts = [f for k in billing.ORDER for f in billing.PLANS[k]['features']] + [
                  'Votre forfait permet {count} régie(s). Passez au forfait {plan} pour en connecter davantage.',
                  'Période disponible à partir du forfait {plan}.', 'L’export CSV est inclus dans le forfait Business.',
                  'Facturation Shopify indisponible. Réessayez dans un instant.']
@@ -683,14 +683,14 @@ class ConnexionsTest(unittest.TestCase):
         BILLING.update(active=[], created=[], cancelled=[])
         status, body, _ = call('/api/billing', shop=shop)
         data = json.loads(body)
-        self.assertEqual((status, data['plan'], data['trial_days_left']), (200, 'free', 7))
+        self.assertEqual((status, data['plan'], data['trial_days_left']), (200, 'free', 0))
         status, body, _ = call('/api/billing/subscribe', 'POST', {'plan': 'pro', 'interval': 'annual'}, shop=shop)
         self.assertEqual(status, 200, body)
         self.assertTrue(json.loads(body)['confirmation_url'].startswith('https://admin.shopify.com/'))
         sent = BILLING['created'][-1]
         pricing = sent['lineItems'][0]['plan']['appRecurringPricingDetails']
         self.assertEqual((pricing['price']['amount'], pricing['interval']), (488.0, 'ANNUAL'))
-        self.assertEqual((sent['trialDays'], sent['test'], sent['name']), (7, True, 'Diffuséo Ads Pro (annuel)'))
+        self.assertEqual((sent['trialDays'], sent['test'], sent['name']), (0, True, 'Diffuséo Ads Pro (annuel)'))
         self.assertIn('/apps/shop-key', sent['returnUrl'])
         # Le marchand approuve : l'abonnement est actif depuis 3 jours.
         created = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() - 3 * 86400))
@@ -699,21 +699,21 @@ class ConnexionsTest(unittest.TestCase):
                               'lineItems': [{'plan': {'pricingDetails': {'__typename': 'AppRecurringPricing', 'interval': 'ANNUAL',
                                                                          'price': {'amount': '488.0', 'currencyCode': 'USD'}}}}]}]
         data = json.loads(call('/api/billing?refresh=1', shop=shop)[1])
-        self.assertEqual((data['plan'], data['interval'], data['in_trial'], data['trial_days_left']), ('pro', 'annual', True, 4))
+        self.assertEqual((data['plan'], data['interval'], data['in_trial'], data['trial_days_left']), ('pro', 'annual', True, 0))
         self.assertTrue(billing.limits(shop)['voice'])
         # Passage au forfait Business mensuel : l'essai restant (4 jours) est repris, pas 7.
         call('/api/billing/subscribe', 'POST', {'plan': 'business', 'interval': 'monthly'}, shop=shop)
         self.assertEqual((BILLING['created'][-1]['trialDays'], BILLING['created'][-1]['lineItems'][0]['plan']
-                          ['appRecurringPricingDetails']['price']['amount']), (4, 99.0))
+                          ['appRecurringPricingDetails']['price']['amount']), (0, 99.0))
         # Retour au forfait Gratuit sans contacter le support.
         status, body, _ = call('/api/billing/subscribe', 'POST', {'plan': 'free'}, shop=shop)
         self.assertEqual((status, json.loads(body)['plan']), (200, 'free'))
         self.assertEqual(BILLING['cancelled'], ['gid://shopify/AppSubscription/9'])
         # Réinstallation : l'essai déjà consommé n'est pas redonné ; shop/redact l'efface.
         store.delete_shop(shop, keep_trial=True)
-        self.assertEqual(billing.trial_days_left(shop), 4)
+        self.assertEqual(billing.trial_days_left(shop), 0)
         store.delete_shop(shop)
-        self.assertEqual(billing.trial_days_left(shop), 7)
+        self.assertEqual(billing.trial_days_left(shop), 0)
         self.assertEqual(call('/api/billing/subscribe', 'POST', {'plan': 'or'}, shop=shop)[0], 400)
 
     def test_92_limites_des_forfaits(self):

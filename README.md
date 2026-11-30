@@ -140,15 +140,13 @@ L’abonnement est facturé par Shopify (Billing API, appSubscriptionCreate) sur
 
 | Forfait | Mensuel | Annuel (−17 %) | Audience | Régies | Inclus |
 |---|---|---|---|---|---|
-| Gratuit | 0 $ | — | 7 jours | 1 | Annonces et vidéos |
 | Starter | 19 $ | 189 $ | 30 jours | 2 | Alertes de baisse |
 | Pro | 49 $ | 488 $ | 90 jours | 5 | Alertes, voix off |
 | Business | 99 $ | 986 $ | 90 jours | 5 | Tout Pro, export CSV, support prioritaire |
 
-- Essai gratuit de 7 jours sur les forfaits payants, compté une seule fois par boutique (conservé après désinstallation, effacé par shop/redact).
+- Aucun forfait gratuit ni essai gratuit : seuls Starter, Pro et Business sont proposés. Sans abonnement, l’app reste limitée (audience 7 jours, 1 régie).
 - Prix annuel = mensuel × 12 × 0,83, arrondi au dollar.
 - Le marchand valide la charge sur la page de confirmation Shopify, puis revient sur l’app (?billing=retour). Le webhook app_subscriptions/update met le forfait à jour.
-- Le retour au forfait Gratuit annule l’abonnement (appSubscriptionCancel).
 - Les limites sont appliquées par le serveur (403 avec message de mise à niveau) : historique d’audience, nombre de régies connectées, alertes, voix off, export CSV (/api/analytics/export.csv).
 - En local ou en boutique de démonstration, le forfait change immédiatement sans paiement.
 

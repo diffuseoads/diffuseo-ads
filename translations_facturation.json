@@ -15,13 +15,13 @@
   "ru": "Тариф Diffuséo Ads",
   "zh": "Diffuséo Ads 套餐"
  },
- "Facturé par Shopify sur votre facture Shopify. Essai gratuit de 7 jours sur les forfaits payants. Le budget publicitaire est payé directement aux régies.": {
-  "en": "Billed by Shopify on your Shopify invoice. 7-day free trial on paid plans. Ad spend is paid directly to the ad platforms.",
-  "it": "Fatturato da Shopify nella tua fattura Shopify. Prova gratuita di 7 giorni sui piani a pagamento. Il budget pubblicitario si paga direttamente alle piattaforme.",
-  "de": "Abrechnung durch Shopify über Ihre Shopify-Rechnung. 7 Tage kostenlos testen bei den kostenpflichtigen Tarifen. Das Werbebudget zahlen Sie direkt an die Werbeplattformen.",
-  "pt": "Faturado pela Shopify na sua fatura Shopify. Teste grátis de 7 dias nos planos pagos. O orçamento de anúncios é pago diretamente às plataformas.",
-  "ru": "Оплата через Shopify в вашем счёте Shopify. 7 дней бесплатно на платных тарифах. Рекламный бюджет оплачивается напрямую рекламным площадкам.",
-  "zh": "通过 Shopify 账单收费。付费套餐含 7 天免费试用。广告预算直接支付给各广告平台。"
+ "Facturé par Shopify sur votre facture Shopify. Le budget publicitaire est payé directement aux régies.": {
+  "en": "Billed by Shopify on your Shopify invoice. Ad spend is paid directly to the ad platforms.",
+  "it": "Fatturato da Shopify nella tua fattura Shopify. Il budget pubblicitario si paga direttamente alle piattaforme.",
+  "de": "Abrechnung durch Shopify über Ihre Shopify-Rechnung. Das Werbebudget zahlen Sie direkt an die Werbeplattformen.",
+  "pt": "Faturado pela Shopify na sua fatura Shopify. O orçamento de anúncios é pago diretamente às plataformas.",
+  "ru": "Оплата через Shopify в вашем счёте Shopify. Рекламный бюджет оплачивается напрямую рекламным площадкам.",
+  "zh": "通过 Shopify 账单收费。广告预算直接支付给各广告平台。"
  },
  "Période de facturation": {
   "en": "Billing period",
@@ -54,14 +54,6 @@
   "pt": "A carregar o plano…",
   "ru": "Загрузка тарифа…",
   "zh": "正在加载套餐…"
- },
- "Gratuit": {
-  "en": "Free",
-  "it": "Gratuito",
-  "de": "Kostenlos",
-  "pt": "Grátis",
-  "ru": "Бесплатный",
-  "zh": "免费"
  },
  "/ mois": {
   "en": "/ month",
@@ -103,14 +95,6 @@
   "ru": "Текущий тариф",
   "zh": "当前套餐"
  },
- "Essayer gratuitement {days} jours": {
-  "en": "Try free for {days} days",
-  "it": "Prova gratis per {days} giorni",
-  "de": "{days} Tage kostenlos testen",
-  "pt": "Experimentar grátis durante {days} dias",
-  "ru": "Попробовать бесплатно {days} дн.",
-  "zh": "免费试用 {days} 天"
- },
  "Choisir {plan}": {
   "en": "Choose {plan}",
   "it": "Scegli {plan}",
@@ -135,22 +119,6 @@
   "ru": "Перейти на помесячный",
   "zh": "改为按月"
  },
- "Revenir au forfait Gratuit": {
-  "en": "Switch to the Free plan",
-  "it": "Torna al piano Gratuito",
-  "de": "Zum kostenlosen Tarif wechseln",
-  "pt": "Voltar ao plano Grátis",
-  "ru": "Вернуться на бесплатный тариф",
-  "zh": "返回免费套餐"
- },
- "Revenir au forfait Gratuit ? L’abonnement en cours sera annulé.": {
-  "en": "Switch to the Free plan? Your current subscription will be cancelled.",
-  "it": "Tornare al piano Gratuito? L’abbonamento in corso sarà annullato.",
-  "de": "Zum kostenlosen Tarif wechseln? Ihr laufendes Abo wird gekündigt.",
-  "pt": "Voltar ao plano Grátis? A assinatura atual será cancelada.",
-  "ru": "Вернуться на бесплатный тариф? Текущая подписка будет отменена.",
-  "zh": "返回免费套餐？当前订阅将被取消。"
- },
  "Forfait actuel : {plan}.": {
   "en": "Current plan: {plan}.",
   "it": "Piano attuale: {plan}.",
@@ -158,14 +126,6 @@
   "pt": "Plano atual: {plan}.",
   "ru": "Текущий тариф: {plan}.",
   "zh": "当前套餐：{plan}。"
- },
- "Essai gratuit jusqu’au {date}.": {
-  "en": "Free trial until {date}.",
-  "it": "Prova gratuita fino al {date}.",
-  "de": "Kostenloser Test bis {date}.",
-  "pt": "Teste grátis até {date}.",
-  "ru": "Бесплатный период до {date}.",
-  "zh": "免费试用至 {date}。"
  },
  "Facturation de test (boutique de développement).": {
   "en": "Test billing (development store).",

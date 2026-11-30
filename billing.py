@@ -1,10 +1,8 @@
-"""Facturation Shopify (Billing API) : forfaits Gratuit, Starter, Pro et Business.
+"""Facturation Shopify (Billing API) : forfaits payants Starter, Pro et Business.
 
 - Abonnements récurrents créés avec appSubscriptionCreate, facturés par Shopify sur la facture du marchand.
 - Paiement mensuel (EVERY_30_DAYS) ou annuel (ANNUAL, 17 % de remise).
-- Essai gratuit de 7 jours, décompté une seule fois par boutique (changement de forfait ou réinstallation
-  rapide compris) : les jours déjà consommés sont déduits.
-- Retour au forfait Gratuit : appSubscriptionCancel, sans contacter le support.
+- Aucun essai gratuit ni forfait gratuit : l'état « Sans abonnement » n'est pas un forfait proposé.
 - Le budget publicitaire n'est pas facturé par l'app : il est payé directement à chaque régie.
 """
 import json
@@ -16,7 +14,7 @@ import app_config as cfg
 import store
 
 CURRENCY = 'USD'
-TRIAL_DAYS = max(0, int(cfg.env('BILLING_TRIAL_DAYS') or 7))
+TRIAL_DAYS = 0  # essai gratuit supprimé
 ANNUAL_DISCOUNT = 17  # %
 SYNC_EVERY = 600  # secondes entre deux relectures de l'abonnement chez Shopify
 NAME_PREFIX = 'Diffuséo Ads '
@@ -70,6 +68,8 @@ def parse_name(name):
 
 def trial_days_left(shop, now=None):
     now = time.time() if now is None else now
+    if not TRIAL_DAYS:
+        return 0
     started = store.trial_started(shop)
     if started is None:
         return TRIAL_DAYS
