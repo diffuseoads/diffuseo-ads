@@ -312,6 +312,91 @@ def _local_copy(product, channel, language, tone):
             'descriptions': [_clause(fact, d) if fact else _cut(name, d)], 'ctas': ctas[:3]}
 
 
+# ---- 2 bis. Titres, description et vidéo virale depuis un produit / un lien ----------------
+
+def _hooks(name, fact, fr):
+    benefit = _clause(fact, 60) if fact else ''
+    if fr:
+        hooks = [f'Personne ne vous dit ça sur {name}', f'Pourquoi tout le monde parle de {name}',
+                 f'Stop. Regardez {name} avant d’acheter', f'3 raisons de craquer pour {name}',
+                 f'J’aurais voulu connaître {name} plus tôt']
+        if benefit:
+            hooks.insert(1, f'{benefit[:1].upper() + benefit[1:]} : voici comment')
+    else:
+        hooks = [f'Nobody tells you this about {name}', f'Why everyone is talking about {name}',
+                 f'Stop scrolling: look at {name} first', f'3 reasons to love {name}', f'I wish I had found {name} sooner']
+        if benefit:
+            hooks.insert(1, f'{benefit[:1].upper() + benefit[1:]}: here is how')
+    return hooks
+
+
+def _local_viral(product, language):
+    fr = language == 'fr'
+    name = product['name'] or ('Votre produit' if fr else 'Your product')
+    fact = re.split(r'[.\n!?]', product['facts'])[0].strip() if product['facts'] else ''
+    hooks = _hooks(name, fact, fr)
+    short = ' '.join(name.split()[:3])
+    benefits = [p.strip(' .,') for p in re.split(r',\s+|\s+avec\s+|\s+with\s+', fact) if p.strip(' .,')] if fact else []
+    if len(benefits) > 3 and benefits[0].lower().split(' ')[0] == name.lower().split(' ')[0]:
+        benefits = benefits[1:]
+    benefits = benefits[:3]
+    if fr:
+        titles = [_cut(h, 70) for h in hooks[:5]]
+        description = (f'{name} : {fact}. ' if fact else f'{name}. ') + 'Commandez dès maintenant sur la boutique officielle.'
+        scenes = [{'seconds': 3, 'text': _cut(f'Découvrez {short}', 45), 'role': 'accroche'}]
+        for b in benefits:
+            scenes.append({'seconds': 5, 'text': _cut(b[:1].upper() + b[1:], 45), 'role': 'bénéfice'})
+        scenes.append({'seconds': 4, 'text': 'À découvrir maintenant', 'role': 'appel à l’action'})
+        narration = f'{hooks[0]}. ' + (' '.join(b[:1].upper() + b[1:] + '.' for b in benefits) + ' ' if benefits else '') + 'Disponible maintenant dans notre boutique.'
+        caption = f'{hooks[1] if len(hooks) > 1 else hooks[0]} 👇'.replace(' 👇', '')
+    else:
+        titles = [_cut(h, 70) for h in hooks[:5]]
+        description = (f'{name}: {fact}. ' if fact else f'{name}. ') + 'Order now from the official store.'
+        scenes = [{'seconds': 3, 'text': _cut(f'Meet {short}', 45), 'role': 'hook'}]
+        for b in benefits:
+            scenes.append({'seconds': 5, 'text': _cut(b[:1].upper() + b[1:], 45), 'role': 'benefit'})
+        scenes.append({'seconds': 4, 'text': 'Get yours now', 'role': 'call to action'})
+        narration = f'{hooks[0]}. ' + (' '.join(b[:1].upper() + b[1:] + '.' for b in benefits) + ' ' if benefits else '') + 'Available now in our store.'
+        caption = hooks[1] if len(hooks) > 1 else hooks[0]
+    words = [re.sub(r'\W+', '', w).capitalize() for w in name.split() if len(w) > 3][:2]
+    tags = ['#' + w for w in words if w] + (['#pourtoi', '#bonplan'] if fr else ['#fyp', '#musthave'])
+    return {'titles': titles, 'description': _cut(description, 400), 'hooks': hooks[:5], 'scenes': scenes[:6],
+            'narration': _cut(narration, 440), 'caption': _cut(caption, 120), 'hashtags': tags[:5]}
+
+
+def viral(shop, body):
+    product = product_from(body)
+    language = language_from(body)
+    result = _local_viral(product, language)
+    result['source'] = 'local'
+    ai = llm_json(SYSTEM, json.dumps({
+        'tache': 'titres, description et vidéo virale (format vertical 15-25 s) à partir de la fiche produit',
+        'produit': product, 'langue': language,
+        'consignes': ['accroche de 3 secondes qui arrête le défilement', 'bénéfices concrets tirés uniquement de la fiche',
+                      'aucune promesse inventée, aucun chiffre absent de la fiche', 'appel à l’action final'],
+        'format': {'titles': ['5 titres de 70 caractères max'], 'description': 'str 400 max', 'hooks': ['5 accroches'],
+                   'scenes': [{'seconds': 'int', 'text': 'str 45 max', 'role': 'str'}], 'narration': 'str 440 max',
+                   'caption': 'str 120 max', 'hashtags': ['5 hashtags']}}, ensure_ascii=False))
+    if ai:
+        scenes = []
+        for sc in (ai.get('scenes') if isinstance(ai.get('scenes'), list) else [])[:6]:
+            if isinstance(sc, dict) and clean(sc.get('text'), 45):
+                try:
+                    sec = max(2, min(8, int(sc.get('seconds'))))
+                except (TypeError, ValueError):
+                    sec = 4
+                scenes.append({'seconds': sec, 'text': clean(sc.get('text'), 45), 'role': clean(sc.get('role'), 30)})
+        result = {'titles': [_cut(x, 70) for x in _list(ai.get('titles'), 5, 120)] or result['titles'],
+                  'description': clean(ai.get('description'), 400) or result['description'],
+                  'hooks': _list(ai.get('hooks'), 5, 120) or result['hooks'],
+                  'scenes': scenes or result['scenes'],
+                  'narration': clean(ai.get('narration'), 440) or result['narration'],
+                  'caption': clean(ai.get('caption'), 120) or result['caption'],
+                  'hashtags': [h if h.startswith('#') else '#' + h for h in _list(ai.get('hashtags'), 5, 30)] or result['hashtags'],
+                  'source': 'ia'}
+    return result
+
+
 def copy(shop, body):
     product = product_from(body)
     channel = clean(body.get('channel') or 'Facebook', 30)
@@ -583,7 +668,7 @@ def chat(shop, body):
 
 # ---- Routes ---------------------------------------------------------------------------
 
-ROUTES = {'/api/ai/targeting': targeting, '/api/ai/copy': copy, '/api/ai/budget': budget, '/api/ai/insights': insights,
+ROUTES = {'/api/ai/targeting': targeting, '/api/ai/copy': copy, '/api/ai/viral': viral, '/api/ai/budget': budget, '/api/ai/insights': insights,
           '/api/ai/autopilot': autopilot, '/api/ai/chat': chat}
 
 

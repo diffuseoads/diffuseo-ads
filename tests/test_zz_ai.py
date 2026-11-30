@@ -108,5 +108,25 @@ class AITest(unittest.TestCase):
             self.assertFalse(ai.enabled())
 
 
+    def test_viral_depuis_fiche(self):
+        out = ai.viral('s.myshopify.com', {'product': {'name': 'Montre connectée sport', 'facts': "Étanche avec suivi du sommeil, GPS et 7 jours d'autonomie.",
+                                                         'url': 'https://boutique.test/products/montre'}})
+        self.assertEqual(len(out['titles']), 5)
+        self.assertTrue(all(len(x) <= 70 for x in out['titles']))
+        self.assertLessEqual(len(out['narration']), 440)
+        self.assertGreaterEqual(len(out['scenes']), 3)
+        self.assertEqual(out['scenes'][-1]['role'], 'appel à l’action')
+        self.assertTrue(all(2 <= sc['seconds'] <= 8 and len(sc['text']) <= 45 for sc in out['scenes']))
+        self.assertTrue(all(h.startswith('#') for h in out['hashtags']))
+        self.assertEqual(out['source'], 'local')
+
+    def test_viral_exige_un_produit(self):
+        with self.assertRaises(ai.AIError):
+            ai.viral('s.myshopify.com', {'product': {}})
+
+    def test_viral_route_declaree(self):
+        self.assertIn('/api/ai/viral', ai.ROUTES)
+
+
 if __name__ == '__main__':
     unittest.main()

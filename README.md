@@ -54,3 +54,7 @@ Le module `ai.py` ajoute un assistant marketing : ciblage intelligent, rédactio
 - Quotas mensuels par boutique : Starter 30, Pro 300, Business 1 500 requêtes, et 12 requêtes par minute au maximum.
 - L'IA propose, le marchand valide : aucune campagne n'est lancée, activée ni dépensée par ce module. Sur Meta, la campagne reste créée en pause.
 - Routes : `GET /api/ai/status`, `GET /api/ai/insights`, `POST /api/ai/targeting|copy|budget|autopilot|chat` (authentifiées et réservées aux boutiques abonnées).
+
+### Titres, description et vidéo virale depuis un lien produit
+
+Le bouton « Titres, description et vidéo virale » de l’assistant IA lit la fiche à partir du lien du produit (ou du produit choisi), puis propose 5 titres, une description, un scénario de vidéo verticale (accroche, bénéfices, appel à l’action), une voix off et une légende avec hashtags. « Créer la vidéo virale » remplit la voix off et incruste les textes du scénario dans le clip généré dans le navigateur à partir des photos du produit. Route : POST /api/ai/viral (abonnés, comptée dans le quota IA). Sans clé AI_API_KEY, un moteur local à règles est utilisé. Les bénéfices viennent uniquement de la fiche produit.
