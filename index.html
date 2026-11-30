@@ -144,6 +144,7 @@ ru:['ru-RU','Знакомьтесь: {name}. Подробнее об этом т
 zh:['zh-CN','了解 {name}。欢迎到我们的网店查看这款商品。','了解商品'],
 zht:['zh-TW','了解 {name}。歡迎到我們的網店查看這款商品。','了解商品']
 };
+for(const external of document.querySelectorAll('a[href^="http"]')){if(!external.target){external.target='_blank';external.rel='noopener noreferrer';}}
 for(const link of document.querySelectorAll('#connections .adLinks a')){
   const label=document.createElement('label'), address=document.createElement('input');
   address.readOnly=true;address.value=link.href;
