@@ -73,7 +73,7 @@ body[data-shopify-embedded=true] #connectHelp{display:none}
 <section id="connections"><h2>Comptes publicitaires</h2><p>Connectez vos régies en un clic. Chaque autorisation s’ouvre dans une fenêtre officielle de la régie. Les accès sont chiffrés côté serveur, renouvelés automatiquement, vérifiés toutes les six heures, et le compte publicitaire est sélectionné tout seul s’il est unique. Le serveur teste aussi lui-même les identifiants et l’URL de retour de chaque régie.</p><div class="connActions"><button type="button" id="connectAll">Tout connecter</button><button type="button" id="refreshConnections" class="secondary">Actualiser</button><button type="button" id="testConnections" class="secondary">Tester la configuration</button></div><p id="connectionsSummary" class="notice" role="status" hidden></p>
 <nav class="adLinks" aria-label="Sites officiels des régies"><a href="https://adsmanager.facebook.com/adsmanager/manage">Facebook</a> <a href="https://adsmanager.facebook.com/adsmanager/manage">Instagram</a> <a href="https://ads.google.com/aw/campaigns">Google Search</a> <a href="https://ads.google.com/aw/campaigns">YouTube</a> <a href="https://ads.tiktok.com/i18n/login">TikTok</a> <a href="https://about.ads.microsoft.com/en/sign-in">Microsoft Ads</a> <a href="https://ads.pinterest.com/">Pinterest Ads</a> <a href="https://ads.telegram.org/" target="_blank" rel="noopener noreferrer">Telegram Ads</a></nav>
 <details><summary>Afficher les adresses à copier</summary><div id="adAddresses"></div></details>
-<details id="connectHelp"><summary>Configuration côté serveur</summary>
+<details id="connectHelp" hidden><summary>Configuration côté serveur</summary>
 <p>Chaque régie demande une application développeur. Renseignez ses identifiants avec l’assistant Configurer-Connexions ou dans les variables d’environnement de l’hébergeur, puis redémarrez.</p>
 <p>La carte de chaque régie indique les paramètres manquants et l’URL de retour exacte à enregistrer chez la régie.</p>
 <p><span>Fichier de configuration :</span> <code>.env</code></p>
@@ -177,9 +177,8 @@ function renderConnections(){
     const buttons=document.createElement('div');buttons.className='connActions';
     head.append(title,badge);card.append(head,status,details,buttons);root.append(card);
     if(!info.configured){
-      badge.textContent=localized('À configurer');badge.dataset.tone='warn';
-      status.textContent=localized('Paramètres serveur manquants : {missing}',{missing:localizeMissing(info.missing.join(', '))});
-      const cb=document.createElement('small');cb.textContent=localized('URL de retour à enregistrer chez la régie : {url}',{url:info.callback});details.append(cb);
+      badge.textContent=localized('Export manuel');badge.dataset.tone='';
+      status.textContent=localized('La connexion directe n’est pas encore activée pour cette régie. Préparez la campagne dans Diffuséo Ads, exportez-la puis publiez-la dans le gestionnaire de la régie.');
     }else if(info.connected){
       badge.textContent=localized('Connecté');badge.dataset.tone='ok';
       if(info.accounts.length){
@@ -225,6 +224,7 @@ function renderConnections(){
   const pending=connectionState.providers.filter(p=>p.configured&&!p.connected);
   const expired=connectionState.providers.filter(p=>p.status==='reconnexion').length;
   const all=byId('connectAll');all.disabled=!pending.length;
+  all.hidden=!connectionState.providers.some(p=>p.configured);byId('testConnections').hidden=all.hidden;
   all.textContent=pending.length?localized(expired?'Tout reconnecter ({count})':'Tout connecter ({count})',{count:pending.length}):localized(connectionState.providers.some(p=>p.configured)?'Toutes les régies configurées sont connectées':'Aucune régie configurée');
 }
 let checkingConnections=false;
@@ -240,7 +240,7 @@ async function refreshConnections(){
     if(!connectionState.chain.length&&!connectionState.waiting){
       const ready=data.providers.filter(p=>p.connected).length, conf=data.providers.filter(p=>p.configured).length;
       const expired=data.providers.filter(p=>p.status==='reconnexion').length;
-      setConnectionSummary(conf?localized('{ready} régie(s) connectée(s) sur {configured} configurée(s).',{ready,configured:conf})+(expired?' '+localized('{count} accès expiré(s) : cliquez sur « Tout reconnecter ».',{count:expired}):''):localized('Aucune régie configurée sur le serveur. Ouvrez « Configuration côté serveur ».'));
+      setConnectionSummary(conf?localized('{ready} régie(s) connectée(s) sur {configured} configurée(s).',{ready,configured:conf})+(expired?' '+localized('{count} accès expiré(s) : cliquez sur « Tout reconnecter ».',{count:expired}):''):localized('Les campagnes sont préparées dans Diffuséo Ads puis exportées vers chaque régie. La connexion directe sera activée prochainement.'));
     }
     // Diagnostic automatique au premier affichage si une régie configurée n'est pas encore connectée
     if(!connectionState.autoDiagnostic&&data.providers.some(p=>p.configured&&!p.connected)){connectionState.autoDiagnostic=true;setTimeout(()=>runDiagnostic(null,false),0);}
@@ -1129,6 +1129,7 @@ function metaBlocker(){
 }
 function refreshMetaButton(){
   if(!embeddedShopify||!metaState)return;
+  if(connectionState.providers.find(p=>p.id==='meta')?.configured===false){byId('metaCreate').disabled=true;byId('metaStatus').textContent=localized('La publication directe sur Meta n’est pas encore activée. Exportez la campagne puis publiez-la dans le Gestionnaire de publicités Meta.');return;}
   const blocker=metaBlocker();
   byId('metaCreate').disabled=metaState.busy||!!blocker||importPending||generationPending;
   if(!metaState.busy&&!metaState.message)byId('metaStatus').textContent=blocker?localized(blocker):localized('Prêt : {amount} par jour sur {channels}.',{amount:euro(metaBudget()),channels:metaChannels().join(' + ')});
