@@ -14,7 +14,7 @@ from urllib.request import build_opener
 import app_config as cfg
 from connectors import PROVIDERS, callback_for_display, missing_settings
 
-FILES = ('server.py', 'index.html', 'app_config.py', 'store.py', 'connectors.py', 'shopify_catalog.py',
+FILES = ('i18n/zh-Hant.json', 'server.py', 'index.html', 'app_config.py', 'store.py', 'connectors.py', 'shopify_catalog.py',
          'shopify_privacy.py', 'diagnostics.py', 'diagnostic_connexions.py', 'translations_connexions.json', 'i18n/zh-Hans.json', 'i18n/extra.json', 'requirements.txt', 'Dockerfile',
          'analytics.py', 'geoip.py', 'translations_audience.json', 'package.json', 'billing.py', 'translations_facturation.json', 'legal.py',
          'extensions/diffuseo-pixel/shopify.extension.toml', 'extensions/diffuseo-pixel/src/index.js',

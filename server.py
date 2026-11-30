@@ -21,7 +21,7 @@ from shopify_privacy import handle_privacy
 from shopify_catalog import authenticate
 from legal import handle_legal
 
-VOICES = {"fr": "fr", "en": "en-gb", "it": "it", "de": "de", "pt": "pt-pt", "ru": "ru", "zh": "cmn"}
+VOICES = {"fr": "fr", "en": "en-gb", "it": "it", "de": "de", "pt": "pt-pt", "ru": "ru", "zh": "cmn", "zht": "cmn"}
 # Dictionnaires chargés à la demande par l'interface (ajouter ici zh-Hant.json pour le chinois traditionnel).
 I18N_FILES = {"zh-Hans": "i18n/zh-Hans.json", "zh-Hant": "i18n/zh-Hant.json"}
 QUIET = ('/meta/', '/connect/', '/webhooks/', '/shopify', '/api/', '/healthz', '/pixel/')

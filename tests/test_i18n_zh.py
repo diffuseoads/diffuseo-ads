@@ -24,3 +24,19 @@ class ChineseTest(unittest.TestCase):
         html = (ROOT/'index.html').read_text(encoding='utf8')
         self.assertIn('简体中文', html)
         self.assertIn('zh-Hans', html)
+
+
+class TraditionalChineseTest(unittest.TestCase):
+    def test_zht_dictionary_and_option(self):
+        zht = json.loads((ROOT/'i18n'/'zh-Hant.json').read_text(encoding='utf8'))
+        zh = json.loads((ROOT/'i18n'/'zh-Hans.json').read_text(encoding='utf8'))
+        self.assertTrue(set(zh) <= set(zht))
+        for k, v in zht.items():
+            self.assertEqual(sorted(PH.findall(k)), sorted(PH.findall(v)), k)
+        html = (ROOT/'index.html').read_text(encoding='utf8')
+        self.assertIn('<option value="zht">繁體中文</option>', html)
+
+    def test_zht_legal(self):
+        import legal
+        self.assertIn('zht', legal.TEXT)
+        self.assertEqual(legal.TEXT['zht']['privacy_title'], '隱私政策')

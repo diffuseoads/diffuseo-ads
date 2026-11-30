@@ -9,6 +9,7 @@ Le texte décrit le fonctionnement réel du code (aucune donnée nominative, pas
 Faites-le relire avant publication : il ne remplace pas un avis juridique.
 """
 import html
+import re
 from urllib.parse import parse_qs, urlsplit
 
 import app_config as cfg
@@ -121,12 +122,40 @@ TEXT = {
 }
 
 
+TEXT['zht'] = {'privacy_title': '隱私政策',
+ 'support_title': '支援',
+ 'updated': '最後更新：{date}',
+ 'privacy': [('責任主體', '{publisher} 為 Shopify 店鋪釋出應用 Diffuséo Ads。安裝該應用的商家仍是其訪客資料的控制者；{publisher} 僅作為資料處理者。'),
+             ('商家資料',
+              '店鋪域名、Shopify '
+              '訪問令牌、所選套餐和免費試用開始日期。與廣告平臺（Meta、Google、TikTok、Microsoft、Pinterest）的連線憑據在伺服器上加密儲存，僅用於商家請求的功能。'),
+             ('Meta 廣告活動',
+              '當商家釋出 Facebook 或 Instagram 廣告活動時，Diffuséo Ads 會向 Meta '
+              '傳送所填寫的文案、圖片、連結、預算、目標國家/地區和受益方，並儲存廣告活動識別符號，以便啟用、暫停並顯示其彙總結果（花費、展示、點選）。不會向 Meta 傳送任何訪客資料。'),
+             ('訪客資料',
+              '在訪客同意的前提下（Shopify 同意橫幅，受眾衡量類別），畫素會記錄匿名資料：瀏覽的頁面、商品系列和商品、購物車、購買、訪問來源以及估算的國家/地區和城市。不會儲存姓名、電子郵件、電話、郵寄地址或 IP '
+              '地址。IP 地址僅用於在訪問時估算城市，不會被儲存。'),
+             ('儲存期限', '訪問資料在 {retention} 天后刪除。解除安裝應用時，店鋪的所有資料都會被清除；免費試用開始日期除外，該日期將在 Shopify 的店鋪刪除請求（解除安裝後 48 小時）時清除。'),
+             ('資料共享', '絕不出售或出租資料。計費由 Shopify 負責。伺服器託管方代表 {publisher} 處理資料。'),
+             ('您的權利', 'Shopify 轉發的訪問和刪除請求會被自動處理。您也可以寫信至 {contact}。')],
+ 'support': [('聯絡方式', '請寫信至 {contact}。2 個工作日內回覆，Business 套餐 24 小時內回覆。'),
+             ('套餐', '您可隨時在應用的“套餐”部分更改或取消套餐。費用由 Shopify 收取。'),
+             ('訪客追蹤', '畫素會在您開啟應用時安裝。然後請在主題編輯器（應用嵌入）中啟用 Diffuséo Ads 嵌入。')],
+ 'no_contact': '應用頁面中顯示的支援郵箱'}
+
+
 def _language(handler):
     query = parse_qs(urlsplit(handler.path).query)
-    wanted = (query.get('lang') or query.get('locale') or [''])[0][:2].lower()
+    wanted = (query.get('lang') or query.get('locale') or [''])[0].lower()
     if wanted in TEXT:
         return wanted
+    if wanted.startswith('zh'):
+        return 'zht' if re.match(r'zh[-_](tw|hk|mo|hant)', wanted) else 'zh'
+    if wanted[:2] in TEXT:
+        return wanted[:2]
     accept = (handler.headers.get('Accept-Language') or '').lower()
+    if re.match(r'zh[-_](tw|hk|mo|hant)', accept):
+        return 'zht'
     return 'fr' if accept.startswith('fr') else 'zh' if accept.startswith('zh') else 'en'
 
 
@@ -139,9 +168,9 @@ def render(kind, lang):
     sections = ''.join(
         f'<h2>{html.escape(head)}</h2><p>{html.escape(body.replace("{contact}", "§")).format(**values).replace("§", contact)}</p>'
         for head, body in t[kind])
-    names = {'fr': 'Français', 'en': 'English', 'zh': '简体中文'}
+    names = {'fr': 'Français', 'en': 'English', 'zh': '简体中文', 'zht': '繁體中文'}
     links = ' · '.join(f'<a href="?lang={code}">{name}</a>' for code, name in names.items() if code != lang)
-    return (f'<!doctype html><html lang="{lang}"><meta charset="utf-8">'
+    return (f'<!doctype html><html lang="{ {"zht": "zh-Hant", "zh": "zh-Hans"}.get(lang, lang)}"><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · Diffuséo Ads</title>'
             '<style>body{margin:0;font:16px/1.6 system-ui;color:#192439;background:#f5f7fb}'
             'html:lang(zh){font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:40px 22px}h1{font-size:28px;margin:0 0 4px}'
