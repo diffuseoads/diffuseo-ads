@@ -561,5 +561,9 @@
  "Ouvrir {label}": "開啟 {label}",
  "Retirer ce canal": "移除此管道",
  "Ajouter un canal": "新增管道",
- "Retirer {label} et déconnecter le compte ?": "移除 {label} 並中斷帳戶連線？"
+ "Retirer {label} et déconnecter le compte ?": "移除 {label} 並中斷帳戶連線？",
+ "Répartir le budget moi-même": "自行分配預算",
+ "Part du budget pour {label} (%)": "{label} 的預算占比 (%)",
+ "Répartition : 100 % du budget.": "分配：預算的 100%。",
+ "Le total doit faire 100 % (actuellement {total} %).": "總計必須為 100%（目前 {total}%）。"
 }
