@@ -1855,7 +1855,9 @@ function showViral(d,parent){
   make.addEventListener('click',()=>{
     const n=byId('narration');if(n){n.value=d.narration.slice(0,450);n.dispatchEvent(new Event('input',{bubbles:true}));}
     window.viralScenes=d.scenes;
-    if(byId('videoBox')&&!byId('videoBox').hidden){byId('makeVideo').click();setNotice(L('Création de la vidéo en cours. Elle apparaît dans « Générer la vidéo ».'));}
+    if(byId('videoBox')&&!byId('videoBox').hidden){
+      setNotice(L('Création de la vidéo en cours. Elle apparaît dans « Générer la vidéo ».'));
+      (async()=>{for(let i=0;i<120&&typeof generationPending!=='undefined'&&generationPending;i++)await new Promise(r=>setTimeout(r,500));byId('makeVideo').click();})();}
     else setNotice(L('Ajoutez au moins une photo du produit, puis cliquez sur « Générer la vidéo ».'));
   });
   c.append(use,make);parent.append(c);
