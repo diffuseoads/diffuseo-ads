@@ -154,8 +154,22 @@ def authenticate(handler):
     return None, None
 
 
-PRODUCTS_QUERY = ('{ products(first: 50, sortKey: TITLE, query: "status:active") { nodes { title handle description '
+PRODUCTS_QUERY = ('{ shop { myshopifyDomain primaryDomain { url } } '
+                  'products(first: 100, sortKey: TITLE, query: "status:active") { nodes { title handle description '
                   'onlineStoreUrl images(first: 6) { nodes { url } } } } }')
+
+
+def shop_products(data, shop):
+    """Produits actifs avec une adresse de fiche : onlineStoreUrl, sinon domaine principal + handle."""
+    info = data.get('shop') or {}
+    base = ((info.get('primaryDomain') or {}).get('url') or 'https://' + (info.get('myshopifyDomain') or shop)).rstrip('/')
+    products = []
+    for item in data['products']['nodes']:
+        url = item.get('onlineStoreUrl') or (f"{base}/products/{quote(item['handle'])}" if item.get('handle') else None)
+        if url:
+            products.append({**item, 'onlineStoreUrl': url})
+    hosts = sorted({urlsplit(p['onlineStoreUrl']).hostname for p in products} | {urlsplit(base).hostname, shop})
+    return products, hosts
 
 
 def handle_catalog(handler):
@@ -200,8 +214,8 @@ def handle_catalog(handler):
         handler.error_json(401, 'Session Shopify invalide ou expirée.')
         return True
     try:
-        products = graphql(shop, PRODUCTS_QUERY, id_token=id_token)['products']['nodes']
-        handler.reply(200, json.dumps({'products': products}).encode(), 'application/json')
+        products, hosts = shop_products(graphql(shop, PRODUCTS_QUERY, id_token=id_token), shop)
+        handler.reply(200, json.dumps({'products': products, 'hosts': hosts}).encode(), 'application/json')
     except PermissionError as error:
         handler.error_json(401, str(error))
     except (OSError, ValueError, TypeError, KeyError, AttributeError):

@@ -66,7 +66,7 @@ body[data-shopify-embedded=true] #connectHelp{display:none}
 <section><h2>Destination de l’annonce</h2><form id="product"><div id="shopifyPicker" hidden>
 <label>Produit du catalogue Shopify<select id="shopifyProduct"></select></label>
 <div class="actions"><button type="button" id="importShopifyProduct" disabled>Utiliser ce produit</button><button type="button" id="reloadShopifyProducts">Actualiser le catalogue</button></div>
-<p id="shopifyImportStatus" role="status"></p></div><div class="destinationFields">
+<p id="shopifyImportStatus" role="status"></p><p class="planNote" id="importWarning">Importez uniquement vos propres produits, des produits sous licence officielle ou en dropshipping. Copier des fiches produits d’autres boutiques ou sites sans autorisation est interdit.</p></div><div class="destinationFields">
 <label>Type de destination<select id="destinationType"><option value="product">Produit Shopify</option><option value="collection">Collection</option><option value="page">Page</option><option value="site">Site web</option></select></label>
 <label><span id="destinationLabel">Lien produit Shopify</span><input id="url" type="url" autocomplete="url" placeholder="https://votre-boutique.fr/products/…" required></label></div>
 <p id="manualDestination" hidden>Ajoutez un nom, une courte description et, si vous le souhaitez, des photos ou une vidéo.</p><details><summary>Importer les informations et visuels du produit</summary><p><small>Ces champs sont facultatifs pour une fiche publique accessible. Ajoutez vos propres fichiers si l’import échoue.</small></p><label><span id="destinationName">Nom du produit</span><input id="name" maxlength="100"></label><label>Description ou caractéristiques<textarea id="facts" maxlength="900"></textarea></label><label>Photos du produit<input id="media" type="file" accept="image/*" multiple></label></details><label>Ajouter ma vidéo produit (facultatif)<input id="ownVideo" type="file" accept="video/mp4,video/webm"></label><p id="uploadStatus" role="status"></p><div class="actions"><button type="submit">Générer les annonces</button></div><p id="generation" role="status"></p></form></section>
@@ -675,6 +675,7 @@ byId('product').onsubmit=async event=>{
   const handle=url?.pathname.match(/\/products\/([^/]+)/)?.[1];
   const status=byId('generation');
   if(!url){status.textContent=type==='product'?'Indiquez le lien HTTPS d’une fiche Shopify publique.':type==='collection'?'Indiquez le lien HTTPS d’une collection Shopify.':'Indiquez une adresse HTTPS valide.';return;}
+  if(embeddedShopify&&!isOwnHost(url.hostname)){status.textContent='Utilisez uniquement les produits de votre boutique. La copie de fiches produits appartenant à d’autres boutiques ou sites n’est pas autorisée.';return;}
   const ownVideo=byId('ownVideo').files[0];
   const uploaded=ownVideo?[ownVideo.slice(0,ownVideo.size,ownVideo.name.toLowerCase().endsWith('.mp4')?'video/mp4':'video/webm')]:[...byId('media').files];
   if(type!=='product'){
@@ -1045,6 +1046,8 @@ setInterval(tickReport,5000);
 
 const embeddedShopify=document.body.dataset.shopifyEmbedded==='true';
 let shopifyProducts=[];
+let ownHosts=new Set();
+function isOwnHost(host){host=host.toLowerCase();const shop=(window.shopify?.config?.shop||'').toLowerCase();return ownHosts.has(host)||host===shop;}
 async function refreshShopifyProducts(){
   const status=byId('shopifyImportStatus'), picker=byId('shopifyProduct');
   byId('reloadShopifyProducts').disabled=true;
@@ -1058,6 +1061,7 @@ async function refreshShopifyProducts(){
     const response=await fetch('/shopify/catalog',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error);
+    ownHosts=new Set((data.hosts||[]).map(h=>h.toLowerCase()));
     shopifyProducts=data.products.filter(product=>destinationUrl(product.onlineStoreUrl||'','product'));
     picker.add(new Option('Choisir un produit',''));
     shopifyProducts.forEach((product,index)=>picker.add(new Option(product.title,String(index))));
