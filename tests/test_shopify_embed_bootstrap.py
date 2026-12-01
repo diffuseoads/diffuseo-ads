@@ -84,13 +84,16 @@ class ShopifyEmbedBootstrapTests(unittest.TestCase):
         self.assertIn('app-bridge.js',handler.result[1])
         self.assertNotIn('X-Shopify-Access-Token',handler.result[1])
 
-    def test_unsigned_standalone_launch_not_authenticated(self):
+    def test_unsigned_standalone_link_redirects_only_to_admin(self):
         handler=Handler('/shopify?shop=alpha.myshopify.com')
         with patch.object(catalog.cfg,'SHOPIFY_API_KEY','shop-key'), \
              patch.object(catalog.cfg,'SHOPIFY_API_SECRET','shop-secret'), \
              patch.object(catalog.cfg,'SHOPIFY_ALLOWED_SHOPS',set()):
             self.assertTrue(catalog.handle_catalog(handler))
-        self.assertEqual(handler.result[0],401)
+        self.assertEqual(handler.result[0],302)
+        self.assertEqual(handler.result[3]['Location'],
+                         'https://admin.shopify.com/store/alpha/apps/shop-key')
+        self.assertNotIn('app-bridge.js',handler.result[1])
 
     def test_signed_embed_still_works(self):
         query={'shop':'alpha.myshopify.com','embedded':'1',
