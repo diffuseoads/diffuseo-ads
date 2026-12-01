@@ -171,7 +171,21 @@ for(const link of document.querySelectorAll('#connections .adLinks a')){
   label.append(link.textContent,address);byId('adAddresses').append(label);
 }
 const MANAGER_LINKS={google:'https://ads.google.com/',tiktok:'https://ads.tiktok.com/',pinterest:'https://ads.pinterest.com/',meta:'https://adsmanager.facebook.com/',microsoft:'https://ads.microsoft.com/'};
-const connectionState={providers:[],chain:[],popup:null,watch:null,waiting:null,diagnostic:{},autoDiagnostic:false};
+// Chaque canal a son propre bouton mais peut partager le fournisseur OAuth.
+const AD_CHANNELS=Object.freeze([
+  {id:'facebook',label:'Facebook',provider:'meta',portal:'https://adsmanager.facebook.com/'},
+  {id:'instagram',label:'Instagram',provider:'meta',portal:'https://adsmanager.facebook.com/'},
+  {id:'google_search',label:'Google Search',provider:'google',portal:'https://ads.google.com/'},
+  {id:'youtube',label:'YouTube',provider:'google',portal:'https://ads.google.com/'},
+  {id:'tiktok',label:'TikTok',provider:'tiktok',portal:'https://ads.tiktok.com/i18n/login'},
+  {id:'microsoft_ads',label:'Microsoft Ads',provider:'microsoft',portal:'https://ads.microsoft.com/'},
+  {id:'pinterest_ads',label:'Pinterest Ads',provider:'pinterest',portal:'https://ads.pinterest.com/'}
+]);
+const CHANNEL_BY_ID=Object.fromEntries(AD_CHANNELS.map(channel=>[channel.id,channel]));
+const connectionState={providers:[],chain:[],popup:null,watch:null,waiting:null,diagnostic:{},autoDiagnostic:false,activeChannel:null};
+const chosenChannel=id=>{const channel=CHANNEL_BY_ID[connectionState.activeChannel];return channel?.provider===id?channel:null;};
+const selectedProviderLabel=id=>chosenChannel(id)?.label||providerName(id);
+const channelPortal=id=>chosenChannel(id)?.portal||MANAGER_LINKS[id];
 const providerLabel=id=>(connectionState.providers.find(p=>p.id===id)||{}).label||id;
 const connectionMessages={ok:'Compte connecté.',vide:'Autorisation obtenue, aucun compte publicitaire accessible.',refus:'Autorisation annulée ou expirée.',jeton:'La régie a refusé l’échange du jeton. Vérifiez les identifiants et l’URL de retour.',comptes:'Autorisation reçue, lecture des comptes refusée.',configuration:'Régie non configurée sur le serveur.'};
 const connectionText=result=>localized(connectionMessages[result]||result);
@@ -210,9 +224,15 @@ function renderBoard(){
     ['Export manuel',count(p=>!p.configured),'']];
   for(const [label,n,tone] of rows){if(!n&&label!=='Connectées')continue;const chip=document.createElement('span');chip.dataset.tone=tone;chip.textContent=localized(label)+' : '+n;box.append(chip);}
 }
-function askPermissions(ids){
+function askPermissions(ids,channelId=null){
   if(!ids.length||connectionState.popup)return;
-  // Shopify conserve son jeton App Bridge ; l'accès direct demande un login à la demande.
+  const channel=channelId?CHANNEL_BY_ID[channelId]:null;
+  if(channelId&&(!channel||ids.length!==1||ids[0]!==channel.provider)){
+    setConnectionSummary('Canal publicitaire inconnu.');
+    return;
+  }
+  connectionState.activeChannel=channelId;
+  // Shopify utilise App Bridge ; hors Shopify la session sécurisée est vérifiée côté serveur.
   if(document.body.dataset.shopifyEmbedded==='true'||standaloneAuthState.authenticated){
     startConnections(ids);
     return;
@@ -227,13 +247,15 @@ function hiddenChannels(){try{return JSON.parse(localStorage.getItem('diffuseo-h
 function setHiddenChannels(list){try{localStorage.setItem('diffuseo-hidden-channels',JSON.stringify(list));}catch{}}
 function renderChannelButtons(){
   const root=byId('channelConnections');root.replaceChildren();
-  const channels=[['Facebook','meta'],['Instagram','meta'],['Google Search','google'],['YouTube','google'],['TikTok','tiktok'],['Microsoft Ads','microsoft'],['Pinterest Ads','pinterest']];
-  for(const [name,id] of channels){
-    const info=connectionState.providers.find(p=>p.id===id);
+  for(const channel of AD_CHANNELS){
+    const info=connectionState.providers.find(p=>p.id===channel.provider);
     const button=document.createElement('button');button.type='button';button.className='secondary';
-    button.textContent=name+' · '+localized(info?.connected||info?.status==='reconnexion'?'Reconnecter':'Connecter');
+    button.dataset.channel=channel.id;
+    button.dataset.provider=channel.provider;
+    button.textContent=channel.label+' · '+localized(info?.connected||info?.status==='reconnexion'?'Reconnecter':'Connecter');
     button.disabled=!!connectionState.popup;
-    button.onclick=()=>askPermissions([id]);root.append(button);
+    button.onclick=()=>askPermissions([channel.provider],channel.id);
+    root.append(button);
   }
 }
 function renderConnections(){
@@ -390,10 +412,10 @@ byId('standaloneAuthForm').addEventListener('submit',async event=>{
     byId('standaloneAuthForm').reset();
     closeStandaloneAuth();
     await refreshConnections();
-    const available=ids.filter(id=>connectionState.providers.some(p=>p.id===id&&p.configured));
+    const available=ids.filter(id=>['meta','google','tiktok','microsoft','pinterest'].includes(id));
     if(!available.length){
       if(authPopup&&!authPopup.closed)authPopup.close();
-      setConnectionSummary('Connexion indisponible : la régie sélectionnée n’est pas encore configurée côté serveur.');
+      setConnectionSummary('Canal publicitaire inconnu.');
       return;
     }
     if(!authPopup){
@@ -472,20 +494,50 @@ async function nextConnection(){
     const rest=[id,...connectionState.chain];connectionState.chain=[];connectionState.popup=null;renderConnections();
     resume.onclick=()=>startConnections(rest);setConnectionSummary(localized('Étape suivante :'),resume);return;
   }
-  setConnectionSummary(localized('Connexion à {label} dans la fenêtre ouverte…',{label:providerName(id)}));
+  setConnectionSummary(localized('Connexion à {label} dans la fenêtre ouverte…',{label:selectedProviderLabel(id)}));
   try{
-    const response=await apiFetch('/api/connect/'+id+'/start',{method:'POST',body:'{}'});
+    const channel=chosenChannel(id);
+    const response=await apiFetch('/api/connect/'+id+'/start',{
+      method:'POST',body:JSON.stringify(channel?{channel:channel.id}:{})
+    });
     const data=await response.json();
+    if(response.status===401&&document.body.dataset.shopifyEmbedded!=='true'){
+      if(popup&&!popup.closed)popup.close();
+      connectionState.popup=null;connectionState.chain=[];renderConnections();
+      standaloneAuthState.authenticated=false;
+      openStandaloneAuth([id]);
+      setConnectionSummary('Votre session a expiré. Identifiez-vous pour continuer vers '+selectedProviderLabel(id)+'.');
+      return;
+    }
+    if(response.status===409){
+      // Une régie sans clés OAuth ne peut pas être déclarée connectée à DiffuseoAds.
+      // Ouvrir seulement son gestionnaire officiel pour permettre la connexion manuelle.
+      const portal=channelPortal(id);
+      connectionState.chain=[];connectionState.popup=null;renderConnections();
+      if(portal){
+        popup.location.href=portal;
+        setConnectionSummary(selectedProviderLabel(id)+' : ouverture du gestionnaire officiel. La connexion API à DiffuseoAds reste indisponible tant que les identifiants OAuth ne sont pas configurés.');
+      }else{
+        if(popup&&!popup.closed)popup.close();
+        setConnectionSummary(data.error||'Configuration OAuth manquante.');
+      }
+      return;
+    }
     if(response.status===403&&data.upgrade){
       if(popup&&!popup.closed)popup.close();connectionState.popup=null;connectionState.chain=[];renderConnections();
       setConnectionSummary(localized(data.error,data.params||{}),planLink());return;
     }
     if(!response.ok)throw new Error(data.error);
+    if(channel&&data.channel!==channel.id)throw new Error('Canal OAuth différent du canal demandé.');
     const before=(connectionState.providers.find(p=>p.id===id)||{}).last_result_at||0;
     connectionState.waiting={id,before,started:Date.now()};
     popup.location.href=data.url;
     connectionState.watch=setInterval(()=>pollConnection(id),2500);
-  }catch(error){setConnectionSummary(providerName(id)+colon()+(error.message?serverError(error.message):localized('démarrage impossible.')));setTimeout(nextConnection,1200);}
+  }catch(error){
+    if(popup&&!popup.closed)popup.close();
+    connectionState.popup=null;connectionState.chain=[];renderConnections();
+    setConnectionSummary(selectedProviderLabel(id)+colon()+(error.message?serverError(error.message):localized('démarrage impossible.')));
+  }
 }
 async function pollConnection(id){
   const waiting=connectionState.waiting;if(!waiting||waiting.id!==id)return;
@@ -505,7 +557,7 @@ async function pollConnection(id){
 function finishConnection(id,result){
   const waiting=connectionState.waiting;if(!waiting||waiting.id!==id)return;
   connectionState.waiting=null;clearInterval(connectionState.watch);
-  setConnectionSummary(providerName(id)+colon()+connectionText(result));
+  setConnectionSummary(selectedProviderLabel(id)+colon()+connectionText(result));
   renderConnections();
   if(['jeton','comptes','vide'].includes(result))setTimeout(()=>runDiagnostic([id]),300); // explique automatiquement l'échec
   setTimeout(nextConnection,700);
