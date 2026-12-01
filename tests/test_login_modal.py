@@ -18,6 +18,10 @@ class TestOnDemandLogin(unittest.TestCase):
         self.assertNotIn('renderChannelButtons', self.page)
         self.assertIn('id="otherConnections"', self.page)
         self.assertIn('connect.onclick=()=>askPermissions([info.id])', self.page)
+        for channel in ('facebook','instagram','google_search','youtube','tiktok','microsoft_ads','pinterest_ads'):
+            self.assertIn('data-ad-channel-connect="'+channel+'"', self.page)
+        self.assertIn('askPermissions([channel.provider],channel.id)', self.page)
+        self.assertIn('button.disabled=!!connectionState.popup;', self.page)
         self.assertIn("const AD_CHANNELS=Object.freeze([", self.page)
 
     def test_authentication_required_before_oauth_for_direct_use(self):
