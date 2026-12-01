@@ -387,26 +387,30 @@ function renderConnections(){
   all.textContent=pending.length?localized(expired?'Tout reconnecter ({count})':'Tout connecter ({count})',{count:pending.length}):localized(connectionState.providers.some(p=>p.configured)?'Toutes les régies configurées sont connectées':'Aucune régie configurée');
 }
 let checkingConnections=false;
-const standaloneAuthState={authenticated:false,configured:false,pending:[],lastFocus:null};
+const standaloneAuthState={authenticated:false,configured:false,pending:[],intent:'connections',lastFocus:null};
 function closeStandaloneAuth(){
   const panel=byId('standaloneAuthPanel');
   panel.hidden=true;panel.style.display='none';
   byId('standalonePassword').value='';
   standaloneAuthState.pending=[];
+  standaloneAuthState.intent='connections';
   standaloneAuthState.lastFocus?.focus?.();
 }
-function openStandaloneAuth(ids){
+function openStandaloneAuth(ids,intent='connections'){
   if(document.body.dataset.shopifyEmbedded==='true'){
     setConnectionSummary('Ouvrez Diffuséo Ads depuis Shopify Admin.');
     return;
   }
   standaloneAuthState.pending=[...new Set(ids)];
+  standaloneAuthState.intent=intent;
   standaloneAuthState.lastFocus=document.activeElement;
   const panel=byId('standaloneAuthPanel');
   panel.hidden=false;panel.style.display='flex';
   byId('standaloneAuthMessage').textContent=standaloneAuthState.configured
-    ? 'Identifiez-vous une seule fois pour connecter '+(ids.length===1?providerName(ids[0]):'vos régies publicitaires')+'.'
-    : 'Accès direct non configuré : contactez l’administrateur du service.';
+    ? (intent==='audience'
+       ? 'Identifiez-vous pour consulter les statistiques de votre boutique.'
+       : 'Identifiez-vous une seule fois pour connecter '+(ids.length===1?providerName(ids[0]):'vos régies publicitaires')+'.')
+    : 'Accès direct non configuré : ouvrez Diffuséo Ads depuis Shopify Admin.';
   byId('standaloneAuthForm').hidden=!standaloneAuthState.configured;
   if(standaloneAuthState.configured)byId('standaloneEmail').focus();
   else byId('standaloneAuthClose').focus();
@@ -442,6 +446,7 @@ byId('standaloneAuthForm').addEventListener('submit',async event=>{
   event.preventDefault();
   const button=byId('standaloneAuthForm').querySelector('[type=submit]');
   const ids=[...standaloneAuthState.pending];
+  const intent=standaloneAuthState.intent;
   // Une fenêtre ouverte pendant le clic explicite évite le blocage des popups après l'appel réseau.
   const authPopup=ids.length?window.open('about:blank','diffuseo-oauth','popup,width=560,height=760'):null;
   button.disabled=true;
@@ -458,6 +463,11 @@ byId('standaloneAuthForm').addEventListener('submit',async event=>{
     standaloneAuthState.authenticated=true;
     byId('standaloneAuthForm').reset();
     closeStandaloneAuth();
+    if(intent==='audience'){
+      await loadAudience();
+      await refreshConnections();
+      return;
+    }
     await refreshConnections();
     const available=ids.filter(id=>['meta','google','tiktok','microsoft','pinterest'].includes(id));
     if(!available.length){
@@ -1735,6 +1745,31 @@ async function loadAudience(quiet){
     const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
     const response=await apiFetch('/api/analytics/summary?period='+encodeURIComponent(byId('audiencePeriod').value)+'&tz='+encodeURIComponent(zone));
     const data=await response.json().catch(()=>({}));
+    if(response.status===401){
+      audience.data=null;
+      const status=byId('audienceStatus');
+      status.replaceChildren();
+      if(document.body.dataset.shopifyEmbedded==='true'){
+        status.append('Session Shopify expirée. Ouvrez à nouveau Diffuséo Ads depuis Shopify Admin pour consulter votre audience.');
+        const link=document.createElement('a');
+        link.href='https://admin.shopify.com/';
+        link.target='_blank';link.rel='noopener noreferrer';
+        link.textContent='Ouvrir Shopify Admin';link.style.marginLeft='10px';
+        status.append(' ',link);
+      }else{
+        status.append('Connectez-vous pour consulter les statistiques privées de votre boutique.');
+        const button=document.createElement('button');
+        button.type='button';button.className='secondary';
+        button.style.margin='8px 0 0 10px';
+        button.textContent='Se connecter à l’audience';
+        button.onclick=async()=>{
+          await refreshStandaloneAuth();
+          openStandaloneAuth([],'audience');
+        };
+        status.append(' ',button);
+      }
+      return;
+    }
     if(!response.ok)throw new Error(data.params?localized(data.error,data.params):serverError(data.error));
     audience.data=data;
     renderAudience();
