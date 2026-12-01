@@ -1,7 +1,7 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Diffuséo Ads</title><!-- SHOPIFY_APP_BRIDGE --><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23111d34%22/%3E%3Cpath d=%22M9 23l7-14 7 14%22 stroke=%22white%22 stroke-width=%223%22 fill=%22none%22/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#19291e;font:15px system-ui}header{background:#142b20;color:white;padding:18px max(5vw,20px);display:flex;justify-content:space-between;align-items:center}header strong{font-size:20px}small{color:#53645b}header small{color:#c8e9d3}main{max-width:1080px;margin: auto;padding:40px 20px}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.06em;margin:5px 0}h2{margin:0 0 14px;font-size:20px}p{line-height:1.55}.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-top:26px;align-items:start}section,aside{background:white;border:1px solid #dce4da;border-radius:18px;padding:22px;margin-bottom:16px}label{display:block}input:not([type=checkbox]),textarea,select{width:100%;padding:10px;border:1px solid #aebeb1;border-radius:8px;font:inherit;margin:5px 0 10px}textarea{min-height:70px}button{background:#17643e;color:white;padding:11px 15px;border:0;border-radius:8px;font:inherit;font-weight:650;cursor:pointer}button:disabled{opacity:.48;cursor:default}fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:0}legend{padding:0 0 10px;font-weight:650}fieldset label{background:#edf4ec;padding:8px;border-radius:8px}input{accent-color:#17643e}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e1e8df}.notice{background:#e6f3e9;border-radius:8px;padding:10px}video{height:240px;width:100%;background:#142b20;border-radius:10px;margin:8px 0}aside button{width:100%;margin-top:10px}summary{cursor:pointer}.actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:740px){.grid{grid-template-columns:1fr}main{padding-top:24px}}
-[hidden]{display:none!important}.adLinks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}.adLinks a{color:#17643e;border:1px solid #aebeb1;border-radius:8px;padding:7px 10px;background:#edf4ec;font-weight:650;text-decoration:none}.adLinks a:hover,.adLinks a:focus-visible{text-decoration:underline}.adLogin{color:#17643e;font-weight:650;white-space:nowrap}
+[hidden]{display:none!important}.adLinks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}.adLinks a{color:#17643e;border:1px solid #aebeb1;border-radius:8px;padding:7px 10px;background:#edf4ec;font-weight:650;text-decoration:none}.adLinks a:hover,.adLinks a:focus-visible{text-decoration:underline}.adChannelEntry{display:inline-flex;align-items:stretch;gap:3px;border:1px solid #d6e0ed;background:#f0f4fa;border-radius:10px;padding:3px}.adChannelEntry a{border:0;background:transparent;display:flex;align-items:center;font-size:14px;padding:7px 8px;white-space:nowrap}.adChannelEntry .adConnectAction{padding:7px 10px;font-size:13px;border-radius:7px;white-space:nowrap}.adLogin{color:#17643e;font-weight:650;white-space:nowrap}
 :root{color-scheme:light}body{background:#f5f7fb;color:#192439}header{background:#111d34}header small{color:#d3deef}
 section,aside{border-color:#dce4ed;box-shadow:0 4px 16px #1c315407}button{background:#193f93}button:hover:not(:disabled){background:#143780}
 #channels label{background:var(--tint,#eef3fa);color:var(--ink,#263b59);border:1px solid var(--border,#dae4f1);font-weight:650}
@@ -77,7 +77,7 @@ body.locked main section:not(#billing),body.locked aside,body.locked .hero,body.
 <section id="connections"><h2>Comptes publicitaires</h2><p><strong>Connectez vos comptes publicitaires en un clic.</strong> Une fenêtre officielle s’ouvre, vous autorisez, et c’est terminé.</p><details><summary>Comment ça marche</summary><p>Connectez vos régies en un clic. Chaque autorisation s’ouvre dans une fenêtre officielle de la régie. Les accès sont chiffrés côté serveur, renouvelés automatiquement, vérifiés toutes les six heures, et le compte publicitaire est sélectionné tout seul s’il est unique. Le serveur teste aussi lui-même les identifiants et l’URL de retour de chaque régie.</p></details><div class="connActions"><button type="button" id="connectAll" class="bigCta">Tout connecter</button><button type="button" id="refreshConnections" class="secondary">Actualiser</button></div><p id="connectionsSummary" class="notice" role="status" hidden></p>
 <div id="connBoard" class="connBoard" aria-live="polite"></div>
 <dialog id="permDialog" aria-labelledby="permTitle"><form method="dialog"><h3 id="permTitle">Autorisations demandées</h3><p>Une fenêtre officielle s’ouvrira chez la régie. Diffuséo Ads ne voit jamais votre mot de passe. Vous pouvez retirer l’accès à tout moment.</p><div id="permList"></div><div class="connActions"><button type="button" id="permOk">Autoriser et continuer</button><button type="submit" class="secondary">Annuler</button></div></form></dialog>
-<nav class="adLinks" aria-label="Sites officiels des régies"><a href="https://adsmanager.facebook.com/adsmanager/manage">Facebook</a> <a href="https://adsmanager.facebook.com/adsmanager/manage">Instagram</a> <a href="https://ads.google.com/aw/campaigns">Google Search</a> <a href="https://ads.google.com/aw/campaigns">YouTube</a> <a href="https://ads.tiktok.com/i18n/login">TikTok</a> <a href="https://about.ads.microsoft.com/en/sign-in">Microsoft Ads</a> <a href="https://ads.pinterest.com/">Pinterest Ads</a> <a href="https://ads.telegram.org/" target="_blank" rel="noopener noreferrer">Telegram Ads</a></nav>
+<nav class="adLinks adChannelLinks" aria-label="Canaux publicitaires"><span class="adChannelEntry" data-channel="facebook"><a href="https://adsmanager.facebook.com/adsmanager/manage" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Facebook">Facebook</a><button type="button" class="secondary adConnectAction" data-ad-channel-connect="facebook" aria-label="Connecter Facebook">Connecter</button></span> <span class="adChannelEntry" data-channel="instagram"><a href="https://adsmanager.facebook.com/adsmanager/manage" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Instagram">Instagram</a><button type="button" class="secondary adConnectAction" data-ad-channel-connect="instagram" aria-label="Connecter Instagram">Connecter</button></span> <span class="adChannelEntry" data-channel="google_search"><a href="https://ads.google.com/aw/campaigns" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Google Search">Google Search</a><button type="button" class="secondary adConnectAction" data-ad-channel-connect="google_search" aria-label="Connecter Google Search">Connecter</button></span> <span class="adChannelEntry" data-channel="youtube"><a href="https://ads.google.com/aw/campaigns" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir YouTube">YouTube</a><button type="button" class="secondary adConnectAction" data-ad-channel-connect="youtube" aria-label="Connecter YouTube">Connecter</button></span> <span class="adChannelEntry" data-channel="tiktok"><a href="https://ads.tiktok.com/i18n/login" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir TikTok">TikTok</a><button type="button" class="secondary adConnectAction" data-ad-channel-connect="tiktok" aria-label="Connecter TikTok">Connecter</button></span> <span class="adChannelEntry" data-channel="microsoft_ads"><a href="https://about.ads.microsoft.com/en/sign-in" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Microsoft Ads">Microsoft Ads</a><button type="button" class="secondary adConnectAction" data-ad-channel-connect="microsoft_ads" aria-label="Connecter Microsoft Ads">Connecter</button></span> <span class="adChannelEntry" data-channel="pinterest_ads"><a href="https://ads.pinterest.com/" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Pinterest Ads">Pinterest Ads</a><button type="button" class="secondary adConnectAction" data-ad-channel-connect="pinterest_ads" aria-label="Connecter Pinterest Ads">Connecter</button></span> <a href="https://ads.telegram.org/" target="_blank" rel="noopener noreferrer">Telegram Ads</a></nav>
 <div id="standaloneAuthPanel" hidden role="presentation" style="position:fixed;inset:0;z-index:2000;background:rgba(16,28,47,.65);padding:16px;display:none;align-items:center;justify-content:center">
 <section role="dialog" aria-modal="true" aria-labelledby="standaloneAuthTitle" style="position:relative;background:white;color:#1b3658;border-radius:16px;padding:24px;width:min(100%,460px);max-height:90vh;overflow-y:auto;box-shadow:0 12px 48px #13233850">
 <button id="standaloneAuthClose" type="button" aria-label="Fermer" style="position:absolute;right:12px;top:10px;border:0;background:transparent;font-size:26px;cursor:pointer">×</button>
@@ -182,6 +182,23 @@ const AD_CHANNELS=Object.freeze([
   {id:'pinterest_ads',label:'Pinterest Ads',provider:'pinterest',portal:'https://ads.pinterest.com/'}
 ]);
 const CHANNEL_BY_ID=Object.fromEntries(AD_CHANNELS.map(channel=>[channel.id,channel]));
+// Boutons intégrés aux canaux existants : ne pas recréer une barre de connexion en doublon.
+function updateEmbeddedConnectButtons(){
+  for(const button of document.querySelectorAll('[data-ad-channel-connect]')){
+    const channel=CHANNEL_BY_ID[button.dataset.adChannelConnect];
+    if(!channel)continue;
+    const provider=connectionState.providers.find(info=>info.id===channel.provider);
+    button.textContent=localized(provider?.connected||provider?.status==='reconnexion'?'Reconnecter':'Connecter');
+    button.disabled=!!connectionState.popup;
+    button.setAttribute('aria-label',(provider?.connected?'Reconnecter ':'Connecter ')+channel.label);
+  }
+}
+document.querySelectorAll('[data-ad-channel-connect]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const channel=CHANNEL_BY_ID[button.dataset.adChannelConnect];
+    if(channel)askPermissions([channel.provider],channel.id);
+  });
+});
 const connectionState={providers:[],chain:[],popup:null,watch:null,waiting:null,diagnostic:{},autoDiagnostic:false,activeChannel:null};
 const chosenChannel=id=>{const channel=CHANNEL_BY_ID[connectionState.activeChannel];return channel?.provider===id?channel:null;};
 const selectedProviderLabel=id=>chosenChannel(id)?.label||providerName(id);
@@ -246,6 +263,7 @@ function permissionLine(info){
 function hiddenChannels(){try{return JSON.parse(localStorage.getItem('diffuseo-hidden-channels')||'[]');}catch{return [];}}
 function setHiddenChannels(list){try{localStorage.setItem('diffuseo-hidden-channels',JSON.stringify(list));}catch{}}
 function renderConnections(){
+  updateEmbeddedConnectButtons();
   renderBoard();
   const root=byId('otherConnections');root.replaceChildren();
   const hidden=hiddenChannels();
@@ -293,8 +311,11 @@ function renderConnections(){
     if(!info.configured&&MANAGER_LINKS[info.id]){
       const open=document.createElement('a');open.className='button bigCta';open.href=MANAGER_LINKS[info.id];open.target='_blank';open.rel='noopener noreferrer';open.textContent=localized('Ouvrir {label}',{label:localized(info.label)});buttons.prepend(open);
     }
-    if(info.configured){
+    // La carte déjà présente propose toujours la connexion : si OAuth manque,
+    // l'API renvoie 409 et ouvre seulement la régie officielle, sans faux statut connecté.
+    {
       const connect=document.createElement('button');connect.type='button';connect.className=info.connected?'secondary':'bigCta';connect.textContent=localized(info.connected||info.status==='reconnexion'?'Reconnecter':'Connecter');connect.disabled=!!connectionState.popup;
+      connect.dataset.provider=info.id;
       connect.onclick=()=>askPermissions([info.id]);buttons.prepend(connect);
     }
     {const rm=document.createElement('button');rm.type='button';rm.className='secondary';rm.textContent=localized('Retirer ce canal');
