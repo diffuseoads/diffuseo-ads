@@ -61,6 +61,37 @@ class ShopifyEmbedBootstrapTests(unittest.TestCase):
                 self.assertFalse(catalog.valid_embedded_host(encoded))
         self.assertFalse(catalog.valid_embedded_host('not-base64@@@'))
 
+    def test_launch_hmac_rejects_missing_empty_duplicate_and_ambiguous_values(self):
+        base={'shop':'alpha.myshopify.com','embedded':'1',
+              'host':base64.urlsafe_b64encode(b'admin.shopify.com/store/alpha').decode().rstrip('=')}
+        signed='&'.join(f'{k}={v}' for k,v in sorted(base.items()))
+        valid=hmac.new(b'shop-secret',signed.encode(),hashlib.sha256).hexdigest()
+        self.assertTrue(catalog.verify_launch_hmac(urlencode({**base,'hmac':valid}),'shop-secret'))
+        self.assertFalse(catalog.verify_launch_hmac(urlencode(base),'shop-secret'))
+        self.assertFalse(catalog.verify_launch_hmac(urlencode({**base,'hmac':''}),'shop-secret'))
+        self.assertFalse(catalog.verify_launch_hmac(urlencode({**base,'hmac':'not-a-signature'}),'shop-secret'))
+        self.assertFalse(catalog.verify_launch_hmac(urlencode(base)+'&hmac='+valid+'&hmac='+valid,'shop-secret'))
+        self.assertFalse(catalog.verify_launch_hmac(urlencode(base)+'&hmac='+valid+'&shop=evil.myshopify.com','shop-secret'))
+
+    def test_unsigned_embedded_launch_renders_public_shell_only(self):
+        encoded=base64.urlsafe_b64encode(b'admin.shopify.com/store/alpha').decode().rstrip('=')
+        handler=Handler('/shopify?'+urlencode({'shop':'alpha.myshopify.com','embedded':'1','host':encoded}))
+        with patch.object(catalog.cfg,'SHOPIFY_API_KEY','shop-key'), \
+             patch.object(catalog.cfg,'SHOPIFY_API_SECRET','shop-secret'), \
+             patch.object(catalog.cfg,'SHOPIFY_ALLOWED_SHOPS',set()):
+            self.assertTrue(catalog.handle_catalog(handler))
+        self.assertEqual(handler.result[0],200)
+        self.assertIn('app-bridge.js',handler.result[1])
+        self.assertNotIn('X-Shopify-Access-Token',handler.result[1])
+
+    def test_unsigned_standalone_launch_not_authenticated(self):
+        handler=Handler('/shopify?shop=alpha.myshopify.com')
+        with patch.object(catalog.cfg,'SHOPIFY_API_KEY','shop-key'), \
+             patch.object(catalog.cfg,'SHOPIFY_API_SECRET','shop-secret'), \
+             patch.object(catalog.cfg,'SHOPIFY_ALLOWED_SHOPS',set()):
+            self.assertTrue(catalog.handle_catalog(handler))
+        self.assertEqual(handler.result[0],401)
+
     def test_signed_embed_still_works(self):
         query={'shop':'alpha.myshopify.com','embedded':'1',
                'host':base64.urlsafe_b64encode(b'admin.shopify.com/store/alpha').decode().rstrip('='),
