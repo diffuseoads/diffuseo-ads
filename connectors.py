@@ -25,6 +25,17 @@ from standalone_auth import authenticate_connections
 
 MS_CM = 'https://clientcenter.api.bingads.microsoft.com/CustomerManagement/v13'
 
+# Canaux distincts dans l'interface, autorisations OAuth partagées quand la régie l'impose.
+CHANNEL_PROVIDERS = {
+    'facebook': 'meta',
+    'instagram': 'meta',
+    'google_search': 'google',
+    'youtube': 'google',
+    'tiktok': 'tiktok',
+    'microsoft_ads': 'microsoft',
+    'pinterest_ads': 'pinterest',
+}
+
 PROVIDERS = {
     'meta': {'label': 'Meta · Facebook et Instagram', 'callback': '/meta/callback',
              'params': ['client_id', 'version'], 'secrets': ['META_APP_SECRET'],
@@ -560,6 +571,14 @@ def route(handler, method):
         return True
     provider, action = match.groups()
     if action == 'start':
+        payload = read_json(handler)
+        if not isinstance(payload, dict):
+            handler.error_json(400, 'Requête de connexion invalide.')
+            return True
+        channel = payload.get('channel')
+        if channel is not None and (not isinstance(channel, str) or CHANNEL_PROVIDERS.get(channel) != provider):
+            handler.error_json(400, 'Canal et fournisseur OAuth incompatibles.')
+            return True
         if not configured(provider):
             handler.error_json(409, 'Régie non configurée : ' + ', '.join(missing_settings(provider)))
             return True
@@ -574,7 +593,10 @@ def route(handler, method):
             return True
         state, verifier = secrets.token_urlsafe(32), secrets.token_urlsafe(48)
         store.add_pending(state, shop, provider, verifier)
-        handler.reply(200, json.dumps({'url': authorization_url(provider, state, verifier)}).encode(), 'application/json')
+        handler.reply(200, json.dumps({
+            'url': authorization_url(provider, state, verifier),
+            'provider': provider, 'channel': channel,
+        }).encode(), 'application/json')
         return True
     if action == 'account':
         body = read_json(handler) or {}
