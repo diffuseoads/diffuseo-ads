@@ -315,10 +315,32 @@ def payload(shop, now=None):
             'limits': limits(shop)}
 
 
+def public_plan_catalog():
+    """Tarifs publics uniquement : jamais d'état d'abonnement ni de données de boutique."""
+    plans = []
+    for key in ORDER:
+        if key == 'free':
+            continue
+        conf = PLANS[key]
+        annual = annual_price(key)
+        plans.append({
+            'id': key, 'name': conf['name'],
+            'monthly': conf['monthly'], 'annual': annual,
+            'annual_monthly': round(annual / 12, 2),
+            'features': conf['features'],
+        })
+    return {'plans': plans, 'annual_discount': ANNUAL_DISCOUNT, 'currency': CURRENCY}
+
+
 def route(handler, method):
     path = urlsplit(handler.path).path
     if not path.startswith('/api/billing'):
         return False
+    # Catalogue tarifaire public en lecture seule. La souscription et l'état
+    # de la boutique restent exclusivement accessibles via jeton Shopify valide.
+    if path == '/api/billing/plans' and method == 'GET':
+        handler.reply(200, json.dumps(public_plan_catalog(), ensure_ascii=False).encode(), 'application/json')
+        return True
     import shopify_catalog
     if method == 'POST' and not cfg.origin_ok(handler.headers):
         handler.error_json(403, 'Origine non autorisée.')
