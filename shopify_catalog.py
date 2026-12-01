@@ -225,6 +225,15 @@ def handle_catalog(handler):
             handler.error_json(403, 'Boutique non autorisée.')
             return True
         embedded = params.get('embedded') == '1'
+        # Une URL directe sans signature peut UNIQUEMENT rediriger vers
+        # Shopify Admin (pas d'interface ni de session délivrée par ce chemin).
+        if not embedded and 'host' not in params and not params.get('hmac'):
+            store_name = shop.split('.', 1)[0]
+            handler.send_response(302)
+            handler.send_header('Location', f'https://admin.shopify.com/store/{quote(store_name)}/apps/{quote(cfg.SHOPIFY_API_KEY)}')
+            handler.send_header('Content-Length', '0')
+            handler.end_headers()
+            return True
         launch_shop = None
         if embedded and params.get('id_token'):
             launch_shop = verify_id_token(params['id_token'], cfg.SHOPIFY_API_KEY,
@@ -239,14 +248,6 @@ def handle_catalog(handler):
                 handler.error_json(401, 'Signature Shopify invalide.')
                 return True
             logger.warning('Lancement Shopify : URL HMAC invalide, interface publique App Bridge uniquement.')
-        if not embedded and 'host' not in params:
-            # Ouverture hors de l'admin : renvoyer vers l'app intégrée.
-            store_name = shop.split('.', 1)[0]
-            handler.send_response(302)
-            handler.send_header('Location', f'https://admin.shopify.com/store/{quote(store_name)}/apps/{quote(cfg.SHOPIFY_API_KEY)}')
-            handler.send_header('Content-Length', '0')
-            handler.end_headers()
-            return True
         page = (cfg.ROOT / 'index.html').read_text(encoding='utf-8')
         page = page.replace('<!-- SHOPIFY_APP_BRIDGE -->',
                             '<meta name="shopify-api-key" content="' + html.escape(cfg.SHOPIFY_API_KEY, quote=True) + '">'
