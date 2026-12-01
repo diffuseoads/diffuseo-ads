@@ -172,6 +172,32 @@ def shop_products(data, shop):
     return products, hosts
 
 
+def valid_embedded_host(host):
+    """Shopify admin host (base64url). A host hint is NOT authentication.
+
+    Used only to serve the public App Bridge bootstrap when an incoming
+    launcher HMAC is malformed. Every private API still requires a verified
+    Shopify ID token; no authenticated shop data is embedded in the HTML.
+    """
+    if not host or len(host) > 1024:
+        return False
+    try:
+        decoded = decode(host).decode('utf-8')
+        if any(c in decoded for c in ('?', '#', '@', '\\\\')):
+            return False
+        url = urlsplit('https://' + decoded)
+        if url.port is not None or url.username or url.password:
+            return False
+        if url.hostname == 'admin.shopify.com':
+            return url.path.startswith('/store/') and len(url.path.split('/')[2]) > 0
+        # Older Shopify admin embed host format.
+        if cfg.SHOP_HOST.fullmatch(url.hostname or ''):
+            return url.path == '/admin' or url.path.startswith('/admin/')
+    except (ValueError, UnicodeError, AttributeError):
+        return False
+    return False
+
+
 def handle_catalog(handler):
     path = urlsplit(handler.path)
     if path.path not in ('/shopify', '/shopify/catalog'):
@@ -190,9 +216,16 @@ def handle_catalog(handler):
         if embedded and params.get('id_token'):
             launch_shop = verify_id_token(params['id_token'], cfg.SHOPIFY_API_KEY,
                                           cfg.SHOPIFY_API_SECRET, log_rejection=True)
-        if launch_shop != shop and not verify_launch_hmac(path.query, cfg.SHOPIFY_API_SECRET):
-            handler.error_json(401, 'Signature Shopify invalide.')
-            return True
+        launch_signed = launch_shop == shop or verify_launch_hmac(path.query, cfg.SHOPIFY_API_SECRET)
+        if not launch_signed:
+            # L'URL d'entrée Shopify peut être réécrite après sa signature.
+            # Ne jamais traiter le host comme une preuve de session, mais on
+            # peut servir l'interface PUBLIQUE dans un iframe Shopify reconnu :
+            # les appels aux données exigent ensuite un ID token signé.
+            if not (embedded and valid_embedded_host(params.get('host'))):
+                handler.error_json(401, 'Signature Shopify invalide.')
+                return True
+            logger.warning('Lancement Shopify : URL HMAC invalide, interface publique App Bridge uniquement.')
         if not embedded and 'host' not in params:
             # Ouverture hors de l'admin : renvoyer vers l'app intégrée.
             store_name = shop.split('.', 1)[0]
