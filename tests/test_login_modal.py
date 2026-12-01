@@ -13,15 +13,12 @@ class TestOnDemandLogin(unittest.TestCase):
         self.assertIn("panel.hidden=false;panel.style.display='flex'", self.page)
         self.assertIn("panel.hidden=true;panel.style.display='none'", self.page)
 
-    def test_all_seven_channels_have_buttons(self):
-        for label in ('Facebook', 'Instagram', 'Google Search', 'YouTube',
-                      'TikTok', 'Microsoft Ads', 'Pinterest Ads'):
-            self.assertIn("label:'"+label+"'", self.page)
-        self.assertIn("button.onclick=()=>askPermissions([channel.provider],channel.id)", self.page)
-
-    def test_buttons_not_disabled_by_missing_provider_status(self):
-        self.assertIn('button.disabled=!!connectionState.popup;', self.page)
-        self.assertNotIn('button.disabled=!!connectionState.popup||!info?.configured', self.page)
+    def test_redundant_buttons_removed_but_provider_cards_remain(self):
+        self.assertNotIn('id="channelConnections"', self.page)
+        self.assertNotIn('renderChannelButtons', self.page)
+        self.assertIn('id="otherConnections"', self.page)
+        self.assertIn('connect.onclick=()=>askPermissions([info.id])', self.page)
+        self.assertIn("const AD_CHANNELS=Object.freeze([", self.page)
 
     def test_authentication_required_before_oauth_for_direct_use(self):
         self.assertIn('standaloneAuthState.authenticated', self.page)
