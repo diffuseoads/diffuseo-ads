@@ -32,7 +32,7 @@ def configured():
 def principal():
     """Associer l'accès autonome à une boutique Shopify installée pour conserver sa facturation."""
     import re
-     shop = cfg.env('STANDALONE_SHOP_DOMAIN').lower()
+    shop = cfg.env('STANDALONE_SHOP_DOMAIN').lower()
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,62}\.myshopify\.com', shop):
         raise ValueError('STANDALONE_SHOP_DOMAIN invalide.')
     import store
