@@ -26,15 +26,21 @@ _attempts = {}
 
 def configured():
     return bool(cfg.env('STANDALONE_LOGIN_EMAIL') and cfg.env('STANDALONE_PASSWORD_SCRYPT')
-                and cfg.env('STANDALONE_ACCOUNT_ID'))
+                and cfg.env('STANDALONE_SHOP_DOMAIN'))
 
 
 def principal():
-    """Un espace de stockage séparé des domaines myshopify.com."""
-    account_id = cfg.env('STANDALONE_ACCOUNT_ID')
-    if not account_id or not account_id.replace('-', '').replace('_', '').isalnum() or len(account_id) > 64:
-        raise ValueError('STANDALONE_ACCOUNT_ID invalide.')
-    return 'standalone-owner:' + account_id.lower()
+    """Associer l'accès autonome à une boutique Shopify installée pour conserver sa facturation."""
+    import re
+    from shopify_catalog import valid_shop
+    shop = cfg.env('STANDALONE_SHOP_DOMAIN').lower()
+    if not valid_shop(shop):
+        raise ValueError('STANDALONE_SHOP_DOMAIN invalide.')
+    import store
+    store.init()
+    if not store.get_shop(shop):
+        raise ValueError('Boutique Shopify non installée.')
+    return shop
 
 
 def make_password_hash(password, *, salt=None):
