@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 
 import app_config as cfg
 import store
-from shopify_catalog import authenticate
+from standalone_auth import authenticate_connections
 
 MS_CM = 'https://clientcenter.api.bingads.microsoft.com/CustomerManagement/v13'
 
@@ -526,10 +526,19 @@ def route(handler, method):
     if method == 'POST' and not cfg.origin_ok(handler.headers):
         handler.error_json(403, 'Origine non autorisée.')
         return True
-    shop, _ = authenticate(handler)
+    shop, id_token = authenticate_connections(handler)
     if not shop:
-        handler.error_json(401, 'Session Shopify invalide ou expirée.')
+        handler.error_json(401, 'Authentification nécessaire : Shopify Admin ou accès direct sécurisé.')
         return True
+    if method == 'POST' and id_token is None and not cfg.LOCAL:
+        # Cookies administrateur : origine explicite obligatoire pour éviter les CSRF.
+        if handler.headers.get('Origin') != cfg.BASE_URL:
+            handler.error_json(403, 'Origine non autorisée.')
+            return True
+    if id_token is None and not cfg.LOCAL:
+        import billing
+        if billing.gate(handler, shop):
+            return True
     if path == '/api/connections' and method == 'GET':
         handler.reply(200, json.dumps(status_payload(shop)).encode(), 'application/json')
         return True
