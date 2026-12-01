@@ -78,6 +78,18 @@ body.locked main section:not(#billing),body.locked aside,body.locked .hero,body.
 <div id="connBoard" class="connBoard" aria-live="polite"></div>
 <dialog id="permDialog" aria-labelledby="permTitle"><form method="dialog"><h3 id="permTitle">Autorisations demandées</h3><p>Une fenêtre officielle s’ouvrira chez la régie. Diffuséo Ads ne voit jamais votre mot de passe. Vous pouvez retirer l’accès à tout moment.</p><div id="permList"></div><div class="connActions"><button type="button" id="permOk">Autoriser et continuer</button><button type="submit" class="secondary">Annuler</button></div></form></dialog>
 <nav class="adLinks" aria-label="Sites officiels des régies"><a href="https://adsmanager.facebook.com/adsmanager/manage">Facebook</a> <a href="https://adsmanager.facebook.com/adsmanager/manage">Instagram</a> <a href="https://ads.google.com/aw/campaigns">Google Search</a> <a href="https://ads.google.com/aw/campaigns">YouTube</a> <a href="https://ads.tiktok.com/i18n/login">TikTok</a> <a href="https://about.ads.microsoft.com/en/sign-in">Microsoft Ads</a> <a href="https://ads.pinterest.com/">Pinterest Ads</a> <a href="https://ads.telegram.org/" target="_blank" rel="noopener noreferrer">Telegram Ads</a></nav>
+<section id="standaloneAuthPanel" class="notice" hidden style="padding:16px;margin:12px 0">
+<h3 style="margin:0 0 8px">Accès sécurisé aux régies publicitaires</h3>
+<p id="standaloneAuthMessage">Connectez-vous pour gérer vos comptes publicitaires en dehors de Shopify.</p>
+<form id="standaloneAuthForm" autocomplete="on">
+<label for="standaloneEmail">Adresse e-mail</label>
+<input id="standaloneEmail" type="email" autocomplete="username" required maxlength="256" style="max-width:100%;margin:4px 12px 12px 0">
+<label for="standalonePassword">Mot de passe</label>
+<input id="standalonePassword" type="password" autocomplete="current-password" required style="max-width:100%;margin:4px 12px 12px 0">
+<button type="submit" class="bigCta">Se connecter</button>
+</form>
+<button id="standaloneLogout" type="button" class="secondary" hidden>Se déconnecter</button>
+</section>
 <div id="channelConnections" class="connActions" role="group"></div><details><summary>Options avancées</summary><div class="connActions"><button type="button" id="testConnections" class="secondary">Tester la configuration</button></div><p><small>Afficher les adresses à copier</small></p><div id="adAddresses"></div></details>
 <details id="connectHelp" hidden><summary>Configuration côté serveur</summary>
 <p>Chaque régie demande une application développeur. Renseignez ses identifiants avec l’assistant Configurer-Connexions ou dans les variables d’environnement de l’hébergeur, puis redémarrez.</p>
@@ -299,6 +311,54 @@ function renderConnections(){
   all.textContent=pending.length?localized(expired?'Tout reconnecter ({count})':'Tout connecter ({count})',{count:pending.length}):localized(connectionState.providers.some(p=>p.configured)?'Toutes les régies configurées sont connectées':'Aucune régie configurée');
 }
 let checkingConnections=false;
+async function refreshStandaloneAuth(){
+  const panel=byId('standaloneAuthPanel');
+  if(document.body.dataset.shopifyEmbedded==='true'){panel.hidden=true;return;}
+  panel.hidden=false;
+  try{
+    const response=await fetch('/api/standalone/status',{cache:'no-store',credentials:'same-origin'});
+    if(!response.ok)throw new Error('Statut de connexion inaccessible.');
+    const data=await response.json();
+    byId('standaloneAuthForm').hidden=!!data.authenticated||!data.configured;
+    byId('standaloneLogout').hidden=!data.authenticated;
+    byId('standaloneAuthMessage').textContent=!data.configured
+      ? 'Accès direct sécurisé non configuré. Le propriétaire doit renseigner les identifiants dans Render.'
+      : data.authenticated
+        ? 'Session administrateur active. Vous pouvez connecter vos comptes publicitaires.'
+        : 'Connectez-vous pour utiliser les régies directement depuis ce site.';
+  }catch(error){
+    byId('standaloneAuthForm').hidden=true;
+    byId('standaloneLogout').hidden=true;
+    byId('standaloneAuthMessage').textContent='Impossible de vérifier l’accès administrateur : '+(error.message||'erreur réseau');
+  }
+}
+byId('standaloneAuthForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=byId('standaloneAuthForm').querySelector('[type=submit]');
+  button.disabled=true;
+  const password=byId('standalonePassword').value;
+  byId('standalonePassword').value='';
+  try{
+    const response=await fetch('/api/standalone/login',{
+      method:'POST',credentials:'same-origin',cache:'no-store',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:byId('standaloneEmail').value,password})
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Connexion refusée.');
+    byId('standaloneAuthForm').reset();
+    await refreshStandaloneAuth();
+    await refreshConnections();
+  }catch(error){
+    byId('standaloneAuthMessage').textContent=error.message||'Connexion refusée.';
+  }finally{button.disabled=false;}
+});
+byId('standaloneLogout').onclick=async()=>{
+  try{
+    await fetch('/api/standalone/logout',{method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},body:'{}'});
+  }finally{await refreshStandaloneAuth();await refreshConnections();}
+};
 async function refreshConnections(){
   if(checkingConnections)return;
   if(location.protocol==='file:'){setConnectionSummary(localized('Démarrez le serveur (Demarrer-Windows.bat ou python server.py --open) pour connecter les régies.'));byId('connectAll').disabled=true;return;}
@@ -320,6 +380,9 @@ async function refreshConnections(){
     if(error.message==='Session Shopify invalide ou expirée.'||error.message===localized('Ouvrez Diffuséo Ads depuis Shopify Admin.')){
       const link=document.createElement('a');link.href='https://admin.shopify.com/';link.target='_blank';link.rel='noopener noreferrer';link.textContent='Shopify Admin';
       setConnectionSummary(localized('Ouvrez Diffuséo Ads depuis Shopify Admin.'),link);
+    }else if(error.message==='Authentification nécessaire : Shopify Admin ou accès direct sécurisé.'){
+      await refreshStandaloneAuth();
+      setConnectionSummary('Connectez-vous avec votre compte administrateur ci-dessous, ou ouvrez Diffuséo Ads depuis Shopify Admin.');
     }else setConnectionSummary(serverError(error.message));
   }
   finally{checkingConnections=false;byId('refreshConnections').disabled=false;}
@@ -405,7 +468,7 @@ byId('refreshConnections').onclick=refreshConnections;
 byId('testConnections').onclick=()=>runDiagnostic(null,true);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!connectionState.waiting)refreshConnections();});
 byId('connectAll').onclick=()=>askPermissions(connectionState.providers.filter(p=>p.configured&&!p.connected&&!hiddenChannels().includes(p.id)).map(p=>p.id));
-setTimeout(()=>{renderChannelButtons();refreshConnections();},0);
+setTimeout(()=>{renderChannelButtons();refreshStandaloneAuth().then(refreshConnections);},0);
 const countryCodes=["AD","AE","AF","AG","AI","AL","AM","AO","AQ","AR","AS","AT","AU","AW","AX","AZ","BA","BB","BD","BE","BF","BG","BH","BI","BJ","BL","BM","BN","BO","BQ","BR","BS","BT","BV","BW","BY","BZ","CA","CC","CD","CF","CG","CH","CI","CK","CL","CM","CN","CO","CR","CU","CV","CW","CX","CY","CZ","DE","DJ","DK","DM","DO","DZ","EC","EE","EG","EH","ER","ES","ET","FI","FJ","FK","FM","FO","FR","GA","GB","GD","GE","GF","GG","GH","GI","GL","GM","GN","GP","GQ","GR","GS","GT","GU","GW","GY","HK","HM","HN","HR","HT","HU","ID","IE","IL","IM","IN","IO","IQ","IR","IS","IT","JE","JM","JO","JP","KE","KG","KH","KI","KM","KN","KP","KR","KW","KY","KZ","LA","LB","LC","LI","LK","LR","LS","LT","LU","LV","LY","MA","MC","MD","ME","MF","MG","MH","MK","ML","MM","MN","MO","MP","MQ","MR","MS","MT","MU","MV","MW","MX","MY","MZ","NA","NC","NE","NF","NG","NI","NL","NO","NP","NR","NU","NZ","OM","PA","PE","PF","PG","PH","PK","PL","PM","PN","PR","PS","PT","PW","PY","QA","RE","RO","RS","RU","RW","SA","SB","SC","SD","SE","SG","SH","SI","SJ","SK","SL","SM","SN","SO","SR","SS","ST","SV","SX","SY","SZ","TC","TD","TF","TG","TH","TJ","TK","TL","TM","TN","TO","TR","TT","TV","TW","TZ","UA","UG","UM","US","UY","UZ","VA","VC","VE","VG","VI","VN","VU","WF","WS","YE","YT","ZA","ZM","ZW"];
 const objectives={"sales": ["Ventes", "Acheter maintenant"], "traffic": ["Visites du site", "Visiter le site"], "awareness": ["Notoriété", "Découvrir la marque"], "engagement": ["Interactions", "En savoir plus"], "views": ["Vues vidéo", "Regarder la vidéo"], "leads": ["Contacts", "Nous contacter"]};
 const telegram="Telegram Ads";
