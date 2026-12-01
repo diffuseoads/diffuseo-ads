@@ -16,8 +16,8 @@ class TestOnDemandLogin(unittest.TestCase):
     def test_all_seven_channels_have_buttons(self):
         for label in ('Facebook', 'Instagram', 'Google Search', 'YouTube',
                       'TikTok', 'Microsoft Ads', 'Pinterest Ads'):
-            self.assertIn("['"+label+"',", self.page)
-        self.assertIn("button.onclick=()=>askPermissions([id])", self.page)
+            self.assertIn("label:'"+label+"'", self.page)
+        self.assertIn("button.onclick=()=>askPermissions([channel.provider],channel.id)", self.page)
 
     def test_buttons_not_disabled_by_missing_provider_status(self):
         self.assertIn('button.disabled=!!connectionState.popup;', self.page)
@@ -41,7 +41,7 @@ class TestOnDemandLogin(unittest.TestCase):
 
     def test_no_anonymous_authorization_fallback(self):
         self.assertNotIn('ALLOW_STANDALONE=1', self.page)
-        self.assertIn('Connexion indisponible : la régie sélectionnée', self.page)
+        self.assertIn('La connexion API à DiffuseoAds reste indisponible', self.page)
 
 
 if __name__ == '__main__':
