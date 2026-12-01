@@ -55,8 +55,10 @@ if not valid_origin(BASE_URL):
 ORIGIN = urlsplit(BASE_URL)
 SECURE = ORIGIN.scheme == 'https'
 LOCAL = ORIGIN.hostname in ('localhost', '127.0.0.1')
-# Mode autonome (hors Shopify Admin) : actif en local, désactivable en production.
-STANDALONE = LOCAL or env('ALLOW_STANDALONE') == '1'
+# Le mode démonstration sans identification est UNIQUEMENT local.
+# ALLOW_STANDALONE ne doit jamais pouvoir désactiver l'authentification en production.
+# En HTTPS, seul le cookie administrateur sécurisé ou le jeton Shopify ouvre les accès.
+STANDALONE = LOCAL
 
 PORT = int(env('PORT') or (ORIGIN.port if LOCAL and ORIGIN.port else 8765))
 HOST = env('HOST') or ('127.0.0.1' if LOCAL and not env('PORT') else '0.0.0.0')
