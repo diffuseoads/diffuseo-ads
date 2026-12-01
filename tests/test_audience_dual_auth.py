@@ -36,6 +36,7 @@ class AudienceDualAccessTests(unittest.TestCase):
         handler=FakeHandler()
         shop='owner.myshopify.com'
         with patch.object(auth,'authenticate_connections', return_value=(shop,None)), \
+             patch.object(cfg,'LOCAL',False), \
              patch.object(billing,'gate',return_value=False) as gate, \
              patch.object(billing,'period_allowed',return_value=True), \
              patch.object(billing,'limits',return_value={'alerts':True}), \
@@ -71,6 +72,8 @@ class AudienceDualAccessTests(unittest.TestCase):
     def test_direct_owner_requires_subscription(self):
         handler=FakeHandler()
         with patch.object(auth,'authenticate_connections',return_value=('owner.myshopify.com',None)), \
+             patch.object(cfg,'LOCAL',False), \
+             patch('store.get_billing',return_value=None), \
              patch.object(billing,'subscribed',return_value=False), \
              patch.object(billing,'ensure_synced',side_effect=PermissionError('offline')), \
              patch.object(analytics,'summary',side_effect=AssertionError('data must be gated')):
@@ -80,6 +83,7 @@ class AudienceDualAccessTests(unittest.TestCase):
     def test_export_requires_business_plan(self):
         handler=FakeHandler('/api/analytics/export.csv?period=7d')
         with patch.object(auth,'authenticate_connections',return_value=('owner.myshopify.com',None)), \
+             patch.object(cfg,'LOCAL',False), \
              patch.object(billing,'gate',return_value=False), \
              patch.object(billing,'period_allowed',return_value=True), \
              patch.object(billing,'limits',return_value={'export':False}), \
@@ -90,6 +94,7 @@ class AudienceDualAccessTests(unittest.TestCase):
     def test_export_allowed_only_for_the_owner_shop(self):
         handler=FakeHandler('/api/analytics/export.csv?period=7d')
         with patch.object(auth,'authenticate_connections',return_value=('owner.myshopify.com',None)), \
+             patch.object(cfg,'LOCAL',False), \
              patch.object(billing,'gate',return_value=False), \
              patch.object(billing,'period_allowed',return_value=True), \
              patch.object(billing,'limits',return_value={'export':True}), \
