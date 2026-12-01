@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import billing
+billing = None  # import différé pour ne pas initialiser app_config avant les tests Shopify
 
 
 class BillingHandler:
@@ -23,6 +23,12 @@ class BillingHandler:
 
 
 class PublicBillingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        global billing
+        import billing as module
+        billing = module
+
     def test_public_catalog_contains_only_offers(self):
         catalog=billing.public_plan_catalog()
         self.assertEqual([x['id'] for x in catalog['plans']],['starter','pro','business'])
