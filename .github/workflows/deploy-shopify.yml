@@ -1,5 +1,13 @@
 name: Publier Diffuseo Ads sur Shopify
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-shopify.yml'
+      - 'verifier_soumission.py'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'extensions/**'
   workflow_dispatch:
     inputs:
       client_id:
@@ -9,7 +17,7 @@ on:
       app_url:
         description: "Origine HTTPS du serveur (sans chemin)"
         required: false
-        default: https://diffuseo-ads.onrender.com
+        default: https://app.diffuseoads.com
         type: string
 permissions:
   contents: read
@@ -21,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      APP_URL: ${{ inputs.app_url || vars.APP_URL || 'https://diffuseo-ads.onrender.com' }}
+      APP_URL: ${{ inputs.app_url || 'https://app.diffuseoads.com' }}
       SHOPIFY_API_KEY: ${{ inputs.client_id || vars.SHOPIFY_API_KEY }}
     steps:
       - uses: actions/checkout@v4
@@ -40,17 +48,19 @@ jobs:
             exit 1
           fi
           echo "Client ID ciblé : $SHOPIFY_API_KEY"
-      - name: Extraire le projet Shopify (le code à la racine du dépôt fait foi)
+      - name: Vérifier les sources Shopify à la racine
         run: |
-          unzip -q Diffuseo-Ads-v58-Shopify-corrige.zip
-          rsync -a --exclude .git --exclude .github --exclude Diffuseo-Ads-v58 --exclude '*.zip' ./ Diffuseo-Ads-v58/
+          test -f verifier_soumission.py
+          test -d extensions/diffuseo-pixel
+          test -d extensions/diffuseo-theme
+          echo 'Sources actuelles du dépôt confirmées.'
       - name: Installer les dépendances verrouillées
-        working-directory: Diffuseo-Ads-v58
+        working-directory: .
         run: |
           python -m pip install -r requirements.txt
           npm ci
       - name: Exécuter les tests Python
-        working-directory: Diffuseo-Ads-v58
+        working-directory: .
         run: python -m unittest discover -s tests -q
       - name: Vérifier les webhooks de conformité en ligne (signature invalide = 401)
         run: |
@@ -65,14 +75,14 @@ jobs:
             fi
           done
       - name: Publier la configuration et les extensions
-        working-directory: Diffuseo-Ads-v58
+        working-directory: .
         env:
           SHOPIFY_SERVICE_ACCOUNT_TOKEN: ${{ secrets.SHOPIFY_SERVICE_ACCOUNT_TOKEN }}
           SHOPIFY_CLI_NO_ANALYTICS: '1'
         run: >-
-          npm run deploy -- --allow-updates --allow-deletes --message "Diffuséo Ads v58 : webhooks de conformité"
+          npm run deploy -- --allow-updates --allow-deletes --message "Diffuséo Ads : configuration et extensions de production"
       - name: Afficher la configuration publiée
-        if: always()
-        working-directory: Diffuseo-Ads-v58
+        if: success()
+        working-directory: .
         run: |
           grep -E '^(client_id|application_url)|uri|topics' shopify.app.toml || true
