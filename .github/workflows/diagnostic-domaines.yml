@@ -1,0 +1,32 @@
+name: Diagnostic domaines publics Shopify
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/diagnostic-domaines.yml'
+permissions:
+  contents: read
+jobs:
+  verify-public-endpoints:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tester DNS, certificat et endpoints publics
+        run: |
+          set +e
+          for host in app.diffuseoads.com diffuseo-ads.onrender.com; do
+            echo "## DNS $host"
+            getent ahostsv4 "$host" | head -3
+            echo "## ENDPOINTS $host"
+            for url in "/healthz" "/shopify?shop=u69110-hi.myshopify.com" "/privacy"; do
+              code=$(curl -sS -m 15 -o /tmp/shopify-response -w '%{http_code}' "https://$host$url")
+              echo "GET $url = $code"
+              head -c 100 /tmp/shopify-response; echo
+            done
+            for topic in customers/data_request customers/redact shop/redact; do
+              code=$(curl -sS -m 15 -o /tmp/shopify-response -w '%{http_code}' \
+                -X POST "https://$host/webhooks/shopify/privacy" \
+                -H 'Content-Type: application/json' -H "X-Shopify-Topic: $topic" \
+                -H 'X-Shopify-Hmac-Sha256: signature-invalide' -d '{}')
+              echo "POST privacy $topic = $code"
+              head -c 150 /tmp/shopify-response; echo
+            done
+          done
