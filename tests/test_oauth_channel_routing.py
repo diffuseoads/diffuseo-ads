@@ -81,6 +81,9 @@ class OAuthChannelTests(unittest.TestCase):
             self.assertRegex(html, re.escape("id:'"+channel+"'")+r",label:'.*?',provider:'"+provider+"'")
         self.assertNotIn('id="channelConnections"',html)
         self.assertIn('connect.onclick=()=>askPermissions([info.id])',html)
+        for channel in connectors.CHANNEL_PROVIDERS:
+            self.assertIn('data-ad-channel-connect="'+channel+'"',html)
+        self.assertIn('askPermissions([channel.provider],channel.id)',html)
         self.assertIn("body:JSON.stringify(channel?{channel:channel.id}:{})",html)
 
     def test_unconfigured_portal_does_not_claim_oauth_connected(self):
