@@ -78,18 +78,20 @@ body.locked main section:not(#billing),body.locked aside,body.locked .hero,body.
 <div id="connBoard" class="connBoard" aria-live="polite"></div>
 <dialog id="permDialog" aria-labelledby="permTitle"><form method="dialog"><h3 id="permTitle">Autorisations demandées</h3><p>Une fenêtre officielle s’ouvrira chez la régie. Diffuséo Ads ne voit jamais votre mot de passe. Vous pouvez retirer l’accès à tout moment.</p><div id="permList"></div><div class="connActions"><button type="button" id="permOk">Autoriser et continuer</button><button type="submit" class="secondary">Annuler</button></div></form></dialog>
 <nav class="adLinks" aria-label="Sites officiels des régies"><a href="https://adsmanager.facebook.com/adsmanager/manage">Facebook</a> <a href="https://adsmanager.facebook.com/adsmanager/manage">Instagram</a> <a href="https://ads.google.com/aw/campaigns">Google Search</a> <a href="https://ads.google.com/aw/campaigns">YouTube</a> <a href="https://ads.tiktok.com/i18n/login">TikTok</a> <a href="https://about.ads.microsoft.com/en/sign-in">Microsoft Ads</a> <a href="https://ads.pinterest.com/">Pinterest Ads</a> <a href="https://ads.telegram.org/" target="_blank" rel="noopener noreferrer">Telegram Ads</a></nav>
-<section id="standaloneAuthPanel" class="notice" hidden style="padding:16px;margin:12px 0">
-<h3 style="margin:0 0 8px">Accès sécurisé aux régies publicitaires</h3>
-<p id="standaloneAuthMessage">Connectez-vous pour gérer vos comptes publicitaires en dehors de Shopify.</p>
+<div id="standaloneAuthPanel" hidden role="presentation" style="position:fixed;inset:0;z-index:2000;background:rgba(16,28,47,.65);padding:16px;display:none;align-items:center;justify-content:center">
+<section role="dialog" aria-modal="true" aria-labelledby="standaloneAuthTitle" style="position:relative;background:white;color:#1b3658;border-radius:16px;padding:24px;width:min(100%,460px);max-height:90vh;overflow-y:auto;box-shadow:0 12px 48px #13233850">
+<button id="standaloneAuthClose" type="button" aria-label="Fermer" style="position:absolute;right:12px;top:10px;border:0;background:transparent;font-size:26px;cursor:pointer">×</button>
+<h3 id="standaloneAuthTitle" style="margin:0 40px 12px 0">Connexion sécurisée</h3>
+<p id="standaloneAuthMessage" role="status">Identifiez-vous pour connecter votre régie publicitaire.</p>
 <form id="standaloneAuthForm" autocomplete="on">
 <label for="standaloneEmail">Adresse e-mail</label>
-<input id="standaloneEmail" type="email" autocomplete="username" required maxlength="256" style="max-width:100%;margin:4px 12px 12px 0">
+<input id="standaloneEmail" type="email" autocomplete="username" required maxlength="256" style="width:100%;margin:4px 0 12px">
 <label for="standalonePassword">Mot de passe</label>
-<input id="standalonePassword" type="password" autocomplete="current-password" required style="max-width:100%;margin:4px 12px 12px 0">
-<button type="submit" class="bigCta">Se connecter</button>
+<input id="standalonePassword" type="password" autocomplete="current-password" required style="width:100%;margin:4px 0 12px">
+<button type="submit" class="bigCta">Continuer vers la régie</button>
 </form>
-<button id="standaloneLogout" type="button" class="secondary" hidden>Se déconnecter</button>
 </section>
+</div>
 <div id="channelConnections" class="connActions" role="group"></div><details><summary>Options avancées</summary><div class="connActions"><button type="button" id="testConnections" class="secondary">Tester la configuration</button></div><p><small>Afficher les adresses à copier</small></p><div id="adAddresses"></div></details>
 <details id="connectHelp" hidden><summary>Configuration côté serveur</summary>
 <p>Chaque régie demande une application développeur. Renseignez ses identifiants avec l’assistant Configurer-Connexions ou dans les variables d’environnement de l’hébergeur, puis redémarrez.</p>
@@ -209,8 +211,13 @@ function renderBoard(){
   for(const [label,n,tone] of rows){if(!n&&label!=='Connectées')continue;const chip=document.createElement('span');chip.dataset.tone=tone;chip.textContent=localized(label)+' : '+n;box.append(chip);}
 }
 function askPermissions(ids){
-  // Un seul clic : les autorisations sont affichées avant le bouton, la fenêtre officielle de la régie suit immédiatement.
-  if(ids.length)startConnections(ids);
+  if(!ids.length||connectionState.popup)return;
+  // Shopify conserve son jeton App Bridge ; l'accès direct demande un login à la demande.
+  if(document.body.dataset.shopifyEmbedded==='true'||standaloneAuthState.authenticated){
+    startConnections(ids);
+    return;
+  }
+  openStandaloneAuth(ids);
 }
 function permissionLine(info){
   const items=(info.permissions||[]).map(p=>localized(p));
@@ -225,7 +232,7 @@ function renderChannelButtons(){
     const info=connectionState.providers.find(p=>p.id===id);
     const button=document.createElement('button');button.type='button';button.className='secondary';
     button.textContent=name+' · '+localized(info?.connected||info?.status==='reconnexion'?'Reconnecter':'Connecter');
-    button.disabled=!!connectionState.popup||!info?.configured||hiddenChannels().includes(id);
+    button.disabled=!!connectionState.popup;
     button.onclick=()=>askPermissions([id]);root.append(button);
   }
 }
@@ -311,30 +318,63 @@ function renderConnections(){
   all.textContent=pending.length?localized(expired?'Tout reconnecter ({count})':'Tout connecter ({count})',{count:pending.length}):localized(connectionState.providers.some(p=>p.configured)?'Toutes les régies configurées sont connectées':'Aucune régie configurée');
 }
 let checkingConnections=false;
-async function refreshStandaloneAuth(){
+const standaloneAuthState={authenticated:false,configured:false,pending:[],lastFocus:null};
+function closeStandaloneAuth(){
   const panel=byId('standaloneAuthPanel');
-  if(document.body.dataset.shopifyEmbedded==='true'){panel.hidden=true;return;}
-  panel.hidden=false;
+  panel.hidden=true;panel.style.display='none';
+  byId('standalonePassword').value='';
+  standaloneAuthState.pending=[];
+  standaloneAuthState.lastFocus?.focus?.();
+}
+function openStandaloneAuth(ids){
+  if(document.body.dataset.shopifyEmbedded==='true'){
+    setConnectionSummary('Ouvrez Diffuséo Ads depuis Shopify Admin.');
+    return;
+  }
+  standaloneAuthState.pending=[...new Set(ids)];
+  standaloneAuthState.lastFocus=document.activeElement;
+  const panel=byId('standaloneAuthPanel');
+  panel.hidden=false;panel.style.display='flex';
+  byId('standaloneAuthMessage').textContent=standaloneAuthState.configured
+    ? 'Identifiez-vous une seule fois pour connecter '+(ids.length===1?providerName(ids[0]):'vos régies publicitaires')+'.'
+    : 'Accès direct non configuré : contactez l’administrateur du service.';
+  byId('standaloneAuthForm').hidden=!standaloneAuthState.configured;
+  if(standaloneAuthState.configured)byId('standaloneEmail').focus();
+  else byId('standaloneAuthClose').focus();
+}
+byId('standaloneAuthClose').onclick=closeStandaloneAuth;
+byId('standaloneAuthPanel').addEventListener('click',event=>{
+  if(event.target===byId('standaloneAuthPanel'))closeStandaloneAuth();
+});
+byId('standaloneAuthPanel').addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();closeStandaloneAuth();return;}
+  if(event.key!=='Tab')return;
+  const dialog=byId('standaloneAuthPanel').querySelector('[role=dialog]');
+  const fields=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled])')].filter(el=>!el.closest('[hidden]'));
+  if(!fields.length)return;
+  const first=fields[0],last=fields[fields.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+});
+async function refreshStandaloneAuth(){
+  if(document.body.dataset.shopifyEmbedded==='true')return;
   try{
     const response=await fetch('/api/standalone/status',{cache:'no-store',credentials:'same-origin'});
     if(!response.ok)throw new Error('Statut de connexion inaccessible.');
     const data=await response.json();
-    byId('standaloneAuthForm').hidden=!!data.authenticated||!data.configured;
-    byId('standaloneLogout').hidden=!data.authenticated;
-    byId('standaloneAuthMessage').textContent=!data.configured
-      ? 'Accès direct sécurisé non configuré. Le propriétaire doit renseigner les identifiants dans Render.'
-      : data.authenticated
-        ? 'Session administrateur active. Vous pouvez connecter vos comptes publicitaires.'
-        : 'Connectez-vous pour utiliser les régies directement depuis ce site.';
-  }catch(error){
-    byId('standaloneAuthForm').hidden=true;
-    byId('standaloneLogout').hidden=true;
-    byId('standaloneAuthMessage').textContent='Impossible de vérifier l’accès administrateur : '+(error.message||'erreur réseau');
+    standaloneAuthState.configured=!!data.configured;
+    standaloneAuthState.authenticated=!!data.authenticated;
+  }catch{
+    standaloneAuthState.authenticated=false;
+    standaloneAuthState.configured=false;
   }
 }
 byId('standaloneAuthForm').addEventListener('submit',async event=>{
   event.preventDefault();
   const button=byId('standaloneAuthForm').querySelector('[type=submit]');
+  const ids=[...standaloneAuthState.pending];
+  // Une fenêtre ouverte pendant le clic explicite évite le blocage des popups après l'appel réseau.
+  const authPopup=ids.length?window.open('about:blank','diffuseo-oauth','popup,width=560,height=760'):null;
   button.disabled=true;
   const password=byId('standalonePassword').value;
   byId('standalonePassword').value='';
@@ -346,19 +386,29 @@ byId('standaloneAuthForm').addEventListener('submit',async event=>{
     });
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||'Connexion refusée.');
+    standaloneAuthState.authenticated=true;
     byId('standaloneAuthForm').reset();
-    await refreshStandaloneAuth();
+    closeStandaloneAuth();
     await refreshConnections();
+    const available=ids.filter(id=>connectionState.providers.some(p=>p.id===id&&p.configured));
+    if(!available.length){
+      if(authPopup&&!authPopup.closed)authPopup.close();
+      setConnectionSummary('Connexion indisponible : la régie sélectionnée n’est pas encore configurée côté serveur.');
+      return;
+    }
+    if(!authPopup){
+      const resume=document.createElement('button');
+      resume.type='button';resume.textContent='Continuer vers la régie';
+      resume.onclick=()=>startConnections(available);
+      setConnectionSummary('Autorisez les popups pour continuer.',resume);
+      return;
+    }
+    startConnections(available,authPopup);
   }catch(error){
+    if(authPopup&&!authPopup.closed)authPopup.close();
     byId('standaloneAuthMessage').textContent=error.message||'Connexion refusée.';
   }finally{button.disabled=false;}
 });
-byId('standaloneLogout').onclick=async()=>{
-  try{
-    await fetch('/api/standalone/logout',{method:'POST',credentials:'same-origin',
-      headers:{'Content-Type':'application/json'},body:'{}'});
-  }finally{await refreshStandaloneAuth();await refreshConnections();}
-};
 async function refreshConnections(){
   if(checkingConnections)return;
   if(location.protocol==='file:'){setConnectionSummary(localized('Démarrez le serveur (Demarrer-Windows.bat ou python server.py --open) pour connecter les régies.'));byId('connectAll').disabled=true;return;}
@@ -381,8 +431,8 @@ async function refreshConnections(){
       const link=document.createElement('a');link.href='https://admin.shopify.com/';link.target='_blank';link.rel='noopener noreferrer';link.textContent='Shopify Admin';
       setConnectionSummary(localized('Ouvrez Diffuséo Ads depuis Shopify Admin.'),link);
     }else if(error.message==='Authentification nécessaire : Shopify Admin ou accès direct sécurisé.'){
-      await refreshStandaloneAuth();
-      setConnectionSummary('Connectez-vous avec votre compte administrateur ci-dessous, ou ouvrez Diffuséo Ads depuis Shopify Admin.');
+      standaloneAuthState.authenticated=false;
+      setConnectionSummary('Cliquez sur le bouton « Connecter » du canal souhaité. Une identification sécurisée sera proposée si nécessaire.');
     }else setConnectionSummary(serverError(error.message));
   }
   finally{checkingConnections=false;byId('refreshConnections').disabled=false;}
@@ -406,9 +456,9 @@ async function runDiagnostic(ids,fresh=true){
   }catch(error){if(fresh)setConnectionSummary(localized(error.message||'Diagnostic indisponible.'));}
   finally{diagnosing=false;button.disabled=false;button.textContent=localized('Tester la configuration');}
 }
-function startConnections(ids){
+function startConnections(ids,openedPopup=null){
   if(!ids.length||connectionState.popup)return;
-  const popup=window.open('about:blank','diffuseo-oauth','popup,width=560,height=760');
+  const popup=openedPopup||window.open('about:blank','diffuseo-oauth','popup,width=560,height=760');
   if(!popup){setConnectionSummary(localized('Votre navigateur a bloqué la fenêtre de connexion. Autorisez les fenêtres pop-up pour cette application puis réessayez.'));return;}
   connectionState.popup=popup;connectionState.chain=[...new Set(ids)];renderConnections();nextConnection();
 }
@@ -467,7 +517,9 @@ window.addEventListener('message',event=>{
 byId('refreshConnections').onclick=refreshConnections;
 byId('testConnections').onclick=()=>runDiagnostic(null,true);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!connectionState.waiting)refreshConnections();});
-byId('connectAll').onclick=()=>askPermissions(connectionState.providers.filter(p=>p.configured&&!p.connected&&!hiddenChannels().includes(p.id)).map(p=>p.id));
+byId('connectAll').onclick=()=>askPermissions(connectionState.providers.length
+  ?connectionState.providers.filter(p=>p.configured&&!p.connected&&!hiddenChannels().includes(p.id)).map(p=>p.id)
+  :['meta','google','tiktok','microsoft','pinterest']);
 setTimeout(()=>{renderChannelButtons();refreshStandaloneAuth().then(refreshConnections);},0);
 const countryCodes=["AD","AE","AF","AG","AI","AL","AM","AO","AQ","AR","AS","AT","AU","AW","AX","AZ","BA","BB","BD","BE","BF","BG","BH","BI","BJ","BL","BM","BN","BO","BQ","BR","BS","BT","BV","BW","BY","BZ","CA","CC","CD","CF","CG","CH","CI","CK","CL","CM","CN","CO","CR","CU","CV","CW","CX","CY","CZ","DE","DJ","DK","DM","DO","DZ","EC","EE","EG","EH","ER","ES","ET","FI","FJ","FK","FM","FO","FR","GA","GB","GD","GE","GF","GG","GH","GI","GL","GM","GN","GP","GQ","GR","GS","GT","GU","GW","GY","HK","HM","HN","HR","HT","HU","ID","IE","IL","IM","IN","IO","IQ","IR","IS","IT","JE","JM","JO","JP","KE","KG","KH","KI","KM","KN","KP","KR","KW","KY","KZ","LA","LB","LC","LI","LK","LR","LS","LT","LU","LV","LY","MA","MC","MD","ME","MF","MG","MH","MK","ML","MM","MN","MO","MP","MQ","MR","MS","MT","MU","MV","MW","MX","MY","MZ","NA","NC","NE","NF","NG","NI","NL","NO","NP","NR","NU","NZ","OM","PA","PE","PF","PG","PH","PK","PL","PM","PN","PR","PS","PT","PW","PY","QA","RE","RO","RS","RU","RW","SA","SB","SC","SD","SE","SG","SH","SI","SJ","SK","SL","SM","SN","SO","SR","SS","ST","SV","SX","SY","SZ","TC","TD","TF","TG","TH","TJ","TK","TL","TM","TN","TO","TR","TT","TV","TW","TZ","UA","UG","UM","US","UY","UZ","VA","VC","VE","VG","VI","VN","VU","WF","WS","YE","YT","ZA","ZM","ZW"];
 const objectives={"sales": ["Ventes", "Acheter maintenant"], "traffic": ["Visites du site", "Visiter le site"], "awareness": ["Notoriété", "Découvrir la marque"], "engagement": ["Interactions", "En savoir plus"], "views": ["Vues vidéo", "Regarder la vidéo"], "leads": ["Contacts", "Nous contacter"]};
