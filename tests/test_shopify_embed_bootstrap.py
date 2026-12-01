@@ -95,6 +95,15 @@ class ShopifyEmbedBootstrapTests(unittest.TestCase):
                          'https://admin.shopify.com/store/alpha/apps/shop-key')
         self.assertNotIn('app-bridge.js',handler.result[1])
 
+    def test_unavailable_ad_integrations_do_not_offer_fake_connections(self):
+        from pathlib import Path
+        html=Path('index.html').read_text(encoding='utf-8')
+        self.assertIn('id="connectAll" class="bigCta" disabled',html)
+        self.assertIn('allButton.disabled=!!connectionState.popup||connectable.length===0;',html)
+        self.assertNotIn(":['meta','google','tiktok','microsoft','pinterest']",html)
+        self.assertIn("if(ready.length)askPermissions(ready);",html)
+        self.assertNotIn('Changement ou résiliation à tout moment depuis cette page.</small>',html)
+
     def test_signed_embed_still_works(self):
         query={'shop':'alpha.myshopify.com','embedded':'1',
                'host':base64.urlsafe_b64encode(b'admin.shopify.com/store/alpha').decode().rstrip('='),
