@@ -69,15 +69,28 @@ def verify_id_token(token, client_id, secret, now=None, *, log_rejection=False):
 
 
 def verify_launch_hmac(query, secret):
-    """Contrôle facultatif du paramètre hmac transmis par Shopify à l'ouverture de l'app."""
+    """Contrôle HMAC obligatoire pour une URL de lancement déclarée signée.
+
+    Un HMAC absent, vide, en double, ou une clé de contexte en double ne
+    constitue jamais une preuve d'authenticité. Le chargement de l'interface
+    publique intégrée peut ensuite suivre un repli distinct et non authentifié ;
+    les API privées vérifient toujours le jeton ID Shopify signé.
+    """
     pairs = parse_qsl(query, keep_blank_values=True)
-    given = next((v for k, v in pairs if k == 'hmac'), None)
-    if given is None:
-        return True
+    signatures = [v for k, v in pairs if k == 'hmac']
+    if not secret or len(signatures) != 1 or len(signatures[0]) != 64:
+        return False
+    if any(c not in '0123456789abcdefABCDEF' for c in signatures[0]):
+        return False
+    # Une clé dupliquée pourrait être interprétée différemment par un proxy,
+    # le routeur et le vérificateur de signature.
+    keys = [k for k, _ in pairs if k != 'signature']
+    if len(keys) != len(set(keys)):
+        return False
     kept = sorted((k, v) for k, v in pairs if k not in ('hmac', 'signature'))
     for message in ('&'.join(f'{k}={v}' for k, v in kept), urlencode(kept)):
         digest = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
-        if hmac.compare_digest(digest, given):
+        if hmac.compare_digest(digest, signatures[0].lower()):
             return True
     return False
 
