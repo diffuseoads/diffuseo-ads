@@ -1,0 +1,65 @@
+name: Vérification accès direct sécurisé
+on:
+  push:
+    branches:
+      - feature/secure-standalone-auth-2026-12-01
+  pull_request:
+    paths:
+      - 'standalone_auth.py'
+      - 'server.py'
+      - 'connectors.py'
+      - 'index.html'
+      - 'tests/**'
+      - '.github/workflows/test-standalone-auth.yml'
+permissions:
+  contents: read
+jobs:
+  security-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt pytest
+      - name: Syntaxe Python
+        run: python -m compileall -q standalone_auth.py server.py shopify_catalog.py connectors.py billing.py
+      - name: Tests de sécurité et régression
+        run: python -m pytest -q
+      - name: Valider JavaScript de l'interface
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          import tempfile
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.current = None
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'script' and not dict(attrs).get('src') and dict(attrs).get('type', '').lower() not in ('application/json', 'importmap'):
+                      self.current = []
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == 'script' and self.current is not None:
+                      self.scripts.append(''.join(self.current))
+                      self.current = None
+          parser=Scripts()
+          parser.feed(Path('index.html').read_text(encoding='utf-8'))
+          for i, script in enumerate(parser.scripts):
+              with tempfile.NamedTemporaryFile('w', suffix='.js') as file:
+                  file.write(script)
+                  file.flush()
+                  subprocess.run(['node', '--check', file.name], check=True)
+          print('JavaScript OK:', len(parser.scripts), 'scripts')
+          PY
