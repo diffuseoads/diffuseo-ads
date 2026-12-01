@@ -41,7 +41,7 @@ class TestOnDemandLogin(unittest.TestCase):
 
     def test_no_anonymous_authorization_fallback(self):
         self.assertNotIn('ALLOW_STANDALONE=1', self.page)
-        self.assertIn('Connexion indisponible : la régie sélectionnée', self.page)
+        self.assertIn('La connexion API à DiffuseoAds reste indisponible', self.page)
 
 
 if __name__ == '__main__':
