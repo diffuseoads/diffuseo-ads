@@ -193,11 +193,16 @@ def route(handler, method):
 
 
 def authenticate_connections(handler):
-    """Priorité aux jetons Shopify ; cookie autonome seulement sur les routes de connexions."""
-    from shopify_catalog import authenticate
-    shop, token = authenticate(handler)
-    if shop:
-        return shop, token
-    if handler.headers.get('Authorization'):
-        return None, None  # ne pas permettre de contourner un Bearer Shopify invalide
+    """Shopify avec token valide, sinon administrateur autonome avec cookie séparé."""
+    from shopify_catalog import verify_id_token
+    header = handler.headers.get('Authorization', '')
+    if header:
+        if not header.startswith('Bearer ') or not cfg.SHOPIFY_API_KEY or not cfg.SHOPIFY_API_SECRET:
+            return None, None
+        token = header[7:].strip()
+        shop = verify_id_token(token, cfg.SHOPIFY_API_KEY, cfg.SHOPIFY_API_SECRET)
+        return (shop, token) if shop else (None, None)
+    if cfg.LOCAL and cfg.STANDALONE:
+        from shopify_catalog import LOCAL_SHOP
+        return LOCAL_SHOP, None
     return authenticated(handler), None
