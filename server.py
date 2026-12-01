@@ -14,6 +14,7 @@ import analytics
 import app_config as cfg
 import store
 from connectors import route as connector_route, start_background_refresh
+from standalone_auth import route as standalone_auth_route
 import billing
 import meta_ads
 import ai
@@ -74,6 +75,8 @@ class Handler(SimpleHTTPRequestHandler):
                                   {'Cache-Control': 'public, max-age=300'})
             return self.error_json(404, 'Langue indisponible.')
         if handle_catalog(self):
+            return
+        if standalone_auth_route(self, 'GET'):
             return
         if self._locked():
             return
@@ -150,6 +153,8 @@ class Handler(SimpleHTTPRequestHandler):
         if analytics.handle_collect(self):
             return
         if handle_privacy(self):
+            return
+        if standalone_auth_route(self, 'POST'):
             return
         if self._locked():
             return
