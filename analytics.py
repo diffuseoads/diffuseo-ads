@@ -935,15 +935,32 @@ def route(handler, method):
     if not path.startswith('/api/analytics'):
         return False
     import shopify_catalog
-    if method == 'POST' and not cfg.origin_ok(handler.headers):
+    import billing
+    from standalone_auth import authenticate_connections
+
+    # Les jetons Shopify App Bridge gardent la priorité. Un jeton Bearer
+    # invalide ne doit jamais être compensé par un cookie de session directe.
+    shop, id_token = authenticate_connections(handler)
+    if not shop:
+        handler.error_json(401, 'Authentification requise : ouvrez Diffuséo Ads depuis Shopify Admin ou connectez-vous à votre compte administrateur.')
+        return True
+
+    # Les cookies sont automatiquement transmis par le navigateur : exiger
+    # l'Origin exacte pour toutes les écritures, y compris DELETE.
+    if method in ('POST', 'DELETE') and not cfg.origin_ok(handler.headers):
         handler.error_json(403, 'Origine non autorisée.')
         return True
-    shop, id_token = shopify_catalog.authenticate(handler)
-    if not shop:
-        handler.error_json(401, 'Session Shopify invalide ou expirée.')
-        return True
+
+    # La session autonome permet de consulter son audience et ses exports,
+    # mais l'installation du pixel nécessite un jeton Shopify App Bridge.
+    if id_token is None and not cfg.LOCAL:
+        if path not in ('/api/analytics/summary', '/api/analytics/export.csv') or method != 'GET':
+            handler.error_json(403, 'Cette action nécessite une session Shopify Admin.')
+            return True
+        if billing.gate(handler, shop):
+            return True
+
     query = parse_qs(urlsplit(handler.path).query)
-    import billing
     period = (query.get('period') or ['7d'])[0]
     if path in ('/api/analytics/summary', '/api/analytics/export.csv') and not billing.period_allowed(shop, period):
         need = billing.required_plan('history_days', billing.PERIOD_DAYS.get(period, 7))
