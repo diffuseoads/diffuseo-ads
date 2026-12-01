@@ -10,6 +10,7 @@ import secrets
 import sqlite3
 import threading
 import time
+from contextlib import contextmanager
 from http.cookies import SimpleCookie
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -63,12 +64,17 @@ def verify_password(password, encoded):
         return False
 
 
+@contextmanager
 def _db():
     cfg.DATA_DIR.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(cfg.DATA_DIR / 'standalone-auth.sqlite3', timeout=10)
     conn.execute('CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, principal TEXT NOT NULL, expires REAL NOT NULL)')
     conn.execute('CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires)')
-    return conn
+    try:
+        with conn:
+            yield conn
+    finally:
+        conn.close()
 
 
 def _cookie_header(token=None):
@@ -186,7 +192,11 @@ def route(handler, method):
         return True
     with _lock:
         _attempts.pop(client, None)
-    identity = principal()
+    try:
+        identity = principal()
+    except ValueError:
+        handler.error_json(503, 'Boutique Shopify non installée ou configuration invalide.')
+        return True
     token = secrets.token_hex(32)
     digest = hashlib.sha256(bytes.fromhex(token)).hexdigest()
     with _lock, _db() as db:
