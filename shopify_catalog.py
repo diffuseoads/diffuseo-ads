@@ -69,15 +69,28 @@ def verify_id_token(token, client_id, secret, now=None, *, log_rejection=False):
 
 
 def verify_launch_hmac(query, secret):
-    """Contrôle facultatif du paramètre hmac transmis par Shopify à l'ouverture de l'app."""
+    """Contrôle HMAC obligatoire pour une URL de lancement déclarée signée.
+
+    Un HMAC absent, vide, en double, ou une clé de contexte en double ne
+    constitue jamais une preuve d'authenticité. Le chargement de l'interface
+    publique intégrée peut ensuite suivre un repli distinct et non authentifié ;
+    les API privées vérifient toujours le jeton ID Shopify signé.
+    """
     pairs = parse_qsl(query, keep_blank_values=True)
-    given = next((v for k, v in pairs if k == 'hmac'), None)
-    if given is None:
-        return True
+    signatures = [v for k, v in pairs if k == 'hmac']
+    if not secret or len(signatures) != 1 or len(signatures[0]) != 64:
+        return False
+    if any(c not in '0123456789abcdefABCDEF' for c in signatures[0]):
+        return False
+    # Une clé dupliquée pourrait être interprétée différemment par un proxy,
+    # le routeur et le vérificateur de signature.
+    keys = [k for k, _ in pairs if k != 'signature']
+    if len(keys) != len(set(keys)):
+        return False
     kept = sorted((k, v) for k, v in pairs if k not in ('hmac', 'signature'))
     for message in ('&'.join(f'{k}={v}' for k, v in kept), urlencode(kept)):
         digest = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
-        if hmac.compare_digest(digest, given):
+        if hmac.compare_digest(digest, signatures[0].lower()):
             return True
     return False
 
@@ -212,6 +225,15 @@ def handle_catalog(handler):
             handler.error_json(403, 'Boutique non autorisée.')
             return True
         embedded = params.get('embedded') == '1'
+        # Une URL directe sans signature peut UNIQUEMENT rediriger vers
+        # Shopify Admin (pas d'interface ni de session délivrée par ce chemin).
+        if not embedded and 'host' not in params and not params.get('hmac'):
+            store_name = shop.split('.', 1)[0]
+            handler.send_response(302)
+            handler.send_header('Location', f'https://admin.shopify.com/store/{quote(store_name)}/apps/{quote(cfg.SHOPIFY_API_KEY)}')
+            handler.send_header('Content-Length', '0')
+            handler.end_headers()
+            return True
         launch_shop = None
         if embedded and params.get('id_token'):
             launch_shop = verify_id_token(params['id_token'], cfg.SHOPIFY_API_KEY,
@@ -226,14 +248,6 @@ def handle_catalog(handler):
                 handler.error_json(401, 'Signature Shopify invalide.')
                 return True
             logger.warning('Lancement Shopify : URL HMAC invalide, interface publique App Bridge uniquement.')
-        if not embedded and 'host' not in params:
-            # Ouverture hors de l'admin : renvoyer vers l'app intégrée.
-            store_name = shop.split('.', 1)[0]
-            handler.send_response(302)
-            handler.send_header('Location', f'https://admin.shopify.com/store/{quote(store_name)}/apps/{quote(cfg.SHOPIFY_API_KEY)}')
-            handler.send_header('Content-Length', '0')
-            handler.end_headers()
-            return True
         page = (cfg.ROOT / 'index.html').read_text(encoding='utf-8')
         page = page.replace('<!-- SHOPIFY_APP_BRIDGE -->',
                             '<meta name="shopify-api-key" content="' + html.escape(cfg.SHOPIFY_API_KEY, quote=True) + '">'
