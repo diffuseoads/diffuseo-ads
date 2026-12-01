@@ -78,7 +78,7 @@ body.locked main section:not(#billing),body.locked aside,body.locked .hero,body.
 <div id="connBoard" class="connBoard" aria-live="polite"></div>
 <dialog id="permDialog" aria-labelledby="permTitle"><form method="dialog"><h3 id="permTitle">Autorisations demandées</h3><p>Une fenêtre officielle s’ouvrira chez la régie. Diffuséo Ads ne voit jamais votre mot de passe. Vous pouvez retirer l’accès à tout moment.</p><div id="permList"></div><div class="connActions"><button type="button" id="permOk">Autoriser et continuer</button><button type="submit" class="secondary">Annuler</button></div></form></dialog>
 <nav class="adLinks" aria-label="Sites officiels des régies"><a href="https://adsmanager.facebook.com/adsmanager/manage">Facebook</a> <a href="https://adsmanager.facebook.com/adsmanager/manage">Instagram</a> <a href="https://ads.google.com/aw/campaigns">Google Search</a> <a href="https://ads.google.com/aw/campaigns">YouTube</a> <a href="https://ads.tiktok.com/i18n/login">TikTok</a> <a href="https://about.ads.microsoft.com/en/sign-in">Microsoft Ads</a> <a href="https://ads.pinterest.com/">Pinterest Ads</a> <a href="https://ads.telegram.org/" target="_blank" rel="noopener noreferrer">Telegram Ads</a></nav>
-<details><summary>Options avancées</summary><div class="connActions"><button type="button" id="testConnections" class="secondary">Tester la configuration</button></div><p><small>Afficher les adresses à copier</small></p><div id="adAddresses"></div></details>
+<div id="channelConnections" class="connActions" role="group"></div><details><summary>Options avancées</summary><div class="connActions"><button type="button" id="testConnections" class="secondary">Tester la configuration</button></div><p><small>Afficher les adresses à copier</small></p><div id="adAddresses"></div></details>
 <details id="connectHelp" hidden><summary>Configuration côté serveur</summary>
 <p>Chaque régie demande une application développeur. Renseignez ses identifiants avec l’assistant Configurer-Connexions ou dans les variables d’environnement de l’hébergeur, puis redémarrez.</p>
 <p>La carte de chaque régie indique les paramètres manquants et l’URL de retour exacte à enregistrer chez la régie.</p>
@@ -172,7 +172,13 @@ async function apiFetch(path,options={}){
     headers.set('Authorization','Bearer '+await window.shopify.idToken());
   }
   if(options.body&&!headers.has('Content-Type'))headers.set('Content-Type','application/json');
-  return fetch(path,{...options,headers,cache:'no-store',signal:AbortSignal.timeout(15000)});
+  const request=()=>fetch(path,{...options,headers,cache:'no-store',signal:AbortSignal.timeout(15000)});
+  let response=await request();
+  if(response.status===401&&document.body.dataset.shopifyEmbedded==='true'&&(!options.method||options.method==='GET')){
+    headers.set('Authorization','Bearer '+await window.shopify.idToken());
+    response=await request();
+  }
+  return response;
 }
 function setConnectionSummary(text,extra){
   const box=byId('connectionsSummary');box.replaceChildren();
@@ -200,7 +206,19 @@ function permissionLine(info){
 }
 function hiddenChannels(){try{return JSON.parse(localStorage.getItem('diffuseo-hidden-channels')||'[]');}catch{return [];}}
 function setHiddenChannels(list){try{localStorage.setItem('diffuseo-hidden-channels',JSON.stringify(list));}catch{}}
+function renderChannelButtons(){
+  const root=byId('channelConnections');root.replaceChildren();
+  const channels=[['Facebook','meta'],['Instagram','meta'],['Google Search','google'],['YouTube','google'],['TikTok','tiktok'],['Microsoft Ads','microsoft'],['Pinterest Ads','pinterest']];
+  for(const [name,id] of channels){
+    const info=connectionState.providers.find(p=>p.id===id);
+    const button=document.createElement('button');button.type='button';button.className='secondary';
+    button.textContent=name+' · '+localized(info?.connected||info?.status==='reconnexion'?'Reconnecter':'Connecter');
+    button.disabled=!!connectionState.popup||!info?.configured||hiddenChannels().includes(id);
+    button.onclick=()=>askPermissions([id]);root.append(button);
+  }
+}
 function renderConnections(){
+  renderChannelButtons();
   renderBoard();
   const root=byId('otherConnections');root.replaceChildren();
   const hidden=hiddenChannels();
@@ -234,7 +252,7 @@ function renderConnections(){
       const sync=document.createElement('button');sync.type='button';sync.className='secondary';sync.textContent=localized('Actualiser les comptes');
       sync.onclick=async()=>{sync.disabled=true;try{const r=await apiFetch('/api/connections/'+info.id+'/sync',{method:'POST',body:'{}'});if(!r.ok)throw new Error((await r.json()).error);}catch(e){status.textContent=e.message?serverError(e.message):localized('Actualisation impossible.');}refreshConnections();};
       const off=document.createElement('button');off.type='button';off.className='secondary';off.textContent=localized('Déconnecter');
-      off.onclick=async()=>{off.disabled=true;try{await apiFetch('/api/connections/'+info.id+'/disconnect',{method:'POST',body:'{}'});}catch{}refreshConnections();};
+      off.onclick=async()=>{if(!confirm(localized('Retirer {label} et déconnecter le compte ?',{label:localized(info.label)})))return;off.disabled=true;try{const r=await apiFetch('/api/connections/'+info.id+'/disconnect',{method:'POST',body:'{}'});if(!r.ok)throw new Error((await r.json()).error);await refreshConnections();}catch(e){setConnectionSummary(serverError(e.message));}finally{off.disabled=false;}};
       const test=document.createElement('button');test.type='button';test.className='secondary';test.textContent=localized('Tester la connexion');
       test.onclick=()=>runDiagnostic([info.id],true);
       buttons.append(test,sync,off);
@@ -249,7 +267,7 @@ function renderConnections(){
       const open=document.createElement('a');open.className='button bigCta';open.href=MANAGER_LINKS[info.id];open.target='_blank';open.rel='noopener noreferrer';open.textContent=localized('Ouvrir {label}',{label:localized(info.label)});buttons.prepend(open);
     }
     if(info.configured){
-      const connect=document.createElement('button');connect.type='button';connect.className=info.connected?'secondary':'bigCta';connect.textContent=localized(info.connected?'Reconnecter':'Connecter');
+      const connect=document.createElement('button');connect.type='button';connect.className=info.connected?'secondary':'bigCta';connect.textContent=localized(info.connected||info.status==='reconnexion'?'Reconnecter':'Connecter');connect.disabled=!!connectionState.popup;
       connect.onclick=()=>askPermissions([info.id]);buttons.prepend(connect);
     }
     {const rm=document.createElement('button');rm.type='button';rm.className='secondary';rm.textContent=localized('Retirer ce canal');
@@ -276,7 +294,7 @@ function renderConnections(){
     box.append(t,row);root.append(box);}
   const pending=connectionState.providers.filter(p=>!hidden.includes(p.id)&&p.configured&&!p.connected);
   const expired=connectionState.providers.filter(p=>p.status==='reconnexion').length;
-  const all=byId('connectAll');all.disabled=!pending.length;
+  const all=byId('connectAll');all.disabled=!pending.length||!!connectionState.popup;
   all.hidden=!connectionState.providers.some(p=>p.configured);byId('testConnections').hidden=all.hidden;
   all.textContent=pending.length?localized(expired?'Tout reconnecter ({count})':'Tout connecter ({count})',{count:pending.length}):localized(connectionState.providers.some(p=>p.configured)?'Toutes les régies configurées sont connectées':'Aucune régie configurée');
 }
@@ -297,7 +315,13 @@ async function refreshConnections(){
     }
     // Diagnostic automatique au premier affichage si une régie configurée n'est pas encore connectée
     if(!connectionState.autoDiagnostic&&data.providers.some(p=>p.configured&&!p.connected)){connectionState.autoDiagnostic=true;setTimeout(()=>runDiagnostic(null,false),0);}
-  }catch(error){setConnectionSummary(serverError(error.message));}
+   }catch(error){
+    connectionState.providers=[];renderConnections();
+    if(error.message==='Session Shopify invalide ou expirée.'||error.message===localized('Ouvrez Diffuséo Ads depuis Shopify Admin.')){
+      const link=document.createElement('a');link.href='https://admin.shopify.com/';link.target='_blank';link.rel='noopener noreferrer';link.textContent='Shopify Admin';
+      setConnectionSummary(localized('Ouvrez Diffuséo Ads depuis Shopify Admin.'),link);
+    }else setConnectionSummary(serverError(error.message));
+  }
   finally{checkingConnections=false;byId('refreshConnections').disabled=false;}
 }
 let diagnosing=false;
@@ -320,19 +344,19 @@ async function runDiagnostic(ids,fresh=true){
   finally{diagnosing=false;button.disabled=false;button.textContent=localized('Tester la configuration');}
 }
 function startConnections(ids){
-  if(!ids.length)return;
+  if(!ids.length||connectionState.popup)return;
   const popup=window.open('about:blank','diffuseo-oauth','popup,width=560,height=760');
   if(!popup){setConnectionSummary(localized('Votre navigateur a bloqué la fenêtre de connexion. Autorisez les fenêtres pop-up pour cette application puis réessayez.'));return;}
-  connectionState.popup=popup;connectionState.chain=[...ids];nextConnection();
+  connectionState.popup=popup;connectionState.chain=[...new Set(ids)];renderConnections();nextConnection();
 }
 async function nextConnection(){
   clearInterval(connectionState.watch);connectionState.waiting=null;
   const id=connectionState.chain.shift();
   const popup=connectionState.popup;
-  if(!id){if(popup&&!popup.closed)popup.close();connectionState.popup=null;await refreshConnections();setConnectionSummary(localized('Connexions terminées.'));return;}
+  if(!id){if(popup&&!popup.closed)popup.close();connectionState.popup=null;renderConnections();await refreshConnections();setConnectionSummary(localized('Connexions terminées.'));return;}
   if(!popup||popup.closed){
     const resume=document.createElement('button');resume.type='button';resume.textContent=localized('Continuer avec {label}',{label:providerName(id)});
-    const rest=[id,...connectionState.chain];connectionState.chain=[];
+    const rest=[id,...connectionState.chain];connectionState.chain=[];connectionState.popup=null;renderConnections();
     resume.onclick=()=>startConnections(rest);setConnectionSummary(localized('Étape suivante :'),resume);return;
   }
   setConnectionSummary(localized('Connexion à {label} dans la fenêtre ouverte…',{label:providerName(id)}));
@@ -340,7 +364,7 @@ async function nextConnection(){
     const response=await apiFetch('/api/connect/'+id+'/start',{method:'POST',body:'{}'});
     const data=await response.json();
     if(response.status===403&&data.upgrade){
-      if(popup&&!popup.closed)popup.close();connectionState.popup=null;connectionState.chain=[];
+      if(popup&&!popup.closed)popup.close();connectionState.popup=null;connectionState.chain=[];renderConnections();
       setConnectionSummary(localized(data.error,data.params||{}),planLink());return;
     }
     if(!response.ok)throw new Error(data.error);
@@ -361,7 +385,7 @@ async function pollConnection(id){
   const popup=connectionState.popup;
   if(Date.now()-waiting.started>300000||(popup&&popup.closed&&Date.now()-waiting.started>8000)){
     // fenêtre fermée par le marchand ou délai dépassé
-    if(popup&&popup.closed&&connectionState.chain.length===0){connectionState.waiting=null;clearInterval(connectionState.watch);renderConnections();setConnectionSummary(localized('Fenêtre de connexion fermée.'));return;}
+    if(popup&&popup.closed&&connectionState.chain.length===0){connectionState.waiting=null;connectionState.popup=null;clearInterval(connectionState.watch);renderConnections();setConnectionSummary(localized('Fenêtre de connexion fermée.'));return;}
     finishConnection(id,'refus');
   }
 }
@@ -374,14 +398,14 @@ function finishConnection(id,result){
   setTimeout(nextConnection,700);
 }
 window.addEventListener('message',event=>{
-  if(event.origin!==location.origin||event.data?.type!=='diffuseo-oauth')return;
+  if(event.source!==connectionState.popup||event.origin!==location.origin||event.data?.type!=='diffuseo-oauth')return;
   finishConnection(event.data.provider,event.data.result);
 });
 byId('refreshConnections').onclick=refreshConnections;
 byId('testConnections').onclick=()=>runDiagnostic(null,true);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!connectionState.waiting)refreshConnections();});
-byId('connectAll').onclick=()=>askPermissions(connectionState.providers.filter(p=>p.configured&&!p.connected).map(p=>p.id));
-setTimeout(refreshConnections,0);
+byId('connectAll').onclick=()=>askPermissions(connectionState.providers.filter(p=>p.configured&&!p.connected&&!hiddenChannels().includes(p.id)).map(p=>p.id));
+setTimeout(()=>{renderChannelButtons();refreshConnections();},0);
 const countryCodes=["AD","AE","AF","AG","AI","AL","AM","AO","AQ","AR","AS","AT","AU","AW","AX","AZ","BA","BB","BD","BE","BF","BG","BH","BI","BJ","BL","BM","BN","BO","BQ","BR","BS","BT","BV","BW","BY","BZ","CA","CC","CD","CF","CG","CH","CI","CK","CL","CM","CN","CO","CR","CU","CV","CW","CX","CY","CZ","DE","DJ","DK","DM","DO","DZ","EC","EE","EG","EH","ER","ES","ET","FI","FJ","FK","FM","FO","FR","GA","GB","GD","GE","GF","GG","GH","GI","GL","GM","GN","GP","GQ","GR","GS","GT","GU","GW","GY","HK","HM","HN","HR","HT","HU","ID","IE","IL","IM","IN","IO","IQ","IR","IS","IT","JE","JM","JO","JP","KE","KG","KH","KI","KM","KN","KP","KR","KW","KY","KZ","LA","LB","LC","LI","LK","LR","LS","LT","LU","LV","LY","MA","MC","MD","ME","MF","MG","MH","MK","ML","MM","MN","MO","MP","MQ","MR","MS","MT","MU","MV","MW","MX","MY","MZ","NA","NC","NE","NF","NG","NI","NL","NO","NP","NR","NU","NZ","OM","PA","PE","PF","PG","PH","PK","PL","PM","PN","PR","PS","PT","PW","PY","QA","RE","RO","RS","RU","RW","SA","SB","SC","SD","SE","SG","SH","SI","SJ","SK","SL","SM","SN","SO","SR","SS","ST","SV","SX","SY","SZ","TC","TD","TF","TG","TH","TJ","TK","TL","TM","TN","TO","TR","TT","TV","TW","TZ","UA","UG","UM","US","UY","UZ","VA","VC","VE","VG","VI","VN","VU","WF","WS","YE","YT","ZA","ZM","ZW"];
 const objectives={"sales": ["Ventes", "Acheter maintenant"], "traffic": ["Visites du site", "Visiter le site"], "awareness": ["Notoriété", "Découvrir la marque"], "engagement": ["Interactions", "En savoir plus"], "views": ["Vues vidéo", "Regarder la vidéo"], "leads": ["Contacts", "Nous contacter"]};
 const telegram="Telegram Ads";
@@ -1174,8 +1198,7 @@ async function refreshShopifyProducts(){
   status.textContent='Chargement du catalogue Shopify…';
   try{
     if(!window.shopify?.idToken)throw new Error(localized('Ouvrez Diffuséo Ads depuis Shopify Admin.'));
-    const token=await window.shopify.idToken();
-    const response=await fetch('/shopify/catalog',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+    const response=await apiFetch('/shopify/catalog');
     const data=await response.json();
     if(!response.ok)throw new Error(data.error);
     ownHosts=new Set((data.hosts||[]).map(h=>h.toLowerCase()));
