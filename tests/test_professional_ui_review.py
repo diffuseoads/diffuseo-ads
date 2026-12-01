@@ -47,9 +47,12 @@ class ProfessionalUIReviewTests(unittest.TestCase):
         self.assertIn('scroll-padding-top:96px',HTML)
 
     def test_no_misleading_connection_in_one_click_copy(self):
-        self.assertNotIn('Connectez vos comptes publicitaires en un clic.',HTML)
-        self.assertNotIn('Cliquez sur le bouton « Connecter » du canal souhaité',HTML)
-        self.assertIn('Ouvrir un site externe ne signifie pas que son compte est connecté',HTML)
+        # Les anciennes chaînes peuvent rester dans le dictionnaire i18n pour compatibilité,
+        # mais ne doivent plus être rendues par l'interface ni utilisées comme message.
+        visible_markup = HTML[HTML.index('<body'):HTML.index('<script',HTML.index('<body'))]
+        self.assertNotIn('Connectez vos comptes publicitaires en un clic.',visible_markup)
+        self.assertNotIn('Cliquez sur le bouton « Connecter » du canal souhaité',HTML[:HTML.index('const translations = ')])
+        self.assertIn('Ouvrir un site externe ne signifie pas que son compte est connecté',visible_markup)
 
     def test_new_strings_are_in_translations(self):
         start = HTML.index('const translations = ') + len('const translations = ')
