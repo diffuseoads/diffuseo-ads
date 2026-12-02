@@ -8,11 +8,12 @@ PAGE = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="
 
 class PremiumWorkspaceTests(unittest.TestCase):
     def test_sidebar_has_live_targets(self):
-        for target in ("overview", "campaignReport", "connections", "aiAssistant",
+        for target in ("workspace", "campaignReport", "connections", "aiAssistant",
                        "audience", "preview", "billing", "targeting", "product"):
             with self.subTest(target=target):
                 self.assertIn('href="#' + target + '"', PAGE)
                 self.assertRegex(PAGE, r'id="' + target + r'"')
+        self.assertEqual(PAGE.count('id="overview"'), 1)  # aperçu existant conservé
         self.assertIn('aria-label="Navigation principale"', PAGE)
         self.assertIn("aria-current", PAGE)
 
