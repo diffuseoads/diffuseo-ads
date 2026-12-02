@@ -198,10 +198,10 @@ body main .audControls,body main .connActions,body main .actions{gap:10px}
 @media(prefers-reduced-motion:reduce){.premiumNavLink,.premiumQuickCard,.premiumToolsGrid>a{transition:none!important;transform:none!important}html{scroll-behavior:auto}}
 </style>
 <body><p id="shopifyReviewNotice" class="notice" hidden>Les campagnes sont préparées dans Diffuséo Ads puis exportées vers chaque régie (Facebook, Instagram, TikTok, Google, Microsoft, Pinterest), où vous les publiez.</p><aside class="premiumSidebar" aria-label="Navigation principale">
-  <a class="premiumLogo" href="#overview" aria-label="Diffuséo Ads, tableau de bord"><span class="premiumLogoIcon" aria-hidden="true">◈</span><span>Diffuséo <em>Ads</em></span></a>
+  <a class="premiumLogo" href="#workspace" aria-label="Diffuséo Ads, tableau de bord"><span class="premiumLogoIcon" aria-hidden="true">◈</span><span>Diffuséo <em>Ads</em></span></a>
   <div class="premiumNavLabel">ESPACE DE TRAVAIL</div>
   <nav class="premiumNav" aria-label="Sections de l’application">
-    <a class="premiumNavLink is-active" data-nav="overview" href="#overview"><span aria-hidden="true">⌂</span> Tableau de bord</a>
+    <a class="premiumNavLink is-active" data-nav="workspace" href="#workspace"><span aria-hidden="true">⌂</span> Tableau de bord</a>
     <a class="premiumNavLink" data-nav="campaign" href="#campaignReport"><span aria-hidden="true">▤</span> Campagnes</a>
     <a class="premiumNavLink" data-nav="connections" href="#connections"><span aria-hidden="true">◈</span> Canaux publicitaires</a>
     <a class="premiumNavLink" data-nav="aiAssistant" href="#aiAssistant"><span aria-hidden="true">✧</span> Studio IA</a>
@@ -211,7 +211,7 @@ body main .audControls,body main .connActions,body main .actions{gap:10px}
   </nav>
   <div class="premiumSidebarBottom"><div class="premiumSideNote"><span aria-hidden="true">✧</span><strong>Création plus simple</strong><p>Préparez vos visuels, comparez les canaux et suivez votre audience au même endroit.</p><a href="#product">Créer une campagne <span aria-hidden="true">→</span></a></div><div class="premiumSideHelp"><a href="/support" target="_blank" rel="noopener">Aide &amp; support</a><a href="/privacy" target="_blank" rel="noopener">Confidentialité</a></div></div>
 </aside><header><div class="brand"><span class="brandmark" aria-hidden="true">↗</span><strong>Diffuséo Ads</strong></div><a class="headerLink" href="#campaignReport">Suivi des campagnes</a><a class="headerLink" href="#connections">Comptes publicitaires</a><a class="headerLink" href="#audience">Audience<span id="audAlertBadge" class="audBadge" hidden></span></a><a class="headerLink" href="#billing">Forfait<span id="planBadge" class="planBadge"></span></a><select id="language" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option><option value="it">Italiano</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="ru">Русский</option><option value="zh">简体中文</option><option value="zht">繁體中文</option></select></header>
-<main><section class="premiumOverview" id="overview" aria-labelledby="overviewHeading">
+<main><section class="premiumOverview" id="workspace" aria-labelledby="overviewHeading">
   <div class="premiumWelcome"><div><p class="premiumEyebrow"><span aria-hidden="true">✦</span> VOTRE ESPACE DE TRAVAIL PUBLICITAIRE</p><h1 id="overviewHeading">Bienvenue sur Diffuséo Ads <span aria-hidden="true">✳</span></h1><p>Concevez vos campagnes, explorez vos canaux et analysez l’audience de votre boutique, depuis une interface unifiée.</p></div><a class="premiumPrimary" href="#product">Créer une campagne <span aria-hidden="true">→</span></a></div>
   <div class="premiumQuickGrid" aria-label="Accès rapides aux outils">
     <a href="#campaignReport" class="premiumQuickCard"><span class="premiumQuickIcon" aria-hidden="true">▤</span><span><strong>Campagnes</strong><small>Préparation, suivi et export</small></span><span class="premiumQuickArrow" aria-hidden="true">↗</span></a>
@@ -318,10 +318,10 @@ body main .audControls,body main .connActions,body main .actions{gap:10px}
 /* Navigation progressive : ne remplace ni les appels Shopify ni les gestionnaires existants. */
 (function(){
   const links=Array.from(document.querySelectorAll('.premiumNavLink'));
-  const mapping={overview:'overview',campaignReport:'campaign',connections:'connections',aiAssistant:'aiAssistant',audience:'audience',preview:'preview',billing:'billing',product:'campaign',targeting:'campaign',metaCampaigns:'campaign'};
+  const mapping={workspace:'workspace',campaignReport:'campaign',connections:'connections',aiAssistant:'aiAssistant',audience:'audience',preview:'preview',billing:'billing',product:'campaign',targeting:'campaign',metaCampaigns:'campaign'};
   function active(){
     const hash=decodeURIComponent(location.hash.slice(1));
-    const selected=mapping[hash]||'overview';
+    const selected=mapping[hash]||'workspace';
     links.forEach(link=>{
       const on=link.dataset.nav===selected;
       link.classList.toggle('is-active',on);
