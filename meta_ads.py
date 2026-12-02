@@ -12,6 +12,7 @@ Tout est créé EN PAUSE : aucune dépense tant que le marchand n'a pas cliqué 
 """
 import base64
 import binascii
+from datetime import date, datetime, timedelta, timezone
 import json
 import re
 import time
@@ -175,7 +176,27 @@ def validate(body):
     parsed = urlsplit(link)
     if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password:
         raise MetaError('Le lien de destination doit être une adresse HTTPS.')
+    start_date, end_date = body.get('start_date'), body.get('end_date')
+    if not isinstance(start_date, str) or not isinstance(end_date, str):
+        raise MetaError('Choisissez une date de début et une date de fin.')
+    try:
+        if not re.fullmatch(r'\\d{4}-\\d{2}-\\d{2}', start_date) or not re.fullmatch(r'\\d{4}-\\d{2}-\\d{2}', end_date):
+            raise ValueError
+        start = date.fromisoformat(start_date)
+        end = date.fromisoformat(end_date)
+    except ValueError:
+        raise MetaError('Les dates de campagne sont invalides.') from None
+    today = datetime.now(timezone.utc).date()
+    if start <= today:
+        raise MetaError('Pour Meta, choisissez une date de début à partir de demain (UTC).')
+    if end < start:
+        raise MetaError('La date de fin doit être égale ou postérieure à la date de début.')
+    if (end - start).days > 365:
+        raise MetaError('La campagne ne peut pas dépasser 366 jours.')
     spec = {
+        'start_date': start_date, 'end_date': end_date,
+        'start_time': datetime.combine(start, datetime.min.time(), timezone.utc).strftime('%Y-%m-%dT%H:%M:%S+0000'),
+        'end_time': datetime.combine(end, datetime.max.time().replace(microsecond=0), timezone.utc).strftime('%Y-%m-%dT%H:%M:%S+0000'),
         'objective': objective, 'page_id': page_id, 'cents': cents, 'countries': sorted(set(countries)),
         'placements': sorted(set(placements)), 'link': link,
         'title': clean_text(body.get('title'), 255, 'Titre'),
@@ -215,7 +236,7 @@ def create_campaign(shop, body):
                      'targeting_automation': {'advantage_audience': 0}}
         adset_fields = {'name': spec['name'] + ' · ensemble', 'campaign_id': campaign_id, 'status': 'PAUSED',
                         'billing_event': 'IMPRESSIONS', 'optimization_goal': goal, 'destination_type': 'WEBSITE',
-                        'targeting': targeting}
+                        'targeting': targeting, 'start_time': spec['start_time'], 'end_time': spec['end_time']}
         if spec['dsa']:
             adset_fields.update(dsa_beneficiary=spec['beneficiary'], dsa_payor=spec['payor'])
         adset_id = call(token, 'POST', f'{account}/adsets', adset_fields)['id']
@@ -243,7 +264,8 @@ def create_campaign(shop, body):
     record = {'provider': 'meta', 'campaign_id': campaign_id, 'adset_id': adset_id, 'ad_id': ad_id,
               'creative_id': creative_id, 'account': account, 'name': spec['name'], 'status': 'PAUSED',
               'currency': currency, 'daily_cents': spec['cents'], 'countries': spec['countries'],
-              'placements': spec['placements'], 'link': spec['link'], 'created_at': time.time()}
+              'placements': spec['placements'], 'link': spec['link'], 'start_date': spec['start_date'],
+              'end_date': spec['end_date'], 'created_at': time.time()}
     store.save_campaign(shop, record)
     return record
 
