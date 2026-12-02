@@ -489,7 +489,8 @@ def budget(shop, body):
                 values = {}
                 for key in ('spend', 'clicks', 'impressions', 'conversions'):
                     try:
-                        value = float(row.get(key) or 0)
+                        raw = row.get(key)
+                        value = float(0 if raw is None or raw == '' else raw)
                     except (TypeError, ValueError, OverflowError):
                         raise AIError('Données de performance invalides.')
                     if not math.isfinite(value) or value < 0:
