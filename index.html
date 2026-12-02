@@ -279,7 +279,7 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 <label>Texte de la voix off<textarea id="narration" maxlength="450"></textarea></label>
 <label><input type="checkbox" id="voicePreview" checked> Activer la voix off</label><p class="planNote" id="voicePlanNote"></p>
 <button type="button" id="makeVideo">Générer la vidéo</button> <a id="downloadClip" hidden>Télécharger le clip</a><p id="videoStatus" role="status"></p><video id="video" controls playsinline hidden></video></div></section>
-</div><div><aside><h2>Budget et lancement</h2><label>Budget total par jour<select id="budget"></select></label><label class="splitToggle"><input type="checkbox" id="customSplit"> <span>Répartir le budget moi-même</span></label><div id="allocation"></div><p class="notice" id="splitNotice" role="status" hidden></p><p class="notice" id="telegramNote" hidden>Telegram Ads se prépare ici et se publie sur la régie. Son budget est géré séparément en Toncoin.</p><p><small>Répartition indicative. Les minimums et l’éligibilité doivent être validés auprès des régies.</small></p><label id="roleField">Votre rôle<select id="role"><option value="Boutiquier">Marchand</option><option value="Prestataire">Prestataire</option></select></label><label id="renewField"><input type="checkbox" id="renew"> Renouveler chaque jour</label><p class="notice" id="demoNotice">Mode démonstration. Diffusion simulée. Le budget publicitaire est payé directement à chaque régie.</p><button id="launch" disabled></button><p id="result" role="status"></p><button id="pause" hidden>Mettre en pause</button><div id="metaPublish" hidden><h3>Publier sur Facebook et Instagram</h3><p class="notice">La campagne est créée en pause sur votre compte Meta : rien n’est dépensé tant que vous ne cliquez pas sur « Activer ». Le budget est facturé par Meta, dans la devise de votre compte publicitaire.</p><label>Page Facebook qui signe l’annonce<select id="metaPage"></select></label> <button type="button" id="metaPagesReload" class="secondary">Charger mes Pages</button><label>Bénéficiaire de la publicité (obligatoire dans l’UE)<input id="metaBeneficiary" maxlength="200" autocomplete="organization"></label><p><small>Nom de votre entreprise ou de votre marque, affiché par Meta dans « Pourquoi je vois cette publicité ».</small></p><button type="button" id="metaCreate" disabled>Créer la campagne Meta en pause</button><p id="metaStatus" role="status"></p><p class="notice">Les autres régies (TikTok, Google, Microsoft, Pinterest, Telegram) sont préparées seulement : exportez la campagne puis publiez-la dans leur gestionnaire.</p></div></aside></div></div><section id="campaignReport"><h2>Suivi des campagnes</h2><p><small>Données simulées · mise à jour toutes les 5 secondes pendant la diffusion</small></p><p id="reportEmpty">Lancez une campagne simulée pour voir ses résultats.</p><div id="reportScroll" tabindex="0" role="region" aria-labelledby="reportHeading" hidden><table id="reportTable"><caption id="reportHeading">Suivi des campagnes</caption><thead><tr><th scope="col">Canal</th><th scope="col">Statut</th><th scope="col">Clics</th><th scope="col">Vues</th><th scope="col">Réactions</th><th scope="col">Ventes</th><th scope="col">Abonnés</th><th scope="col">Contacts</th><th scope="col">Canal et zone ciblée</th><th scope="col">Dépenses</th><th scope="col">Coût moyen par clic</th><th scope="col">Budget alloué</th></tr></thead><tbody id="reportRows"></tbody><tfoot id="reportTotals"></tfoot></table></div><p id="reportStamp" hidden></p></section>
+</div><div><aside><h2>Budget et lancement</h2><label>Budget total par jour<select id="budget"></select></label><div class="geoFields"><label>Date de début<input id="campaignStart" type="date" required></label><label>Date de fin<input id="campaignEnd" type="date" required></label></div><p id="campaignDatesNotice" role="status" class="notice">Choisissez une période de diffusion. Pour Meta, le début doit être au plus tôt demain (UTC).</p><label class="splitToggle"><input type="checkbox" id="customSplit"> <span>Répartir le budget moi-même</span></label><div id="allocation"></div><p class="notice" id="splitNotice" role="status" hidden></p><p class="notice" id="telegramNote" hidden>Telegram Ads se prépare ici et se publie sur la régie. Son budget est géré séparément en Toncoin.</p><p><small>Répartition indicative. Les minimums et l’éligibilité doivent être validés auprès des régies.</small></p><label id="roleField">Votre rôle<select id="role"><option value="Boutiquier">Marchand</option><option value="Prestataire">Prestataire</option></select></label><label id="renewField"><input type="checkbox" id="renew"> Renouveler chaque jour</label><p class="notice" id="demoNotice">Mode démonstration. Diffusion simulée. Le budget publicitaire est payé directement à chaque régie.</p><button id="launch" disabled></button><p id="result" role="status"></p><button id="pause" hidden>Mettre en pause</button><div id="metaPublish" hidden><h3>Publier sur Facebook et Instagram</h3><p class="notice">La campagne est créée en pause sur votre compte Meta : rien n’est dépensé tant que vous ne cliquez pas sur « Activer ». Le budget est facturé par Meta, dans la devise de votre compte publicitaire.</p><label>Page Facebook qui signe l’annonce<select id="metaPage"></select></label> <button type="button" id="metaPagesReload" class="secondary">Charger mes Pages</button><label>Bénéficiaire de la publicité (obligatoire dans l’UE)<input id="metaBeneficiary" maxlength="200" autocomplete="organization"></label><p><small>Nom de votre entreprise ou de votre marque, affiché par Meta dans « Pourquoi je vois cette publicité ».</small></p><button type="button" id="metaCreate" disabled>Créer la campagne Meta en pause</button><p id="metaStatus" role="status"></p><p class="notice">Les autres régies (TikTok, Google, Microsoft, Pinterest, Telegram) sont préparées seulement : exportez la campagne puis publiez-la dans leur gestionnaire.</p></div></aside></div></div><section id="campaignReport"><h2>Suivi des campagnes</h2><p><small>Données simulées · mise à jour toutes les 5 secondes pendant la diffusion</small></p><p id="reportEmpty">Lancez une campagne simulée pour voir ses résultats.</p><div id="reportScroll" tabindex="0" role="region" aria-labelledby="reportHeading" hidden><table id="reportTable"><caption id="reportHeading">Suivi des campagnes</caption><thead><tr><th scope="col">Canal</th><th scope="col">Statut</th><th scope="col">Clics</th><th scope="col">Vues</th><th scope="col">Réactions</th><th scope="col">Ventes</th><th scope="col">Abonnés</th><th scope="col">Contacts</th><th scope="col">Canal et zone ciblée</th><th scope="col">Dépenses</th><th scope="col">Coût moyen par clic</th><th scope="col">Budget alloué</th></tr></thead><tbody id="reportRows"></tbody><tfoot id="reportTotals"></tfoot></table></div><p id="reportStamp" hidden></p></section>
 <section id="metaCampaigns" hidden><h2>Campagnes Meta publiées</h2><p><small>Résultats réels transmis par Meta · actualisés chaque minute</small></p><p id="metaEmpty">Aucune campagne publiée pour le moment.</p><div id="metaList"></div></section>
 <section id="aiAssistant" aria-labelledby="aiHeading"><div class="audHead"><div><h2 id="aiHeading">Assistant IA</h2><p><small id="aiStatus">Ciblage, annonces, budget et analyse, proposés par l’IA. Rien n’est lancé sans votre validation.</small></p></div></div>
 <p class="aiAutoDescription">L’IA prépare automatiquement un brouillon : produit, canaux, textes, ciblage et budget. Vérifiez le résultat avant tout lancement publicitaire.</p>
@@ -910,10 +910,20 @@ function splitValid(){
   const names=plan().filter(([c])=>c in customShares).map(([c])=>c);
   return names.reduce((s,n)=>s+(Number(customShares[n])||0),0)===100;
 }
+function campaignDates(){
+  const start=byId('campaignStart').value, end=byId('campaignEnd').value;
+  if(!start||!end)return {valid:false,message:'Choisissez les dates de début et de fin.'};
+  if(end<start)return {valid:false,message:'La date de fin doit être égale ou postérieure à la date de début.'};
+  const today=new Date().toLocaleDateString('en-CA',{timeZone:'UTC'});
+  if(start<today)return {valid:false,message:'La date de début ne peut pas être passée (UTC).'};
+  const days=(Date.parse(end+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/86400000;
+  if(!Number.isFinite(days)||days>365)return {valid:false,message:'La période doit être au maximum de 366 jours.'};
+  return {valid:true,start,end};
+}
 function canLaunch(){
   return !importPending&&!generationPending&&draft.product?.input===productInput()&&
     draft.status!=='launched'&&draft.status!=='paused'&&plan().some(([,amount])=>amount>0)&&
-    splitValid()&&
+    splitValid()&&campaignDates().valid&&
     (byId('role').value==='Boutiquier'||draft.status!=='submitted');
 }
 function update(){
@@ -932,6 +942,8 @@ function update(){
   const sn=byId('splitNotice');sn.hidden=!custom||!current.length;
   if(custom){sn.textContent=shareTotal===100?localized('Répartition : 100 % du budget.'):localized('Le total doit faire 100 % (actuellement {total} %).',{total:shareTotal});}
   if(!current.length) allocation.append(row('Aucun canal sélectionné',''));
+  const dates=campaignDates();
+  byId('campaignDatesNotice').textContent=dates.valid?'Période sélectionnée : '+dates.start+' → '+dates.end+'. Pour Meta, le début doit être au plus tôt demain (UTC).':dates.message;
   const launch=byId('launch');
   byId('targetCountry').disabled=draft.status==='launched';
   for(const id of ['targetRegion','targetCity'])byId(id).disabled=targetedCountries.size!==1||draft.status==='launched';
@@ -939,7 +951,8 @@ function update(){
   byId('objectiveNotice').hidden=byId('objective').value!=='views'||selected().some(channelEligibility);
   byId('telegramNote').hidden=!selected().includes(telegram);
   launch.disabled=!canLaunch();
-  byId('exportCampaign').disabled=importPending||!draft.product||draft.product.input!==productInput()||!selected().length;
+  for(const id of ['campaignStart','campaignEnd'])byId(id).disabled=draft.status==='launched';
+  byId('exportCampaign').disabled=importPending||!dates.valid||!draft.product||draft.product.input!==productInput()||!selected().length;
   launch.textContent=owner?localized('Simuler le lancement · {amount} par jour',{amount:euro(Number(byId('budget').value)*100)}):'Soumettre au marchand';
   byId('renew').disabled=!owner||draft.status==='launched';
   byId('budget').disabled=!owner||draft.status==='launched';
@@ -979,12 +992,13 @@ function trackedDestination(destination,channel,objective){
   return url.href;
 }
 function campaignDraft(){
-  if(!draft.product||draft.product.input!==productInput())return null;
+  if(!draft.product||draft.product.input!==productInput()||!campaignDates().valid)return null;
   const objective=byId('objective').value, budgetCents=Number(byId('budget').value)*100;
   const telegramUrl=byId('telegramUrl').value.trim();
   const telegramDestination=/^https:\/\/t\.me\/[A-Za-z0-9_]+\/?$/.test(telegramUrl)?telegramUrl:null;
   return {
     version:1, mode:'demo', currency:'EUR', objective, budgetCents, target:readTarget(),
+    start_date:campaignDates().start,end_date:campaignDates().end,
     destination:{type:draft.product.type,url:draft.product.url},
     allocations:plan().map(([channel,cents])=>({channel,cents})),
     ads:selected().map(channel=>({
@@ -1217,6 +1231,7 @@ byId('objective').onchange=()=>{
   }
   update();
 };
+for(const id of ['campaignStart','campaignEnd'])byId(id).addEventListener('change',()=>{update();refreshMetaButton();});
 byId('budget').onchange=()=>{update();if(byId('variant').value==='all')showVariant();};
 byId('role').onchange=update;
 byId('launch').onclick=()=>{
@@ -1227,7 +1242,7 @@ byId('launch').onclick=()=>{
   const excluded=plan().filter(([,amount])=>!amount).map(([name])=>name);
   if(excluded.length&&!confirm(localized('Poursuivre sans {channels} ?',{channels:excluded.join(', ')})))return;
   const method='simulation';
-  draft.receipt={method,target:readTarget(),objective:byId('objective').value,cents:Number(byId('budget').value)*100,allocations:plan().filter(([,amount])=>amount>0),channels:selected(),renew:byId('renew').checked};
+  draft.receipt={method,target:readTarget(),objective:byId('objective').value,cents:Number(byId('budget').value)*100,allocations:plan().filter(([,amount])=>amount>0),channels:selected(),renew:byId('renew').checked,start_date:campaignDates().start,end_date:campaignDates().end};
   const label=localized('Shopify · Démonstration');
   draft.status='launched';
   startReport(draft.receipt);
@@ -1616,6 +1631,10 @@ function metaBlocker(){
   if(!byId('metaPage').value)return 'Choisissez la Page Facebook qui publiera l’annonce.';
   if([...targetedCountries].some(code=>dsaCountries.has(code))&&!byId('metaBeneficiary').value.trim())return 'Ciblage dans l’Union européenne : indiquez le bénéficiaire de la publicité.';
   if(metaBudget()<100)return 'Budget quotidien insuffisant pour Meta.';
+  const dates=campaignDates();
+  if(!dates.valid)return dates.message;
+  const tomorrow=new Date(Date.now()+86400000).toISOString().slice(0,10);
+  if(dates.start<tomorrow)return 'Pour Meta, choisissez une date de début à partir de demain (UTC).';
   return '';
 }
 function refreshMetaButton(){
@@ -1660,6 +1679,7 @@ byId('metaCreate').onclick=async()=>{
     const beneficiary=byId('metaBeneficiary').value.trim();
     const data=await metaJson('/api/campaigns/meta',{method:'POST',body:JSON.stringify({
       objective:'traffic',page_id:byId('metaPage').value,budget_cents:metaBudget(),countries:[...targetedCountries],
+      start_date:campaignDates().start,end_date:campaignDates().end,
       placements:metaChannels().map(channel=>channel.toLowerCase()),link:trackedDestination(draft.product.url,'Facebook','traffic'),
       title:variant.title,message:variant.copy,description:variant.description,beneficiary,payor:beneficiary,
       image_data:await imageData(metaImage())})});
