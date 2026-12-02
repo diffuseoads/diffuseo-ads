@@ -82,6 +82,9 @@ class AITest(unittest.TestCase):
         out = ai.autopilot('s', {'product': {'name': 'Casque audio', 'facts': 'Bluetooth, 30 h'}, 'budget': 30})
         self.assertTrue(out['targeting'] and out['copy']['channels'] and out['budget']['allocation'])
         self.assertEqual(sum(a['percent'] for a in out['budget']['allocation']), 100)
+        self.assertTrue(out['draft_only'])
+        self.assertTrue(out['requires_merchant_approval'])
+        self.assertFalse(out['automatically_published'])
 
     def test_quota_is_enforced(self):
         for _ in range(ai.QUOTA['starter']):
