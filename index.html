@@ -1121,9 +1121,13 @@ function showDestinationType(openDetails=false){
   if(openDetails&&type!=='product')byId('product').querySelector('details').open=true;
 }
 byId('destinationType').onchange=()=>{showDestinationType(true);update();};
-byId('product').onsubmit=async event=>{
+byId('product').onsubmit=event=>{
   event.preventDefault();
+  return importDestination();
+};
+async function importDestination(){
   if(importPending||draft.status==='launched')return;
+  const input=productInput();
   const type=byId('destinationType').value;
   const url=destinationUrl(byId('url').value,type);
   const handle=url?.pathname.match(/\/products\/([^/]+)/)?.[1];
@@ -1160,9 +1164,11 @@ byId('product').onsubmit=async event=>{
       if(!image.ok) throw new Error('Image indisponible');
       return image.blob();
     }))).filter(item=>item.status==='fulfilled'&&item.value.type.startsWith('image/')).map(item=>item.value);
+    if(input!==productInput())return;
     loadProduct(url.href,product.title,parsed.body.textContent.replace(/\s+/g,' ').trim().slice(0,900),media);
     if(!media.length) status.textContent='Fiche importée. Ajoutez une photo pour générer la vidéo.';
   }catch{
+    if(input!==productInput())return;
     const manualName=byId('name').value.trim();
     if(manualName){
       loadProduct(url.href,manualName,byId('facts').value.trim(),uploaded);
@@ -1171,7 +1177,7 @@ byId('product').onsubmit=async event=>{
     status.textContent='Import indisponible. Renseignez le nom du produit et ajoutez des photos pour générer le clip.';
     byId('product').querySelector('details').open=true;
   }finally{importPending=false;update();}
-};
+}
 byId('product').addEventListener('input',update);
 byId('product').addEventListener('change',update);
 byId('customSplit').addEventListener('change',update);
@@ -2212,7 +2218,14 @@ const out=byId('aiOutput'),notice=byId('aiNotice');
 const text=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;};
 function list(items){const ul=document.createElement('ul');items.forEach(i=>ul.append(text('li',i)));return ul;}
 function card(title,source){const c=document.createElement('div');c.className='aiCard';const h=text('h3',title);h.append(' ',text('span',L(source==='ia'?'IA':'Règles locales'),'aiBadge'));c.append(h);return c;}
-function product(){return {name:byId('name').value.trim(),facts:byId('facts').value.trim(),url:byId('url').value.trim()};}
+function currentProduct(){
+  return !importPending&&draft.product?.input===productInput()?draft.product:null;
+}
+function product(){
+  const imported=currentProduct();
+  if(imported)return {name:imported.name,facts:imported.facts,url:imported.url};
+  return {name:byId('name').value.trim(),facts:byId('facts').value.trim(),url:byId('url').value.trim()};
+}
 function lang(){return (typeof language==='string'&&language)||document.documentElement.lang||'fr';}
 function setNotice(msg){notice.hidden=!msg;notice.textContent=msg||'';}
 async function call(path,body){
@@ -2257,9 +2270,9 @@ function showInsights(d,parent){
 }
 /* Transforme une recommandation IA en brouillon modifiable, sans publication ni débit.
    Les canaux non pris en charge et les pays inconnus ne sont jamais ajoutés. */
-function applyAiCampaignPlan(data){
-  if(!draft.product||draft.status==='launched'){
-    setNotice(L('Générez d’abord les annonces du produit dans « Destination de l’annonce ».'));return false;
+function applyAiCampaignPlan(data, plannedProduct){
+  if(!plannedProduct||plannedProduct!==currentProduct()||draft.status==='launched'){
+    setNotice(L('Préparez un nouveau plan IA pour la destination actuelle.'));return false;
   }
   const proposals=data?.copy?.channels;
   if(!proposals||typeof proposals!=='object'){
@@ -2269,35 +2282,6 @@ function applyAiCampaignPlan(data){
   const wanted=available.filter(input=>Object.hasOwn(proposals,input.value)).map(input=>input.value);
   if(!wanted.length){
     setNotice(L('Aucun canal de ce plan n’est disponible dans Diffuséo Ads.'));return false;
-  }
-  for(const input of available)input.checked=wanted.includes(input.value);
-  byId('channels').dispatchEvent(new Event('change',{bubbles:true}));
-  // La sélection propose uniquement une valeur du budget existant, sans inventer
-  // un montant autorisé ou créer de dépense.
-  const budget=Number(data?.budget?.budget);
-  const budgetPicker=byId('budget');
-  if(Number.isFinite(budget)&&budget>0&&[...budgetPicker.options].some(o=>Number(o.value)===budget)){
-    budgetPicker.value=String(budget);
-    budgetPicker.dispatchEvent(new Event('change',{bubbles:true}));
-  }
-  // La répartition s'applique aux groupes réellement utilisés dans l'app (Meta
-  // combine Facebook et Instagram) et non à des plateformes non disponibles.
-  const proposed=Array.isArray(data?.budget?.allocation)?data.budget.allocation:[];
-  const weights=new Map(proposed.filter(row=>row&&Number.isFinite(Number(row.percent))&&Number(row.percent)>=0)
-    .map(row=>[row.channel,Number(row.percent)]));
-  const groups=plan().map(([name])=>name).filter(name=>name!==telegram);
-  const selectedGroups=groups.map(name=>({name,weight:name.split(' + ').reduce((n,c)=>n+(weights.get(c)||0),0)}));
-  const sum=selectedGroups.reduce((n,row)=>n+row.weight,0);
-  if(sum>0&&selectedGroups.length){
-    const portions=selectedGroups.map(row=>({name:row.name,raw:100*row.weight/sum}));
-    const shares=portions.map(row=>Math.floor(row.raw));
-    let remain=100-shares.reduce((a,b)=>a+b,0);
-    const order=portions.map((row,i)=>({i,fraction:row.raw-shares[i]})).sort((a,b)=>b.fraction-a.fraction);
-    for(let i=0;i<remain;i++)shares[order[i%order.length].i]++;
-    for(const key of Object.keys(customShares))delete customShares[key];
-    selectedGroups.forEach((row,i)=>{customShares[row.name]=shares[i];});
-    byId('customSplit').checked=true;
-    byId('customSplit').dispatchEvent(new Event('change',{bubbles:true}));
   }
   // Le moteur IA peut retourner des noms de pays. On ne retient que ceux qui
   // correspondent exactement à un code connu / à un nom reconnu par le navigateur.
@@ -2316,6 +2300,38 @@ function applyAiCampaignPlan(data){
     for(const code of validCountries)targetedCountries.add(code);
     clearLocalTarget();
   }
+  for(const input of available)input.checked=wanted.includes(input.value);
+  byId('channels').dispatchEvent(new Event('change',{bubbles:true}));
+  // La sélection propose uniquement une valeur du budget existant, sans inventer
+  // un montant autorisé ou créer de dépense.
+  const budget=Number(data?.budget?.budget);
+  const budgetPicker=byId('budget');
+  if(Number.isFinite(budget)&&budget>0&&[...budgetPicker.options].some(o=>Number(o.value)===budget)){
+    budgetPicker.value=String(budget);
+    budgetPicker.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  // La répartition s'applique aux groupes réellement utilisés dans l'app (Meta
+  // combine Facebook et Instagram) et non à des plateformes non disponibles.
+  const proposed=Array.isArray(data?.budget?.allocation)?data.budget.allocation:[];
+  const weights=new Map(proposed.filter(row=>row&&Number.isFinite(Number(row.percent))&&Number(row.percent)>=0)
+    .map(row=>[row.channel,Number(row.percent)]));
+  const groups=plan().map(([name])=>name).filter(name=>name!==telegram&&name.split(' + ').every(channelEligibility));
+  const selectedGroups=groups.map(name=>({name,weight:name.split(' + ').reduce((n,c)=>n+(weights.get(c)||0),0)}));
+  const sum=selectedGroups.reduce((n,row)=>n+row.weight,0);
+  if(sum>0&&selectedGroups.length){
+    const portions=selectedGroups.map(row=>({name:row.name,raw:100*row.weight/sum}));
+    const shares=portions.map(row=>Math.floor(row.raw));
+    let remain=100-shares.reduce((a,b)=>a+b,0);
+    const order=portions.map((row,i)=>({i,fraction:row.raw-shares[i]})).sort((a,b)=>b.fraction-a.fraction);
+    for(let i=0;i<remain;i++)shares[order[i%order.length].i]++;
+    for(const key of Object.keys(customShares))delete customShares[key];
+    selectedGroups.forEach((row,i)=>{customShares[row.name]=shares[i];});
+    byId('customSplit').checked=true;
+    byId('customSplit').dispatchEvent(new Event('change',{bubbles:true}));
+  }else{
+    for(const key of Object.keys(customShares))delete customShares[key];
+    byId('customSplit').checked=false;
+  }
   // Chaque canal reçoit son propre texte plutôt que de recopier la première
   // annonce sur toutes les régies.
   for(const channel of wanted){
@@ -2329,6 +2345,8 @@ function applyAiCampaignPlan(data){
     if(typeof body==='string'&&body.trim())variant.copy=body.slice(0,2000);
     if(typeof description==='string'&&description.trim())variant.description=description.slice(0,500);
   }
+  draft.status='draft';
+  byId('result').textContent='';
   byId('variant').value='all';
   update();showVariant();
   setNotice(L('Brouillon IA préparé : vérifiez les canaux, le ciblage, le budget et chaque annonce avant toute publication.'));
@@ -2339,27 +2357,22 @@ async function ensureAiCampaignProduct(){
   if(draft.status==='launched'){
     setNotice(L('Cette campagne a déjà été lancée. Préparez un nouveau brouillon.'));return false;
   }
-  if(draft.product)return true;
-  const form=byId('product');
-  if(!form.checkValidity()){
-    setNotice(L('Ajoutez un lien produit HTTPS valide avant la création automatique.'));return false;
+  if(currentProduct())return true;
+  if(importPending){
+    setNotice(L('Préparation du produit et de ses médias…'));return false;
   }
+  if(!byId('product').reportValidity())return false;
   setNotice(L('Préparation du produit et de ses médias…'));
-  form.requestSubmit();
-  for(let i=0;i<60;i++){
-    if(draft.product)return true;
-    if(!importPending&&i>8&&byId('generation').textContent.includes('indisponible'))break;
-    await new Promise(resolve=>setTimeout(resolve,250));
-  }
-  if(draft.product)return true;
+  await importDestination();
+  if(currentProduct())return true;
   setNotice(L('Import du produit impossible. Vérifiez son lien et ses informations.'));return false;
 }
-function show(kind,data,keep){
+function show(kind,data,keep,plannedProduct){
   if(!keep)out.replaceChildren();
   if(kind==='autopilot'){showTargeting(data.targeting,out);showCopy(data.copy,out);showBudget(data.budget,out);
     const c=card(L('Prochaines étapes'),data.source);c.append(list(data.steps));
     const b=text('button',L('Appliquer le plan au brouillon'));b.type='button';
-    b.addEventListener('click',()=>applyAiCampaignPlan(data));
+    b.addEventListener('click',()=>applyAiCampaignPlan(data,plannedProduct));
     c.append(b);out.append(c);}
   else if(kind==='targeting')showTargeting(data,out);
   else if(kind==='copy')showCopy(data,out);
@@ -2389,8 +2402,9 @@ async function ensureFromLink(){
   if(product().name||product().facts)return true;
   if(!product().url){setNotice(L('Collez le lien du produit dans « Destination de l’annonce », puis recommencez.'));return false;}
   setNotice(L('Lecture de la fiche produit…'));
-  const form=byId('product');if(form.requestSubmit)form.requestSubmit();else byId('product').dispatchEvent(new Event('submit',{cancelable:true}));
-  for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,500));if(product().name||product().facts)return true;}
+  if(!byId('product').reportValidity())return false;
+  await importDestination();
+  if(currentProduct())return true;
   setNotice(L('Impossible de lire la fiche. Saisissez le nom et la description du produit.'));return false;
 }
 byId('aiViral').addEventListener('click',async()=>{
@@ -2398,16 +2412,27 @@ byId('aiViral').addEventListener('click',async()=>{
   const d=await call('/api/ai/viral',{product:product()});if(d){out.replaceChildren();showViral(d,out);}
 });
 function needProduct(){if(product().name||product().facts)return false;setNotice(L('Choisissez d’abord un produit dans « Destination de l’annonce » (nom ou description).'));return true;}
-byId('aiAutopilot').addEventListener('click',async()=>{if(!await ensureAiCampaignProduct())return;const d=await call('/api/ai/autopilot',{product:{name:draft.product.name,facts:draft.product.facts,url:draft.product.url},budget:Number(byId('budget')?.value)||20});if(d)show('autopilot',d);});
+byId('aiAutopilot').addEventListener('click',async event=>{
+  const button=event.currentTarget;
+  button.disabled=true;
+  try{
+    if(!await ensureAiCampaignProduct())return;
+    const plannedProduct=currentProduct();
+    if(!plannedProduct)return;
+    const data=await call('/api/ai/autopilot',{product:product(),budget:Number(byId('budget')?.value)||20});
+    if(data)show('autopilot',data,false,plannedProduct);
+  }finally{button.disabled=false;}
+});
 byId('aiTargeting').addEventListener('click',async()=>{if(needProduct())return;const d=await call('/api/ai/targeting',{product:product()});if(d)show('targeting',d);});
 byId('aiCopy').addEventListener('click',async()=>{if(needProduct())return;const d=await call('/api/ai/copy',{product:product(),channel:'all'});if(d)show('copy',d);});
 byId('aiBudget').addEventListener('click',async()=>{const d=await call('/api/ai/budget',{budget:Number(byId('budget')?.value)||20,channels:[]});if(d)show('budget',d);});
 byId('aiInsights').addEventListener('click',async()=>{const d=await call('/api/ai/insights');if(d)show('insights',d);});
 byId('aiChat').addEventListener('submit',async event=>{
   event.preventDefault();const message=byId('aiMessage').value.trim();if(!message)return;
+  const plannedProduct=currentProduct();
   const d=await call('/api/ai/chat',{message,product:product(),budget:Number(byId('budget')?.value)||20});if(!d)return;
   out.replaceChildren();const c=card(L('Réponse'),d.source);c.append(text('p',d.reply));out.append(c);
-  if(d.result)show(d.intent,d.result,true);byId('aiMessage').value='';
+  if(d.result)show(d.intent,d.result,true,plannedProduct);byId('aiMessage').value='';
 });
 })();
 </script>
