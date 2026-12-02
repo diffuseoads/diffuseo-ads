@@ -1246,7 +1246,7 @@ byId('launch').onclick=()=>{
   const label=localized('Shopify · Démonstration');
   draft.status='launched';
   startReport(draft.receipt);
-  byId('result').textContent=label+' · '+euro(draft.receipt.cents)+' · '+localized('Lancement simulé. Canaux soumis dans la démonstration.')+' '+localized(byId('renew').checked?'Renouvellement simulé activé.':'Renouvellement désactivé.');
+  byId('result').textContent=label+' · '+euro(draft.receipt.cents)+' · '+(currentReport.status==='scheduled'?'Simulation programmée pour la date de début.':'Lancement simulé. Canaux soumis dans la démonstration.')+' '+localized(byId('renew').checked?'Renouvellement simulé activé.':'Renouvellement désactivé.');
   update();
 };
 byId('pause').onclick=()=>{if(draft.status!=='launched'||byId('role').value!=='Boutiquier')return;draft.status='paused';pauseReport();byId('result').textContent='Campagne de démonstration en pause. Renouvellement arrêté.';byId('renew').checked=false;update();};
@@ -1508,7 +1508,10 @@ function advanceReport(metrics){
   return changed;
 }
 function startReport(receipt){
-  currentReport={metrics:reportData(receipt),target:receipt.target?{...receipt.target}:null,status:'launched',updatedAt:Date.now()};
+  const startsAt=Date.parse(receipt.start_date+'T00:00:00Z');
+  const endsAt=Date.parse(receipt.end_date+'T23:59:59Z');
+  currentReport={metrics:reportData(receipt),target:receipt.target?{...receipt.target}:null,
+    startsAt,endsAt,status:Date.now()<startsAt?'scheduled':'launched',updatedAt:Date.now()};
   renderReport();
 }
 function pauseReport(){
@@ -1517,7 +1520,18 @@ function pauseReport(){
   renderReport();
 }
 function tickReport(){
-  if(currentReport?.status!=='launched'||!advanceReport(currentReport.metrics))return;
+  if(!currentReport||!['scheduled','launched'].includes(currentReport.status))return;
+  if(Date.now()>currentReport.endsAt){
+    currentReport.status='paused';
+    draft.status='paused';
+    renderReport();update();return;
+  }
+  if(Date.now()<currentReport.startsAt)return;
+  if(currentReport.status==='scheduled'){
+    currentReport.status='launched';
+    renderReport();
+  }
+  if(!advanceReport(currentReport.metrics))return;
   currentReport.updatedAt=Date.now();
   renderReport();
 }
@@ -1541,7 +1555,7 @@ function renderReport(){
     return tr;
   }
   byId('reportRows').replaceChildren(...metrics.map(row=>{
-    const status=!row.budget?'Canal exclu':row.spend>=row.budget?'Budget atteint':report.status==='paused'?'En pause':'En diffusion';
+    const status=!row.budget?'Canal exclu':row.spend>=row.budget?'Budget atteint':report.status==='paused'?'En pause':report.status==='scheduled'?'Programmée':'En diffusion';
     const tr=makeRow(row.channel,[localized(status),...values(row),row.channel+' · '+source,...expense(row)]);
     tint(tr,row.channel);return tr;
   }));
