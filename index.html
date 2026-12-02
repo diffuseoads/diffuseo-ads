@@ -196,6 +196,9 @@ body main .audControls,body main .connActions,body main .actions{gap:10px}
 @media(max-width:790px){body{display:block}body>.premiumSidebar{position:relative;height:auto;min-height:0;padding:12px 13px;z-index:1;overflow:visible;border-radius:0}body>.premiumSidebar .premiumLogo{padding:0 4px 9px;font-size:17px}body>.premiumSidebar .premiumNavLabel,body>.premiumSidebar .premiumSidebarBottom{display:none}.premiumNav{flex-direction:row;overflow-x:auto;gap:6px;padding:2px 0 4px;scrollbar-width:thin}.premiumNavLink{white-space:nowrap;min-height:40px;padding:9px 12px;font-size:12px}.premiumNavLink>span{font-size:15px;width:16px}body>header{position:sticky;top:0;padding:10px 15px;min-height:58px}body>header .brand{display:none}body>header .headerLink{display:none}body>header #language{max-width:160px}body>main{padding:17px 14px 34px}.premiumWelcome{padding:23px 20px;align-items:flex-start}.premiumToolsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}body main .grid{grid-template-columns:1fr;gap:14px}}
 @media(max-width:560px){.premiumWelcome{display:block;padding:22px 18px}.premiumWelcome h1{font-size:25px}.premiumPrimary{display:inline-block;margin-top:18px}.premiumQuickGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.premiumQuickCard{min-height:98px;padding:11px;gap:8px}.premiumQuickIcon{width:32px;height:32px;font-size:18px}.premiumQuickArrow{display:none}.premiumToolsHead{align-items:flex-start;flex-direction:column}.premiumToolsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.premiumToolsGrid>a{min-height:124px;padding:12px}.premiumWelcome p:not(.premiumEyebrow){font-size:12px}body main .hero{padding:21px 17px!important}body main section:not(.premiumOverview),body main aside{padding:17px}}
 @media(prefers-reduced-motion:reduce){.premiumNavLink,.premiumQuickCard,.premiumToolsGrid>a{transition:none!important;transform:none!important}html{scroll-behavior:auto}}
+</style><style id="aiAutoDraftStyle">
+/* Campagne assistée par IA : guide visible, sans déclenchement automatique de diffusion */
+body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:linear-gradient(100deg,#f8f5ff,#fff);padding:12px 16px;border-radius:12px;color:#49416c;font-size:13px;line-height:1.55;margin-bottom:15px}
 </style>
 <body><p id="shopifyReviewNotice" class="notice" hidden>Les campagnes sont préparées dans Diffuséo Ads puis exportées vers chaque régie (Facebook, Instagram, TikTok, Google, Microsoft, Pinterest), où vous les publiez.</p><aside class="premiumSidebar" aria-label="Navigation principale">
   <a class="premiumLogo" href="#workspace" aria-label="Diffuséo Ads, tableau de bord"><span class="premiumLogoIcon" aria-hidden="true">◈</span><span>Diffuséo <em>Ads</em></span></a>
@@ -279,7 +282,8 @@ body main .audControls,body main .connActions,body main .actions{gap:10px}
 </div><div><aside><h2>Budget et lancement</h2><label>Budget total par jour<select id="budget"></select></label><label class="splitToggle"><input type="checkbox" id="customSplit"> <span>Répartir le budget moi-même</span></label><div id="allocation"></div><p class="notice" id="splitNotice" role="status" hidden></p><p class="notice" id="telegramNote" hidden>Telegram Ads se prépare ici et se publie sur la régie. Son budget est géré séparément en Toncoin.</p><p><small>Répartition indicative. Les minimums et l’éligibilité doivent être validés auprès des régies.</small></p><label id="roleField">Votre rôle<select id="role"><option value="Boutiquier">Marchand</option><option value="Prestataire">Prestataire</option></select></label><label id="renewField"><input type="checkbox" id="renew"> Renouveler chaque jour</label><p class="notice" id="demoNotice">Mode démonstration. Diffusion simulée. Le budget publicitaire est payé directement à chaque régie.</p><button id="launch" disabled></button><p id="result" role="status"></p><button id="pause" hidden>Mettre en pause</button><div id="metaPublish" hidden><h3>Publier sur Facebook et Instagram</h3><p class="notice">La campagne est créée en pause sur votre compte Meta : rien n’est dépensé tant que vous ne cliquez pas sur « Activer ». Le budget est facturé par Meta, dans la devise de votre compte publicitaire.</p><label>Page Facebook qui signe l’annonce<select id="metaPage"></select></label> <button type="button" id="metaPagesReload" class="secondary">Charger mes Pages</button><label>Bénéficiaire de la publicité (obligatoire dans l’UE)<input id="metaBeneficiary" maxlength="200" autocomplete="organization"></label><p><small>Nom de votre entreprise ou de votre marque, affiché par Meta dans « Pourquoi je vois cette publicité ».</small></p><button type="button" id="metaCreate" disabled>Créer la campagne Meta en pause</button><p id="metaStatus" role="status"></p><p class="notice">Les autres régies (TikTok, Google, Microsoft, Pinterest, Telegram) sont préparées seulement : exportez la campagne puis publiez-la dans leur gestionnaire.</p></div></aside></div></div><section id="campaignReport"><h2>Suivi des campagnes</h2><p><small>Données simulées · mise à jour toutes les 5 secondes pendant la diffusion</small></p><p id="reportEmpty">Lancez une campagne simulée pour voir ses résultats.</p><div id="reportScroll" tabindex="0" role="region" aria-labelledby="reportHeading" hidden><table id="reportTable"><caption id="reportHeading">Suivi des campagnes</caption><thead><tr><th scope="col">Canal</th><th scope="col">Statut</th><th scope="col">Clics</th><th scope="col">Vues</th><th scope="col">Réactions</th><th scope="col">Ventes</th><th scope="col">Abonnés</th><th scope="col">Contacts</th><th scope="col">Canal et zone ciblée</th><th scope="col">Dépenses</th><th scope="col">Coût moyen par clic</th><th scope="col">Budget alloué</th></tr></thead><tbody id="reportRows"></tbody><tfoot id="reportTotals"></tfoot></table></div><p id="reportStamp" hidden></p></section>
 <section id="metaCampaigns" hidden><h2>Campagnes Meta publiées</h2><p><small>Résultats réels transmis par Meta · actualisés chaque minute</small></p><p id="metaEmpty">Aucune campagne publiée pour le moment.</p><div id="metaList"></div></section>
 <section id="aiAssistant" aria-labelledby="aiHeading"><div class="audHead"><div><h2 id="aiHeading">Assistant IA</h2><p><small id="aiStatus">Ciblage, annonces, budget et analyse, proposés par l’IA. Rien n’est lancé sans votre validation.</small></p></div></div>
-<div class="aiBar"><button type="button" id="aiAutopilot" class="bigCta">Préparer ma campagne avec l’IA</button><button type="button" class="secondary" id="aiTargeting">Ciblage intelligent</button><button type="button" class="secondary" id="aiCopy">Écrire les annonces</button><button type="button" class="secondary" id="aiBudget">Optimiser le budget</button><button type="button" class="secondary" id="aiViral">Titres, description et vidéo virale</button><button type="button" class="secondary" id="aiInsights">Analyser mes résultats</button></div>
+<p class="aiAutoDescription">L’IA prépare automatiquement un brouillon : produit, canaux, textes, ciblage et budget. Vérifiez le résultat avant tout lancement publicitaire.</p>
+<div class="aiBar"><button type="button" id="aiAutopilot" class="bigCta">Créer mon brouillon avec l’IA</button><button type="button" class="secondary" id="aiTargeting">Ciblage intelligent</button><button type="button" class="secondary" id="aiCopy">Écrire les annonces</button><button type="button" class="secondary" id="aiBudget">Optimiser le budget</button><button type="button" class="secondary" id="aiViral">Titres, description et vidéo virale</button><button type="button" class="secondary" id="aiInsights">Analyser mes résultats</button></div>
 <form id="aiChat" class="aiChat"><label>Demandez à l’assistant<input id="aiMessage" maxlength="600" placeholder="Exemple : prépare une campagne avec 30 par jour" autocomplete="off"></label><button type="submit">Envoyer</button></form>
 <p id="aiNotice" class="notice" role="status" hidden></p><div id="aiOutput" aria-live="polite"></div></section>
 <section id="audience" aria-labelledby="audienceHeading"><div class="audHead"><div><h2 id="audienceHeading">Audience de la boutique</h2><p><small>Provenance, pays et ville, heures de visite, pages consultées, paniers, achats, mentions J’aime et abonnements.</small></p></div><div class="audControls"><label>Période<select id="audiencePeriod"><option value="24h">24 heures</option><option value="7d" selected>7 jours</option><option value="30d">30 jours</option><option value="90d">90 jours</option></select></label><button type="button" id="audienceRefresh" class="secondary">Actualiser</button><button type="button" id="audienceExport" class="secondary">Exporter en CSV</button></div></div>
@@ -2251,12 +2255,111 @@ function showInsights(d,parent){
   const c=card(L('Analyse des 7 derniers jours'),d.source);c.append(text('p',d.summary));
   c.append(list(d.items.map(i=>i.title+' — '+i.detail)));parent.append(c);
 }
+/* Transforme une recommandation IA en brouillon modifiable, sans publication ni débit.
+   Les canaux non pris en charge et les pays inconnus ne sont jamais ajoutés. */
+function applyAiCampaignPlan(data){
+  if(!draft.product||draft.status==='launched'){
+    setNotice(L('Générez d’abord les annonces du produit dans « Destination de l’annonce ».'));return false;
+  }
+  const proposals=data?.copy?.channels;
+  if(!proposals||typeof proposals!=='object'){
+    setNotice(L('Le plan IA est incomplet. Aucun changement appliqué.'));return false;
+  }
+  const available=[...byId('channels').querySelectorAll('input[type="checkbox"]')];
+  const wanted=available.filter(input=>Object.hasOwn(proposals,input.value)).map(input=>input.value);
+  if(!wanted.length){
+    setNotice(L('Aucun canal de ce plan n’est disponible dans Diffuséo Ads.'));return false;
+  }
+  for(const input of available)input.checked=wanted.includes(input.value);
+  byId('channels').dispatchEvent(new Event('change',{bubbles:true}));
+  // La sélection propose uniquement une valeur du budget existant, sans inventer
+  // un montant autorisé ou créer de dépense.
+  const budget=Number(data?.budget?.budget);
+  const budgetPicker=byId('budget');
+  if(Number.isFinite(budget)&&budget>0&&[...budgetPicker.options].some(o=>Number(o.value)===budget)){
+    budgetPicker.value=String(budget);
+    budgetPicker.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  // La répartition s'applique aux groupes réellement utilisés dans l'app (Meta
+  // combine Facebook et Instagram) et non à des plateformes non disponibles.
+  const proposed=Array.isArray(data?.budget?.allocation)?data.budget.allocation:[];
+  const weights=new Map(proposed.filter(row=>row&&Number.isFinite(Number(row.percent))&&Number(row.percent)>=0)
+    .map(row=>[row.channel,Number(row.percent)]));
+  const groups=plan().map(([name])=>name).filter(name=>name!==telegram);
+  const selectedGroups=groups.map(name=>({name,weight:name.split(' + ').reduce((n,c)=>n+(weights.get(c)||0),0)}));
+  const sum=selectedGroups.reduce((n,row)=>n+row.weight,0);
+  if(sum>0&&selectedGroups.length){
+    const portions=selectedGroups.map(row=>({name:row.name,raw:100*row.weight/sum}));
+    const shares=portions.map(row=>Math.floor(row.raw));
+    let remain=100-shares.reduce((a,b)=>a+b,0);
+    const order=portions.map((row,i)=>({i,fraction:row.raw-shares[i]})).sort((a,b)=>b.fraction-a.fraction);
+    for(let i=0;i<remain;i++)shares[order[i%order.length].i]++;
+    for(const key of Object.keys(customShares))delete customShares[key];
+    selectedGroups.forEach((row,i)=>{customShares[row.name]=shares[i];});
+    byId('customSplit').checked=true;
+    byId('customSplit').dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  // Le moteur IA peut retourner des noms de pays. On ne retient que ceux qui
+  // correspondent exactement à un code connu / à un nom reconnu par le navigateur.
+  const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+  const names=new Map();
+  for(const code of countryCodes){
+    names.set(norm(code),code);
+    for(const locale of ['fr','en']){
+      try{names.set(norm(new Intl.DisplayNames([locale],{type:'region'}).of(code)),code);}catch{}
+    }
+  }
+  const places=Array.isArray(data?.targeting?.countries)?data.targeting.countries:[];
+  const validCountries=[...new Set(places.map(name=>names.get(norm(name))).filter(Boolean))].slice(0,5);
+  if(validCountries.length){
+    targetedCountries.clear();
+    for(const code of validCountries)targetedCountries.add(code);
+    clearLocalTarget();
+  }
+  // Chaque canal reçoit son propre texte plutôt que de recopier la première
+  // annonce sur toutes les régies.
+  for(const channel of wanted){
+    const proposedText=proposals[channel];
+    const variant=draft.variants.get(channel);
+    if(!variant||!proposedText)continue;
+    const headline=Array.isArray(proposedText.headlines)?proposedText.headlines[0]:null;
+    const body=Array.isArray(proposedText.texts)?proposedText.texts[0]:null;
+    const description=Array.isArray(proposedText.descriptions)?proposedText.descriptions[0]:null;
+    if(typeof headline==='string'&&headline.trim())variant.title=headline.slice(0,120);
+    if(typeof body==='string'&&body.trim())variant.copy=body.slice(0,2000);
+    if(typeof description==='string'&&description.trim())variant.description=description.slice(0,500);
+  }
+  byId('variant').value='all';
+  update();showVariant();
+  setNotice(L('Brouillon IA préparé : vérifiez les canaux, le ciblage, le budget et chaque annonce avant toute publication.'));
+  byId('preview').scrollIntoView({behavior:'smooth',block:'start'});
+  return true;
+}
+async function ensureAiCampaignProduct(){
+  if(draft.status==='launched'){
+    setNotice(L('Cette campagne a déjà été lancée. Préparez un nouveau brouillon.'));return false;
+  }
+  if(draft.product)return true;
+  const form=byId('product');
+  if(!form.checkValidity()){
+    setNotice(L('Ajoutez un lien produit HTTPS valide avant la création automatique.'));return false;
+  }
+  setNotice(L('Préparation du produit et de ses médias…'));
+  form.requestSubmit();
+  for(let i=0;i<60;i++){
+    if(draft.product)return true;
+    if(!importPending&&i>8&&byId('generation').textContent.includes('indisponible'))break;
+    await new Promise(resolve=>setTimeout(resolve,250));
+  }
+  if(draft.product)return true;
+  setNotice(L('Import du produit impossible. Vérifiez son lien et ses informations.'));return false;
+}
 function show(kind,data,keep){
   if(!keep)out.replaceChildren();
   if(kind==='autopilot'){showTargeting(data.targeting,out);showCopy(data.copy,out);showBudget(data.budget,out);
     const c=card(L('Prochaines étapes'),data.source);c.append(list(data.steps));
-    const first=Object.values(data.copy.channels)[0];const b=text('button',L('Appliquer le plan à l’aperçu'));b.type='button';
-    b.addEventListener('click',()=>{apply(first);setNotice(L('Plan appliqué : relisez l’aperçu puis lancez depuis « Budget et lancement ».'));byId('preview')?.scrollIntoView?.({behavior:'smooth'});});
+    const b=text('button',L('Appliquer le plan au brouillon'));b.type='button';
+    b.addEventListener('click',()=>applyAiCampaignPlan(data));
     c.append(b);out.append(c);}
   else if(kind==='targeting')showTargeting(data,out);
   else if(kind==='copy')showCopy(data,out);
@@ -2295,7 +2398,7 @@ byId('aiViral').addEventListener('click',async()=>{
   const d=await call('/api/ai/viral',{product:product()});if(d){out.replaceChildren();showViral(d,out);}
 });
 function needProduct(){if(product().name||product().facts)return false;setNotice(L('Choisissez d’abord un produit dans « Destination de l’annonce » (nom ou description).'));return true;}
-byId('aiAutopilot').addEventListener('click',async()=>{if(needProduct())return;const d=await call('/api/ai/autopilot',{product:product(),budget:Number(byId('budget')?.value)||20});if(d)show('autopilot',d);});
+byId('aiAutopilot').addEventListener('click',async()=>{if(!await ensureAiCampaignProduct())return;const d=await call('/api/ai/autopilot',{product:{name:draft.product.name,facts:draft.product.facts,url:draft.product.url},budget:Number(byId('budget')?.value)||20});if(d)show('autopilot',d);});
 byId('aiTargeting').addEventListener('click',async()=>{if(needProduct())return;const d=await call('/api/ai/targeting',{product:product()});if(d)show('targeting',d);});
 byId('aiCopy').addEventListener('click',async()=>{if(needProduct())return;const d=await call('/api/ai/copy',{product:product(),channel:'all'});if(d)show('copy',d);});
 byId('aiBudget').addEventListener('click',async()=>{const d=await call('/api/ai/budget',{budget:Number(byId('budget')?.value)||20,channels:[]});if(d)show('budget',d);});
