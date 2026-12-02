@@ -591,8 +591,9 @@ def autopilot(shop, body):
         per_channel[channel] = _local_copy(product, channel, language, target['tone'])
     spread = budget(shop, {'budget': body.get('budget') or 20, 'channels': channels})
     return {'targeting': target, 'copy': {**ads, 'channels': per_channel}, 'budget': spread,
-            'steps': ['Vérifiez le ciblage et les textes proposés.', 'Appliquez le plan : il remplit l’aperçu et la répartition.',
-                      'Lancez depuis « Budget et lancement » : sur Meta, la campagne est créée en pause et vous l’activez vous-même.'],
+            'steps': ['Vérifiez le ciblage, les canaux et les textes proposés.', 'Appliquez le plan au brouillon : vérifiez ensuite le montant, la répartition et chaque annonce.',
+                      'La publication reste une action distincte et volontaire : Meta crée une campagne en pause, les autres régies peuvent nécessiter un export manuel.'],
+            'draft_only': True, 'requires_merchant_approval': True, 'automatically_published': False,
             'source': 'ia' if 'ia' in (target['source'], ads['source'], spread['source']) else 'local'}
 
 
