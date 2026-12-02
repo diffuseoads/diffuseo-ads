@@ -30,7 +30,7 @@ class PremiumWorkspaceTests(unittest.TestCase):
 
     def test_real_metrics_only(self):
         overview = PAGE.split('<section class="premiumOverview"', 1)[1].split('</section>', 1)[0]
-        self.assertNotRegex(overview, r'\\b(?:ROAS|58\\s?420|2\\s?384|312\\s?480)\\b')
+        self.assertNotRegex(overview, r'\b(?:ROAS|58\s?420|2\s?384|312\s?480)\b')
         self.assertIn('Mesures réelles de la boutique', overview)
         self.assertNotIn('Plan actuel', overview)
         self.assertNotIn('Automatisations actives', overview)
