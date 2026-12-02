@@ -180,7 +180,7 @@ def validate(body):
     if not isinstance(start_date, str) or not isinstance(end_date, str):
         raise MetaError('Choisissez une date de début et une date de fin.')
     try:
-        if not re.fullmatch(r'\\d{4}-\\d{2}-\\d{2}', start_date) or not re.fullmatch(r'\\d{4}-\\d{2}-\\d{2}', end_date):
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', start_date) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', end_date):
             raise ValueError
         start = date.fromisoformat(start_date)
         end = date.fromisoformat(end_date)
