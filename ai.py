@@ -9,6 +9,7 @@ la publication passe toujours par le parcours existant (Meta : création en paus
 Les textes de la fiche produit sont traités comme des données, jamais comme des instructions.
 """
 import json
+import math
 import re
 import threading
 import time
@@ -136,25 +137,30 @@ def usage(shop, plan, now=None):
 
 
 def consume(shop, plan, now=None):
-    """Décompte une requête IA ; lève AIError si le quota mensuel ou le débit par minute est dépassé."""
-    now = now or time.time()
+    """Décompte une requête IA sans dépasser le quota en cas d'appels concurrents."""
+    now = time.time() if now is None else now
     minute = int(now // 60)
+    month = _month(now)
+    limit = QUOTA.get(plan, 0)
+    _ensure_table()
     with _lock:
         window, used = _calls.get(shop, (minute, 0))
         if window != minute:
-            window, used = minute, 0
+            used = 0
         if used >= PER_MINUTE:
             raise AIError('Trop de demandes. Réessayez dans une minute.', 429)
-        _calls[shop] = (window, used + 1)
-    state = usage(shop, plan, now)
-    if state['remaining'] <= 0:
-        raise AIError('Quota IA du mois atteint pour votre forfait.', 402,
-                      {'upgrade': 'pro' if plan == 'starter' else 'business', 'usage': state})
-    with store._lock:
-        store._db.execute('INSERT INTO ai_usage(shop, month, count) VALUES(?,?,1) '
-                          'ON CONFLICT(shop, month) DO UPDATE SET count=count+1', (shop, _month(now)))
-    return usage(shop, plan, now)
-
+        with store._lock:
+            row = store._db.execute('SELECT count FROM ai_usage WHERE shop=? AND month=?',
+                                    (shop, month)).fetchone()
+            count = row[0] if row else 0
+            if count >= limit:
+                state = {'used': count, 'limit': limit, 'remaining': 0}
+                raise AIError('Quota IA du mois atteint pour votre forfait.', 402,
+                              {'upgrade': 'pro' if plan == 'starter' else 'business', 'usage': state})
+            store._db.execute('INSERT INTO ai_usage(shop, month, count) VALUES(?,?,1) '
+                              'ON CONFLICT(shop, month) DO UPDATE SET count=count+1', (shop, month))
+        _calls[shop] = (minute, used + 1)
+        return {'used': count + 1, 'limit': limit, 'remaining': limit - count - 1}
 
 # ---- Entrées --------------------------------------------------------------------------
 
@@ -468,17 +474,28 @@ def real_performance(shop):
 def budget(shop, body):
     try:
         total = float(body.get('budget') or 0)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         total = 0
-    if not 0 < total <= 1_000_000:
+    if not math.isfinite(total) or not 0 < total <= 1_000_000:
         raise AIError('Indiquez un budget quotidien valide.')
-    selected = [c for c in (body.get('channels') or []) if c in CHANNELS]
+    requested = body.get('channels')
+    if requested is not None and not isinstance(requested, list):
+        raise AIError('Les canaux doivent être une liste valide.')
+    selected = list(dict.fromkeys(c for c in (requested or []) if isinstance(c, str) and c in CHANNELS))
     performance = []
     if isinstance(body.get('performance'), list):
         for row in body['performance'][:20]:
             if isinstance(row, dict) and row.get('channel') in CHANNELS:
-                performance.append({'channel': row['channel'], 'name': clean(row.get('name'), 60),
-                                    **{k: max(0.0, float(row.get(k) or 0)) for k in ('spend', 'clicks', 'impressions', 'conversions')}})
+                values = {}
+                for key in ('spend', 'clicks', 'impressions', 'conversions'):
+                    try:
+                        value = float(row.get(key) or 0)
+                    except (TypeError, ValueError, OverflowError):
+                        raise AIError('Données de performance invalides.')
+                    if not math.isfinite(value) or value < 0:
+                        raise AIError('Données de performance invalides.')
+                    values[key] = value
+                performance.append({'channel': row['channel'], 'name': clean(row.get('name'), 60), **values})
     if not performance:
         performance = real_performance(shop)
     selected = selected or sorted({r['channel'] for r in performance}) or ['Facebook', 'Instagram', 'Google Search']
