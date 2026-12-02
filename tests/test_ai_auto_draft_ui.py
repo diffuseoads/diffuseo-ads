@@ -37,7 +37,7 @@ class AIAutomaticDraftUITests(unittest.TestCase):
         self.assertIn('Aucun changement appliqué',section)
 
     def test_shopify_legacy_ids_remain_and_no_video_embedded(self):
-        ids = re.findall(r'\\bid="([^"]+)"',PAGE)
+        ids = re.findall(r'\bid="([^"]+)"',PAGE)
         self.assertEqual(len(ids),len(set(ids)))
         for key in ('shopifyPicker','shopifyProduct','billingStatus','billingPlans',
                     'audienceKpis','audienceInstall','connectAll','permDialog',
