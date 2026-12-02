@@ -19,7 +19,7 @@ class AIAutomaticDraftUITests(unittest.TestCase):
                     self.assertTrue(entries[label][lang])
 
     def test_ai_prepares_multi_channel_editable_draft(self):
-        for marker in ('function ensureAiCampaignProduct()', 'function applyAiCampaignPlan(data)',
+        for marker in ('function ensureAiCampaignProduct()', 'function applyAiCampaignPlan(data, plannedProduct)',
                        'draft.variants.get(channel)', 'targetedCountries.clear()',
                        "byId('channels').dispatchEvent(new Event('change'",
                        "byId('customSplit').dispatchEvent(new Event('change'",
@@ -29,12 +29,20 @@ class AIAutomaticDraftUITests(unittest.TestCase):
                 self.assertIn(marker,PAGE)
 
     def test_ai_never_launches_or_charges_campaign(self):
-        section = PAGE.split('function applyAiCampaignPlan(data)',1)[1].split('async function ensureAiCampaignProduct',1)[0]
+        section = PAGE.split('function applyAiCampaignPlan(data, plannedProduct)',1)[1].split('async function ensureAiCampaignProduct',1)[0]
         self.assertNotIn("byId('launch').click()",section)
         self.assertNotIn("byId('metaCreate').click()",section)
         self.assertNotIn("fetch('/api/billing",section)
         self.assertIn("draft.status==='launched'",section)
         self.assertIn('Aucun changement appliqué',section)
+
+    def test_ai_plan_is_bound_to_the_imported_destination(self):
+        section = PAGE.split('function applyAiCampaignPlan(', 1)[1]
+        self.assertLess(section.index('plannedProduct!==currentProduct()'),
+                        section.index('input.checked=wanted.includes(input.value)'))
+        self.assertLess(section.index('targetedCountries.clear()'),
+                        section.index("name.split(' + ').every(channelEligibility)"))
+        self.assertIn('draft.product?.input===productInput()', PAGE)
 
     def test_shopify_legacy_ids_remain_and_no_video_embedded(self):
         ids = re.findall(r'\bid="([^"]+)"',PAGE)
