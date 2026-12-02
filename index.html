@@ -128,8 +128,107 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:480px){header{padding:12px 14px;gap:9px}.brand{flex-basis:100%}.hero h1{font-size:30px}.heroAction{white-space:normal}.grid{margin-top:16px}main section,main aside{border-radius:13px;padding:15px}#connections nav.adLinks.adChannelLinks .adChannelEntry a{font-size:13px;padding:10px 12px}.connActions button{max-width:100%}.bigCta{min-width:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button,.headerLink,.heroAction,input,textarea,select{transition:none!important}button:active:not(:disabled){transform:none}#connections .adLinks a:hover{transform:none}}
 </style>
-<body><p id="shopifyReviewNotice" class="notice" hidden>Les campagnes sont préparées dans Diffuséo Ads puis exportées vers chaque régie (Facebook, Instagram, TikTok, Google, Microsoft, Pinterest), où vous les publiez.</p><header><div class="brand"><span class="brandmark" aria-hidden="true">↗</span><strong>Diffuséo Ads</strong></div><a class="headerLink" href="#campaignReport">Suivi des campagnes</a><a class="headerLink" href="#connections">Comptes publicitaires</a><a class="headerLink" href="#audience">Audience<span id="audAlertBadge" class="audBadge" hidden></span></a><a class="headerLink" href="#billing">Forfait<span id="planBadge" class="planBadge"></span></a><select id="language" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option><option value="it">Italiano</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="ru">Русский</option><option value="zh">简体中文</option><option value="zht">繁體中文</option></select></header>
-<main><div class="hero"><div><h1>Créer une campagne</h1><p>Préparez vos annonces et répartissez votre budget depuis un seul écran.</p></div><a class="heroAction" href="#channels">Canaux de diffusion <span aria-hidden="true">↓</span></a></div>
+<style id="premiumDesign">
+/* Diffuséo Ads · Premium Workspace — progressive enhancement, no external assets */
+:root{--premium-ink:#151638;--premium-purple:#6439e6;--premium-subtle:#6b7191;--premium-stroke:#e8e8f4;--premium-shadow:0 12px 40px rgba(27,30,87,.045)}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{display:grid;grid-template-columns:244px minmax(0,1fr);align-items:start;background:#f8f8fd;color:var(--premium-ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}
+#shopifyReviewNotice{grid-column:1/-1;margin:0;border-radius:0}
+.premiumSidebar{position:sticky;top:0;grid-row:span 4;height:100dvh;display:flex;flex-direction:column;overflow:auto;margin:0;border:0;border-radius:0;padding:27px 14px 18px;background:radial-gradient(circle at 5% 98%,#492ba080,transparent 30%),linear-gradient(165deg,#111334 0%,#1d184c 57%,#161237 100%);color:#fff;box-shadow:none;z-index:90}
+.premiumLogo{display:flex;align-items:center;gap:12px;padding:4px 9px 26px;color:#fff;text-decoration:none;font-size:19px;font-weight:800;letter-spacing:-.05em;white-space:nowrap}
+.premiumLogo:hover,.premiumLogo:focus-visible{color:#fff;text-decoration:none}
+.premiumLogo em{font-style:normal;color:#b48dff}.premiumLogoIcon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#a16dff,#4e6eff);font-size:25px;box-shadow:0 9px 20px #0003}
+.premiumNavLabel{padding:9px 14px 13px;color:#9390bd;font-size:10px;font-weight:800;letter-spacing:.14em}
+.premiumNav{display:flex;flex-direction:column;gap:5px}.premiumNavLink{display:flex;align-items:center;gap:12px;min-height:44px;padding:11px 13px;border-radius:12px;color:#deddf5;text-decoration:none;font-size:13px;font-weight:650;transition:background .15s,color .15s}
+.premiumNavLink>span{display:inline-grid;place-items:center;width:22px;font-size:18px;font-weight:500;flex:none}
+.premiumNavLink:hover,.premiumNavLink:focus-visible{color:#fff;background:#ffffff1a;text-decoration:none}
+.premiumNavLink.is-active{background:linear-gradient(105deg,#6243c9,#403782);color:#fff;box-shadow:0 6px 14px #0002}
+.premiumSidebarBottom{margin-top:auto;padding-top:25px}.premiumSideNote{padding:17px;border:1px solid #9487d577;border-radius:16px;background:linear-gradient(135deg,#49348385,#2b22556b)}
+.premiumSideNote>span{font-size:22px;color:#d9b8ff}.premiumSideNote strong{display:block;color:#fff;font-size:14px;margin:6px 0}.premiumSideNote p{font-size:12px;line-height:1.55;color:#d7d2ef;margin:0 0 14px}
+.premiumSideNote a{display:flex;justify-content:space-between;align-items:center;background:#fff;color:#2d2357;font-size:12px;font-weight:800;text-decoration:none;padding:11px 12px;border-radius:10px}
+.premiumSideHelp{display:flex;gap:10px;justify-content:space-between;padding:18px 4px 0}.premiumSideHelp a{font-size:11px;text-decoration:none;color:#b7b3d3}
+body>header{grid-column:2;display:flex;gap:14px;min-height:76px;background:#fff;color:#161934;border-bottom:1px solid var(--premium-stroke);box-shadow:none;padding:14px clamp(18px,2.4vw,36px);position:sticky;top:0;z-index:80;justify-content:flex-end}
+body>header .brand{margin-right:auto;display:flex;align-items:center}
+body>header .brand strong{color:#202044;font-size:16px}body>header .brandmark{background:linear-gradient(135deg,#9865f6,#563ada)}
+body>header .headerLink{color:#454b70;font-size:12px;border:1px solid transparent;white-space:nowrap}body>header .headerLink:hover{background:#f2efff;color:#5a35ce}
+body>header small{color:#5d6685}
+body>header #language{max-width:148px;margin:0;border:1px solid #e4e6f4;border-radius:10px;color:#373958;background:#fafaff;min-height:40px}
+body>main{grid-column:2;width:100%;max-width:1580px;padding:28px clamp(16px,2.2vw,34px) 48px;margin:0 auto}
+body>footer{grid-column:2;background:transparent}
+.premiumOverview{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0 0 25px!important}
+.premiumWelcome{display:flex;align-items:center;justify-content:space-between;gap:22px;position:relative;overflow:hidden;padding:28px 30px;border:1px solid #ece8ff;border-radius:22px;background:radial-gradient(circle at 88% 20%,#e0d1ff 0%,transparent 24%),radial-gradient(circle at 100% 80%,#edeaff 0%,transparent 34%),linear-gradient(110deg,#fff,#faf8ff);box-shadow:var(--premium-shadow)}
+.premiumWelcome>div{position:relative;z-index:1}.premiumEyebrow{font-size:10px!important;font-weight:850!important;letter-spacing:.12em!important;color:#6841d1!important;margin:0 0 10px!important}
+.premiumWelcome h1{color:#18163e;font-size:clamp(23px,2.4vw,36px);line-height:1.17;letter-spacing:-.045em;margin:0 0 10px;font-weight:850}
+.premiumWelcome h1 span{color:#8757e8}.premiumWelcome p:not(.premiumEyebrow){font-size:13px;line-height:1.55;color:#626986;margin:0;max-width:70ch}
+.premiumPrimary{flex:none;padding:13px 19px;border-radius:12px;background:linear-gradient(135deg,#7243f4,#5933d6);color:#fff!important;font-size:12px;font-weight:800;white-space:nowrap;text-decoration:none;box-shadow:0 9px 17px #6440d32c}
+.premiumPrimary span{margin-left:10px}.premiumPrimary:hover{text-decoration:none;filter:brightness(.96)}
+.premiumQuickGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:16px 0 24px}
+.premiumQuickCard{display:flex;gap:11px;align-items:center;min-height:88px;padding:15px 14px;background:#fff;border:1px solid var(--premium-stroke);box-shadow:var(--premium-shadow);border-radius:16px;text-decoration:none;color:var(--premium-ink)}
+.premiumQuickCard:hover,.premiumQuickCard:focus-visible{border-color:#b9a2ff;text-decoration:none;transform:translateY(-1px)}
+.premiumQuickCard>span:nth-child(2){min-width:0;flex:1}.premiumQuickCard strong{display:block;font-size:13px;color:#222345;margin-bottom:5px}.premiumQuickCard small{display:block;font-size:11px;line-height:1.35;color:#7a809a}
+.premiumQuickArrow{color:#9ba0b8;font-size:14px}.premiumQuickIcon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:#f0eafe;color:#6b3ee8;font-size:23px}
+.premiumQuickIcon.is-teal{background:#e8faf6;color:#009e8e}.premiumQuickIcon.is-blue{background:#eaf1ff;color:#3179ea}.premiumQuickIcon.is-gold{background:#fff5e3;color:#b87913}
+.premiumToolsHead{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 4px 12px}.premiumToolsHead h2{color:#202044;font-size:18px;font-weight:850;margin:0 0 4px}.premiumToolsHead p{color:#80849d;font-size:12px;margin:0}
+.premiumToolsHead>a{font-size:12px;font-weight:800;color:#6741df;text-decoration:none;white-space:nowrap}
+.premiumToolsGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.premiumToolsGrid>a{display:flex;flex-direction:column;align-items:flex-start;gap:9px;text-decoration:none;background:#fff;border:1px solid var(--premium-stroke);padding:17px 15px;border-radius:16px;box-shadow:var(--premium-shadow);min-width:0;min-height:132px}
+.premiumToolsGrid>a:hover,.premiumToolsGrid>a:focus-visible{border-color:#b9a2ff;transform:translateY(-1px);text-decoration:none}
+.premiumToolSymbol{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:#f0eafe;color:#6c42e8;font-size:21px}
+.premiumToolsGrid strong{font-size:12px;color:#272748;line-height:1.2}.premiumToolsGrid small{font-size:11px;color:#8588a0;line-height:1.4}
+body main .hero{border:1px solid #e9e4fa;background:linear-gradient(120deg,#292358,#423187)!important;box-shadow:0 11px 27px #2c21631e;border-radius:20px;padding:22px 26px}
+body main .hero h1{font-size:clamp(23px,2.1vw,30px)!important;letter-spacing:-.025em}body main .hero p{font-size:13px;opacity:.86}
+body main .heroAction{background:#ffffff1b;border:1px solid #ffffff3b;border-radius:11px;color:#fff}
+body main .grid{gap:18px;margin-top:18px;grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr)}
+body main section:not(.premiumOverview),body main aside{border:1px solid var(--premium-stroke);background:#fff;border-radius:17px;box-shadow:var(--premium-shadow);padding:23px;margin-bottom:18px}
+body main section h2,body main aside h2{font-size:17px;letter-spacing:-.025em;color:#202044;font-weight:800}
+body main input:not([type=checkbox]),body main textarea,body main select{border:1px solid #e1e3f0;color:#242744;background:#fff;border-radius:11px;min-height:41px}
+body main input:not([type=checkbox]):focus,body main textarea:focus,body main select:focus{border-color:#7757e3;box-shadow:0 0 0 3px #7148e51a}
+body main button:not(.secondary):not([data-interval]){background:linear-gradient(135deg,#7045eb,#5e3cce);border-radius:10px;color:white}
+body main button.secondary{background:#f7f6fe;color:#41386e;border:1px solid #e4defa;border-radius:10px}
+body main .notice{background:#f3f0ff;border-color:#e4def8;border-left-color:#7854e5;color:#393263}
+body main .planNote{border-radius:11px}body main .audCard{background:#fdfdff;border-color:#eeedf6}
+body main .connCard{border-color:#e9e7f2!important;background:#fdfcff!important}
+body main .adLinks.adChannelLinks{gap:9px}body main .adLinks.adChannelLinks .adChannelEntry a{border-radius:11px}
+body main #billing .billCard.popular,body main #billing .billCard.current{border-color:#b9a4ff;box-shadow:0 9px 25px #6546d91c}
+body main #billing .billToggle button[aria-pressed=true]{background:#6840df;color:#fff}
+body main .audControls,body main .connActions,body main .actions{gap:10px}
+@media(min-width:1200px){body>header .brand{display:none}}
+@media(max-width:1180px){body{grid-template-columns:206px minmax(0,1fr)}.premiumLogo{font-size:16px}.premiumNavLink{font-size:12px;gap:8px}.premiumQuickGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.premiumToolsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}body>header .headerLink{display:none}}
+@media(max-width:790px){body{display:block}body>.premiumSidebar{position:relative;height:auto;min-height:0;padding:12px 13px;z-index:1;overflow:visible;border-radius:0}body>.premiumSidebar .premiumLogo{padding:0 4px 9px;font-size:17px}body>.premiumSidebar .premiumNavLabel,body>.premiumSidebar .premiumSidebarBottom{display:none}.premiumNav{flex-direction:row;overflow-x:auto;gap:6px;padding:2px 0 4px;scrollbar-width:thin}.premiumNavLink{white-space:nowrap;min-height:40px;padding:9px 12px;font-size:12px}.premiumNavLink>span{font-size:15px;width:16px}body>header{position:sticky;top:0;padding:10px 15px;min-height:58px}body>header .brand{display:none}body>header .headerLink{display:none}body>header #language{max-width:160px}body>main{padding:17px 14px 34px}.premiumWelcome{padding:23px 20px;align-items:flex-start}.premiumToolsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}body main .grid{grid-template-columns:1fr;gap:14px}}
+@media(max-width:560px){.premiumWelcome{display:block;padding:22px 18px}.premiumWelcome h1{font-size:25px}.premiumPrimary{display:inline-block;margin-top:18px}.premiumQuickGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.premiumQuickCard{min-height:98px;padding:11px;gap:8px}.premiumQuickIcon{width:32px;height:32px;font-size:18px}.premiumQuickArrow{display:none}.premiumToolsHead{align-items:flex-start;flex-direction:column}.premiumToolsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.premiumToolsGrid>a{min-height:124px;padding:12px}.premiumWelcome p:not(.premiumEyebrow){font-size:12px}body main .hero{padding:21px 17px!important}body main section:not(.premiumOverview),body main aside{padding:17px}}
+@media(prefers-reduced-motion:reduce){.premiumNavLink,.premiumQuickCard,.premiumToolsGrid>a{transition:none!important;transform:none!important}html{scroll-behavior:auto}}
+</style>
+<body><p id="shopifyReviewNotice" class="notice" hidden>Les campagnes sont préparées dans Diffuséo Ads puis exportées vers chaque régie (Facebook, Instagram, TikTok, Google, Microsoft, Pinterest), où vous les publiez.</p><aside class="premiumSidebar" aria-label="Navigation principale">
+  <a class="premiumLogo" href="#workspace" aria-label="Diffuséo Ads, tableau de bord"><span class="premiumLogoIcon" aria-hidden="true">◈</span><span>Diffuséo <em>Ads</em></span></a>
+  <div class="premiumNavLabel">ESPACE DE TRAVAIL</div>
+  <nav class="premiumNav" aria-label="Sections de l’application">
+    <a class="premiumNavLink is-active" data-nav="workspace" href="#workspace"><span aria-hidden="true">⌂</span> Tableau de bord</a>
+    <a class="premiumNavLink" data-nav="campaign" href="#campaignReport"><span aria-hidden="true">▤</span> Campagnes</a>
+    <a class="premiumNavLink" data-nav="connections" href="#connections"><span aria-hidden="true">◈</span> Canaux publicitaires</a>
+    <a class="premiumNavLink" data-nav="aiAssistant" href="#aiAssistant"><span aria-hidden="true">✧</span> Studio IA</a>
+    <a class="premiumNavLink" data-nav="audience" href="#audience"><span aria-hidden="true">◎</span> Audience &amp; statistiques</a>
+    <a class="premiumNavLink" data-nav="preview" href="#preview"><span aria-hidden="true">▧</span> Contenus &amp; aperçu</a>
+    <a class="premiumNavLink" data-nav="billing" href="#billing"><span aria-hidden="true">◇</span> Abonnement</a>
+  </nav>
+  <div class="premiumSidebarBottom"><div class="premiumSideNote"><span aria-hidden="true">✧</span><strong>Création plus simple</strong><p>Préparez vos visuels, comparez les canaux et suivez votre audience au même endroit.</p><a href="#product">Créer une campagne <span aria-hidden="true">→</span></a></div><div class="premiumSideHelp"><a href="/support" target="_blank" rel="noopener">Aide &amp; support</a><a href="/privacy" target="_blank" rel="noopener">Confidentialité</a></div></div>
+</aside><header><div class="brand"><span class="brandmark" aria-hidden="true">↗</span><strong>Diffuséo Ads</strong></div><a class="headerLink" href="#campaignReport">Suivi des campagnes</a><a class="headerLink" href="#connections">Comptes publicitaires</a><a class="headerLink" href="#audience">Audience<span id="audAlertBadge" class="audBadge" hidden></span></a><a class="headerLink" href="#billing">Forfait<span id="planBadge" class="planBadge"></span></a><select id="language" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option><option value="it">Italiano</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="ru">Русский</option><option value="zh">简体中文</option><option value="zht">繁體中文</option></select></header>
+<main><section class="premiumOverview" id="workspace" aria-labelledby="overviewHeading">
+  <div class="premiumWelcome"><div><p class="premiumEyebrow"><span aria-hidden="true">✦</span> VOTRE ESPACE DE TRAVAIL PUBLICITAIRE</p><h1 id="overviewHeading">Bienvenue sur Diffuséo Ads <span aria-hidden="true">✳</span></h1><p>Concevez vos campagnes, explorez vos canaux et analysez l’audience de votre boutique, depuis une interface unifiée.</p></div><a class="premiumPrimary" href="#product">Créer une campagne <span aria-hidden="true">→</span></a></div>
+  <div class="premiumQuickGrid" aria-label="Accès rapides aux outils">
+    <a href="#campaignReport" class="premiumQuickCard"><span class="premiumQuickIcon" aria-hidden="true">▤</span><span><strong>Campagnes</strong><small>Préparation, suivi et export</small></span><span class="premiumQuickArrow" aria-hidden="true">↗</span></a>
+    <a href="#connections" class="premiumQuickCard"><span class="premiumQuickIcon is-teal" aria-hidden="true">◈</span><span><strong>Canaux</strong><small>Connexions et régies officielles</small></span><span class="premiumQuickArrow" aria-hidden="true">↗</span></a>
+    <a href="#audience" class="premiumQuickCard"><span class="premiumQuickIcon is-blue" aria-hidden="true">◎</span><span><strong>Audience</strong><small>Mesures réelles de la boutique</small></span><span class="premiumQuickArrow" aria-hidden="true">↗</span></a>
+    <a href="#billing" class="premiumQuickCard"><span class="premiumQuickIcon is-gold" aria-hidden="true">◇</span><span><strong>Abonnement</strong><small>Forfait et options Shopify</small></span><span class="premiumQuickArrow" aria-hidden="true">↗</span></a>
+  </div>
+  <div class="premiumToolsHead"><div><h2>Vos outils, au même endroit</h2><p>Accédez directement aux fonctionnalités disponibles, sans quitter votre espace.</p></div><a href="#aiAssistant">Explorer le studio IA <span aria-hidden="true">→</span></a></div>
+  <div class="premiumToolsGrid">
+    <a href="#product"><span class="premiumToolSymbol" aria-hidden="true">✎</span><strong>Génération d’annonces</strong><small>À partir de vos produits</small></a>
+    <a href="#preview"><span class="premiumToolSymbol" aria-hidden="true">▧</span><strong>Aperçu des créations</strong><small>Prévisualisez vos contenus</small></a>
+    <a href="#targeting"><span class="premiumToolSymbol" aria-hidden="true">◎</span><strong>Ciblage</strong><small>Paramètres et destinations</small></a>
+    <a href="#aiAssistant"><span class="premiumToolSymbol" aria-hidden="true">✧</span><strong>Assistant IA</strong><small>Aide à la préparation</small></a>
+    <a href="#audience"><span class="premiumToolSymbol" aria-hidden="true">▥</span><strong>Statistiques</strong><small>Visites et conversions</small></a>
+  </div>
+</section>
+<div class="hero"><div><h1>Créer une campagne</h1><p>Préparez vos annonces et répartissez votre budget depuis un seul écran.</p></div><a class="heroAction" href="#channels">Canaux de diffusion <span aria-hidden="true">↓</span></a></div>
 <div class="grid"><div>
 <section><h2>Destination de l’annonce</h2><form id="product"><div id="shopifyPicker" hidden>
 <label>Produit du catalogue Shopify<select id="shopifyProduct"></select></label>
@@ -215,6 +314,25 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div id="billingPlans" class="billGrid"></div>
 <p class="audFoot"><small>Prix en dollars américains, hors taxes. Les souscriptions et résiliations s’effectuent depuis Shopify Admin.</small></p></section></main>
 <footer class="legalLinks"><a href="/privacy" target="_blank" rel="noopener">Politique de confidentialité</a> · <a href="/support" target="_blank" rel="noopener">Aide et support</a></footer>
+<script id="premiumNavigationScript">
+/* Navigation progressive : ne remplace ni les appels Shopify ni les gestionnaires existants. */
+(function(){
+  const links=Array.from(document.querySelectorAll('.premiumNavLink'));
+  const mapping={workspace:'workspace',campaignReport:'campaign',connections:'connections',aiAssistant:'aiAssistant',audience:'audience',preview:'preview',billing:'billing',product:'campaign',targeting:'campaign',metaCampaigns:'campaign'};
+  function active(){
+    const hash=decodeURIComponent(location.hash.slice(1));
+    const selected=mapping[hash]||'workspace';
+    links.forEach(link=>{
+      const on=link.dataset.nav===selected;
+      link.classList.toggle('is-active',on);
+      if(on)link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('hashchange',active);
+  active();
+})();
+</script>
 <script>
 const byId = id => document.getElementById(id);
 const voices={
