@@ -914,7 +914,7 @@ function campaignDates(){
   const start=byId('campaignStart').value, end=byId('campaignEnd').value;
   if(!start||!end)return {valid:false,message:'Choisissez les dates de début et de fin.'};
   if(end<start)return {valid:false,message:'La date de fin doit être égale ou postérieure à la date de début.'};
-  const today=new Date().toLocaleDateString('en-CA',{timeZone:'UTC'});
+  const today=new Date().toISOString().slice(0,10);
   if(start<today)return {valid:false,message:'La date de début ne peut pas être passée (UTC).'};
   const days=(Date.parse(end+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/86400000;
   if(!Number.isFinite(days)||days>365)return {valid:false,message:'La période doit être au maximum de 366 jours.'};
