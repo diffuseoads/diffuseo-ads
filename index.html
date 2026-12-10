@@ -295,6 +295,13 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 <p id="audienceStatus" class="notice" role="status">Chargement de l’audience…</p>
 <div id="audAlert" class="audAlert" role="alert" hidden></div>
 <div id="audienceSetup" class="actions" hidden><button type="button" id="audienceInstall">Installer le suivi</button><a id="audienceTheme" class="audLink" target="_top" rel="noopener" hidden>Activer le bouton J’aime et le temps passé</a><button type="button" id="audienceDemo" class="secondary" hidden>Charger des visites de démonstration</button><button type="button" id="audienceClear" class="secondary" hidden>Effacer les visites de démonstration</button><button type="button" id="audienceDrop" class="secondary" hidden>Simuler une baisse d’audience</button></div>
+<details id="audienceThemeGuide" hidden>
+  <summary>Configurer l’extension de thème</summary>
+  <ol>
+    <li>Ouvrez l’éditeur de thème avec le lien ci-dessus. Dans Intégrations d’applications, activez Diffuséo Ads · Audience. Pour mesurer le temps passé, laissez le réglage correspondant activé, puis enregistrez.</li>
+    <li>Dans le même éditeur, ouvrez le modèle de produit utilisé par votre fiche. Dans une section compatible, choisissez Ajouter un bloc, puis Applications et Bouton J’aime. Enregistrez et vérifiez le bouton dans l’aperçu de la fiche produit.</li>
+  </ol>
+</details>
 <div id="audienceKpis" class="audKpis"></div>
 <div class="audGrid">
 <article class="audCard audWide"><div class="audTrendHead"><h3>Évolution des visiteurs</h3><div id="audTrendSummary" class="audTrendSummary"></div></div><div id="audTrendLegend" class="audTrendLegendRow"></div><p id="audTrendNote" class="audTrendNote"></p><div id="audTrend"></div></article>
@@ -1407,6 +1414,27 @@ Object.assign(translations,{
   'Aucune Page Facebook accessible. Vérifiez les droits du profil connecté sur la Page.':{en:'No Facebook Page is available. Check the connected profile’s permissions on the Page.'}
 });
 const htmlLang={zh:'zh-Hans',zht:'zh-Hant'};
+Object.assign(translations,{
+  'Configurer l’extension de thème':{en:'Set up the theme extension',it:'Configura l’estensione del tema',de:'Theme-Erweiterung einrichten',pt:'Configurar a extensão do tema',ru:'Настройка расширения темы',zh:'设置主题扩展',zht:'設定佈景主題擴充功能'},
+  'Ouvrez l’éditeur de thème avec le lien ci-dessus. Dans Intégrations d’applications, activez Diffuséo Ads · Audience. Pour mesurer le temps passé, laissez le réglage correspondant activé, puis enregistrez.':{
+    en:'Use the link above to open the theme editor. Under App embeds, enable Diffuséo Ads · Audience. To measure time spent, leave that setting on, then save.',
+    it:'Apri l’editor del tema dal link qui sopra. In App incorporate, attiva Diffuséo Ads · Audience. Per misurare il tempo trascorso, lascia attiva la relativa impostazione e salva.',
+    de:'Öffne den Theme-Editor über den obigen Link. Aktiviere unter App-Einbettungen Diffuséo Ads · Audience. Lasse die Einstellung für die Verweildauer eingeschaltet und speichere.',
+    pt:'Abra o editor de temas pelo link acima. Em Incorporações de apps, ative Diffuséo Ads · Audience. Para medir o tempo na página, mantenha essa opção ativa e salve.',
+    ru:'Откройте редактор темы по ссылке выше. В разделе встроенных приложений включите Diffuséo Ads · Audience. Чтобы измерять время просмотра, оставьте эту настройку включённой и сохраните.',
+    zh:'通过上方链接打开主题编辑器。在应用嵌入中启用 Diffuséo Ads · Audience。要统计停留时间，请保留相应设置并保存。',
+    zht:'使用上方連結開啟佈景主題編輯器。在應用程式嵌入中啟用 Diffuséo Ads · Audience。若要統計停留時間，請保持對應設定開啟，然後儲存。'
+  },
+  'Dans le même éditeur, ouvrez le modèle de produit utilisé par votre fiche. Dans une section compatible, choisissez Ajouter un bloc, puis Applications et Bouton J’aime. Enregistrez et vérifiez le bouton dans l’aperçu de la fiche produit.':{
+    en:'In the same editor, open the template for your product page. In a compatible section, choose Add block, then Apps and Like button. Save and check the button in the product page preview.',
+    it:'Nello stesso editor, apri il modello della pagina prodotto. In una sezione compatibile, scegli Aggiungi blocco, poi App e Pulsante Mi piace. Salva e verifica il pulsante nell’anteprima.',
+    de:'Öffne im selben Editor die Vorlage der Produktseite. Wähle in einem kompatiblen Abschnitt Block hinzufügen, dann Apps und „Gefällt mir“-Schaltfläche. Speichere und prüfe die Schaltfläche in der Vorschau.',
+    pt:'No mesmo editor, abra o modelo da página de produto. Em uma seção compatível, escolha Adicionar bloco, depois Apps e Botão Curtir. Salve e confira o botão na prévia da página.',
+    ru:'В том же редакторе откройте шаблон страницы товара. В совместимом разделе выберите «Добавить блок», затем «Приложения» и «Кнопка „Нравится“». Сохраните и проверьте кнопку в предпросмотре.',
+    zh:'在同一编辑器中打开商品页面使用的模板。在兼容的分区中依次选择添加区块、应用和点赞按钮。保存后，在商品页面预览中检查按钮。',
+    zht:'在同一個編輯器中開啟商品頁面使用的範本。在相容的區段依序選取新增區塊、應用程式與按讚按鈕。儲存後，在商品頁面預覽中確認按鈕。'
+  }
+});
 const extraTranslations={};
 const normalizeLocale=value=>{const v=(value||'').toLowerCase();return /^zh[-_](tw|hk|mo|hant)/.test(v)?'zht':v.startsWith('zh')?'zh':v.slice(0,2);};
 const shopifyLocale=normalizeLocale(new URLSearchParams(location.search).get('locale')||'');
@@ -1888,6 +1916,7 @@ function renderAudience(){
   byId('audienceSetup').hidden=false;
   byId('audienceInstall').hidden=data.demo||(data.tracking.pixel&&!data.tracking.error);
   byId('audienceTheme').hidden=!data.theme_editor;
+  byId('audienceThemeGuide').hidden=!data.theme_editor;
   if(data.theme_editor)byId('audienceTheme').href=data.theme_editor;
   byId('audienceDemo').hidden=!data.demo;
   byId('audienceClear').hidden=!data.demo||!t.sessions;
