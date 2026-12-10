@@ -1662,8 +1662,10 @@ if(embeddedShopify){
   refreshShopifyProducts();
 }
 // ---- Publication réelle Meta (application intégrée à Shopify) ----
-var metaState={account:null,pages:null,pageError:'',pageRequest:null,busy:false,campaigns:[],stats:new Map(),timer:null};
-const metaConnection=()=>connectionState.providers.find(provider=>provider.id==='meta');
+var metaState={account:null,sandbox:null,pages:null,pageError:'',pageRequest:null,busy:false,campaigns:[],stats:new Map(),timer:null};
+const metaConnection=()=>metaState.sandbox
+  ?{configured:true,connected:true,selected:metaState.sandbox.account,accounts:[metaState.sandbox]}
+  :connectionState.providers.find(provider=>provider.id==='meta');
 function metaConnectLabel(info){
   return localized(info?.connected||info?.status==='reconnexion'?'Reconnecter Meta':'Connecter Meta');
 }
@@ -1718,7 +1720,10 @@ function refreshMetaButton(){
   byId('metaPage').disabled=!metaState.pages?.length;
   const blocker=metaBlocker();
   byId('metaCreate').disabled=metaState.busy||!!blocker||importPending||generationPending;
-  if(!metaState.busy&&!metaState.message)byId('metaStatus').textContent=blocker?localized(blocker):localized('Prêt : {amount} par jour sur {channels}.',{amount:euro(metaBudget()),channels:metaChannels().join(' + ')});
+  if(!metaState.busy&&!metaState.message){
+    const status=blocker?localized(blocker):localized('Prêt : {amount} par jour sur {channels}.',{amount:euro(metaBudget()),channels:metaChannels().join(' + ')});
+    byId('metaStatus').textContent=metaState.sandbox?'Meta Sandbox · '+status:status;
+  }
 }
 async function metaJson(path,options){
   const response=await apiFetch(path,options);
@@ -1777,7 +1782,9 @@ byId('metaCreate').onclick=async()=>{
       placements:metaChannels().map(channel=>channel.toLowerCase()),link:trackedDestination(draft.product.url,'Facebook','traffic'),
       title:variant.title,message:variant.copy,description:variant.description,beneficiary,payor:beneficiary,
       image_data:await imageData(metaImage())})});
-    metaMessage(localized('Campagne créée en pause sur Meta. Vérifiez-la puis cliquez sur « Activer ».'));
+    metaMessage(data.campaign.sandbox
+      ?'Meta Sandbox · '+localized('En pause')+' · Meta ID '+data.campaign.campaign_id
+      :localized('Campagne créée en pause sur Meta. Vérifiez-la puis cliquez sur « Activer ».'));
     metaState.campaigns.unshift(data.campaign);renderMetaCampaigns();loadMetaStats(data.campaign.campaign_id);
   }catch(error){metaMessage(error.message||localized('Création impossible.'));}
   finally{metaState.busy=false;refreshMetaButton();}
@@ -1793,6 +1800,7 @@ function renderMetaCampaigns(){
     const title=document.createElement('h3');title.textContent=campaign.name;
     const state=document.createElement('p');
     state.textContent=localized(campaign.status==='ACTIVE'?'Diffusion activée':'En pause')+(stats.effective_status?' · Meta'+colon()+stats.effective_status:'');
+    if(campaign.sandbox)state.textContent='Meta Sandbox · '+state.textContent+' · Meta ID '+campaign.campaign_id;
     const figures=document.createElement('div');
     figures.append(row(localized('Dépenses'),metaMoney(stats.spend,stats.currency||campaign.currency)),row(localized('Impressions'),metaNumber(stats.impressions)),
       row(localized('Personnes touchées'),metaNumber(stats.reach)),row(localized('Clics sur le lien'),metaNumber(stats.clicks)),
@@ -1803,7 +1811,7 @@ function renderMetaCampaigns(){
     toggle.onclick=()=>setMetaStatus(campaign,campaign.status==='ACTIVE'?'pause':'activate',toggle);
     const link=document.createElement('a');link.href=stats.manager_url||'https://adsmanager.facebook.com/';link.target='_blank';link.rel='noopener noreferrer';
     link.textContent=localized('Ouvrir dans le Gestionnaire de publicités');
-    actions.append(toggle,link);
+    if(!campaign.sandbox)actions.append(toggle,link);
     const note=document.createElement('p');note.setAttribute('role','status');
     if(stats.error)note.textContent=stats.error;else if(stats.has_data===false)note.textContent=localized('Pas encore de résultats : Meta les transmet après les premières diffusions.');
     card.append(title,state,figures,actions,note);list.append(card);
@@ -1827,6 +1835,8 @@ async function loadMetaStats(id){
 async function loadMetaCampaigns(){
   try{
     const data=await metaJson('/api/campaigns');
+    metaState.sandbox=data.sandbox||null;
+    refreshMetaConnection();
     metaState.campaigns=data.campaigns.filter(item=>item.provider==='meta');
     renderMetaCampaigns();
     for(const campaign of metaState.campaigns.slice(0,10))await loadMetaStats(campaign.campaign_id);

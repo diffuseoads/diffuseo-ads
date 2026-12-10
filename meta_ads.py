@@ -92,6 +92,19 @@ def explain(error):
     return MetaError('Réponse inattendue de Meta.', 502)
 
 
+def sandbox_config(shop):
+    """Configuration serveur, réservée à la boutique Shopify de développement désignée."""
+    if not shop or shop != cfg.env('META_SANDBOX_SHOP') or not shop.endswith('.myshopify.com'):
+        return None
+    account = cfg.env('META_SANDBOX_ACCOUNT_ID')
+    page_id = cfg.env('META_SANDBOX_PAGE_ID')
+    page_name = cfg.env('META_SANDBOX_PAGE_NAME')
+    token = cfg.secret('META_SANDBOX_TOKEN')
+    if not (META_ID.fullmatch(account) and META_ID.fullmatch(page_id) and page_name and token):
+        raise MetaError('La configuration du compte de test Meta est incomplète.', 409)
+    return {'token': token, 'account': 'act_' + account, 'page': {'id': page_id, 'name': page_name}}
+
+
 def connection(shop):
     """Retourne (jeton, compte publicitaire act_…, devise) ou lève MetaError."""
     if not connectors.configured('meta'):
@@ -197,7 +210,10 @@ def validate(body):
 def create_campaign(shop, body):
     """Crée campagne, ensemble, création et publicité EN PAUSE. Supprime la campagne si une étape échoue."""
     spec = validate(body)
-    token, account, currency = connection(shop)
+    sandbox = sandbox_config(shop)
+    if sandbox and spec['page_id'] != sandbox['page']['id']:
+        raise MetaError('Cette Page n’est pas associée au compte de test Meta.', 403)
+    token, account, currency = sandbox_connection(sandbox) if sandbox else connection(shop)
     objective, goal = OBJECTIVES[spec['objective']]
     campaign_id = None
     try:
@@ -244,15 +260,39 @@ def create_campaign(shop, body):
               'creative_id': creative_id, 'account': account, 'name': spec['name'], 'status': 'PAUSED',
               'currency': currency, 'daily_cents': spec['cents'], 'countries': spec['countries'],
               'placements': spec['placements'], 'link': spec['link'], 'created_at': time.time()}
+    if sandbox:
+        record['sandbox'] = True
     store.save_campaign(shop, record)
     return record
+
+
+def sandbox_connection(sandbox):
+    token, account = sandbox['token'], sandbox['account']
+    try:
+        data = call(token, 'GET', account, {'fields': 'id,currency,account_status'})
+    except (HTTPError, OSError, KeyError, TypeError, ValueError) as error:
+        raise explain(error) from None
+    if data.get('id') != account or data.get('account_status') != 1 or not data.get('currency'):
+        raise MetaError('Le compte publicitaire de test Meta n’est pas disponible.', 409)
+    return token, account, data['currency'].upper()
+
+
+def campaign_token(shop, record):
+    if not record.get('sandbox'):
+        return connection(shop)[0]
+    sandbox = sandbox_config(shop)
+    if not sandbox or sandbox['account'] != record['account']:
+        raise MetaError('Le compte de test Meta de cette campagne est indisponible.', 409)
+    return sandbox['token']
 
 
 def set_status(shop, campaign_id, status):
     record = store.get_campaign(shop, 'meta', campaign_id)
     if not record:
         raise MetaError('Campagne introuvable pour cette boutique.', 404)
-    token, _, _ = connection(shop)
+    if record.get('sandbox') and status == 'ACTIVE':
+        raise MetaError('Les campagnes du compte de test Meta restent en pause.', 403)
+    token = campaign_token(shop, record)
     try:
         if status == 'ACTIVE':  # l'ensemble et la publicité doivent aussi être actifs pour diffuser
             for object_id in (record['ad_id'], record['adset_id'], record['campaign_id']):
@@ -277,17 +317,18 @@ def insights(shop, campaign_id):
     record = store.get_campaign(shop, 'meta', campaign_id)
     if not record:
         raise MetaError('Campagne introuvable pour cette boutique.', 404)
-    token, _, _ = connection(shop)
+    token = campaign_token(shop, record)
     try:
         state = call(token, 'GET', record['campaign_id'], {'fields': 'effective_status,status'})
-        data = call(token, 'GET', record['campaign_id'] + '/insights',
+        data = [] if record.get('sandbox') else call(token, 'GET', record['campaign_id'] + '/insights',
                     {'fields': FIELDS_INSIGHTS, 'date_preset': 'maximum'}).get('data') or []
     except (HTTPError, OSError, KeyError, TypeError, ValueError) as error:
         raise explain(error) from None
     row = data[0] if data else {}
     return {
         'campaign_id': record['campaign_id'], 'name': record['name'], 'status': record['status'],
-        'effective_status': state.get('effective_status'), 'currency': row.get('account_currency') or record['currency'],
+        'effective_status': state.get('effective_status') or state.get('status'),
+        'currency': row.get('account_currency') or record['currency'],
         'has_data': bool(data), 'spend': _number(row.get('spend')), 'impressions': _number(row.get('impressions'), int),
         'reach': _number(row.get('reach'), int), 'clicks': _number(row.get('inline_link_clicks') or row.get('clicks'), int),
         'ctr': _number(row.get('ctr')), 'cpc': _number(row.get('cpc')), 'fetched_at': time.time(),
@@ -322,13 +363,21 @@ def route(handler, method):
         return True
     try:
         if path == '/api/campaigns' and method == 'GET':
-            payload = {'campaigns': store.list_campaigns(shop), 'meta_ready': connectors.configured('meta')}
+            sandbox = sandbox_config(shop)
+            payload = {'campaigns': store.list_campaigns(shop), 'meta_ready': bool(sandbox) or connectors.configured('meta')}
+            if sandbox:
+                payload['sandbox'] = {'account': sandbox['account']}
         elif path == '/api/campaigns/meta/pages' and method == 'GET':
-            token, _, _ = connection(shop)
-            try:
-                payload = {'pages': list_pages(token)}
-            except (HTTPError, OSError, KeyError, TypeError, ValueError) as error:
-                raise explain(error) from None
+            sandbox = sandbox_config(shop)
+            if sandbox:
+                sandbox_connection(sandbox)
+                payload = {'pages': [sandbox['page']]}
+            else:
+                token, _, _ = connection(shop)
+                try:
+                    payload = {'pages': list_pages(token)}
+                except (HTTPError, OSError, KeyError, TypeError, ValueError) as error:
+                    raise explain(error) from None
         elif path == '/api/campaigns/meta' and method == 'POST':
             body = _read_body(handler)
             if body is None:
