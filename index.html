@@ -200,7 +200,7 @@ body main .audControls,body main .connActions,body main .actions{gap:10px}
 /* Campagne assistée par IA : guide visible, sans déclenchement automatique de diffusion */
 body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:linear-gradient(100deg,#f8f5ff,#fff);padding:12px 16px;border-radius:12px;color:#49416c;font-size:13px;line-height:1.55;margin-bottom:15px}
 </style>
-<body><p id="shopifyReviewNotice" class="notice" hidden>Les campagnes sont préparées dans Diffuséo Ads puis exportées vers chaque régie (Facebook, Instagram, TikTok, Google, Microsoft, Pinterest), où vous les publiez.</p><aside class="premiumSidebar" aria-label="Navigation principale">
+<body><p id="shopifyReviewNotice" class="notice" hidden>Connectez Meta pour créer des campagnes Facebook et Instagram en pause. Les campagnes des autres régies peuvent être exportées.</p><aside class="premiumSidebar" aria-label="Navigation principale">
   <a class="premiumLogo" href="#workspace" aria-label="Diffuséo Ads, tableau de bord"><span class="premiumLogoIcon" aria-hidden="true">◈</span><span>Diffuséo <em>Ads</em></span></a>
   <div class="premiumNavLabel">ESPACE DE TRAVAIL</div>
   <nav class="premiumNav" aria-label="Sections de l’application">
@@ -279,7 +279,11 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 <label>Texte de la voix off<textarea id="narration" maxlength="450"></textarea></label>
 <label><input type="checkbox" id="voicePreview" checked> Activer la voix off</label><p class="planNote" id="voicePlanNote"></p>
 <button type="button" id="makeVideo">Générer la vidéo</button> <a id="downloadClip" hidden>Télécharger le clip</a><p id="videoStatus" role="status"></p><video id="video" controls playsinline hidden></video></div></section>
-</div><div><aside><h2>Budget et lancement</h2><label>Budget total par jour<select id="budget"></select></label><label class="splitToggle"><input type="checkbox" id="customSplit"> <span>Répartir le budget moi-même</span></label><div id="allocation"></div><p class="notice" id="splitNotice" role="status" hidden></p><p class="notice" id="telegramNote" hidden>Telegram Ads se prépare ici et se publie sur la régie. Son budget est géré séparément en Toncoin.</p><p><small>Répartition indicative. Les minimums et l’éligibilité doivent être validés auprès des régies.</small></p><label id="roleField">Votre rôle<select id="role"><option value="Boutiquier">Marchand</option><option value="Prestataire">Prestataire</option></select></label><label id="renewField"><input type="checkbox" id="renew"> Renouveler chaque jour</label><p class="notice" id="demoNotice">Mode démonstration. Diffusion simulée. Le budget publicitaire est payé directement à chaque régie.</p><button id="launch" disabled></button><p id="result" role="status"></p><button id="pause" hidden>Mettre en pause</button><div id="metaPublish" hidden><h3>Publier sur Facebook et Instagram</h3><p class="notice">La campagne est créée en pause sur votre compte Meta : rien n’est dépensé tant que vous ne cliquez pas sur « Activer ». Le budget est facturé par Meta, dans la devise de votre compte publicitaire.</p><label>Page Facebook qui signe l’annonce<select id="metaPage"></select></label> <button type="button" id="metaPagesReload" class="secondary">Charger mes Pages</button><label>Bénéficiaire de la publicité (obligatoire dans l’UE)<input id="metaBeneficiary" maxlength="200" autocomplete="organization"></label><p><small>Nom de votre entreprise ou de votre marque, affiché par Meta dans « Pourquoi je vois cette publicité ».</small></p><button type="button" id="metaCreate" disabled>Créer la campagne Meta en pause</button><p id="metaStatus" role="status"></p><p class="notice">Les autres régies (TikTok, Google, Microsoft, Pinterest, Telegram) sont préparées seulement : exportez la campagne puis publiez-la dans leur gestionnaire.</p></div></aside></div></div><section id="campaignReport"><h2>Suivi des campagnes</h2><p><small>Données simulées · mise à jour toutes les 5 secondes pendant la diffusion</small></p><p id="reportEmpty">Lancez une campagne simulée pour voir ses résultats.</p><div id="reportScroll" tabindex="0" role="region" aria-labelledby="reportHeading" hidden><table id="reportTable"><caption id="reportHeading">Suivi des campagnes</caption><thead><tr><th scope="col">Canal</th><th scope="col">Statut</th><th scope="col">Clics</th><th scope="col">Vues</th><th scope="col">Réactions</th><th scope="col">Ventes</th><th scope="col">Abonnés</th><th scope="col">Contacts</th><th scope="col">Canal et zone ciblée</th><th scope="col">Dépenses</th><th scope="col">Coût moyen par clic</th><th scope="col">Budget alloué</th></tr></thead><tbody id="reportRows"></tbody><tfoot id="reportTotals"></tfoot></table></div><p id="reportStamp" hidden></p></section>
+</div><div><aside><h2>Budget et lancement</h2><label>Budget total par jour<select id="budget"></select></label><label class="splitToggle"><input type="checkbox" id="customSplit"> <span>Répartir le budget moi-même</span></label><div id="allocation"></div><p class="notice" id="splitNotice" role="status" hidden></p><p class="notice" id="telegramNote" hidden>Telegram Ads se prépare ici et se publie sur la régie. Son budget est géré séparément en Toncoin.</p><p><small>Répartition indicative. Les minimums et l’éligibilité doivent être validés auprès des régies.</small></p><label id="roleField">Votre rôle<select id="role"><option value="Boutiquier">Marchand</option><option value="Prestataire">Prestataire</option></select></label><label id="renewField"><input type="checkbox" id="renew"> Renouveler chaque jour</label><p class="notice" id="demoNotice">Mode démonstration. Diffusion simulée. Le budget publicitaire est payé directement à chaque régie.</p><button id="launch" disabled></button><p id="result" role="status"></p><button id="pause" hidden>Mettre en pause</button><div id="metaPublish" hidden><h3>Publier sur Facebook et Instagram</h3><p class="notice">La campagne est créée en pause sur votre compte Meta : rien n’est dépensé tant que vous ne cliquez pas sur « Activer ». Le budget est facturé par Meta, dans la devise de votre compte publicitaire.</p><div class="connActions">
+  <button type="button" id="metaConnect" class="bigCta" hidden disabled>Connecter Meta</button>
+  <a id="metaChooseAccount" href="#connections" hidden>Ouvrir les comptes publicitaires</a>
+</div>
+<label>Page Facebook qui signe l’annonce<select id="metaPage"></select></label> <button type="button" id="metaPagesReload" class="secondary">Charger mes Pages</button><label>Bénéficiaire de la publicité (obligatoire dans l’UE)<input id="metaBeneficiary" maxlength="200" autocomplete="organization"></label><p><small>Nom de votre entreprise ou de votre marque, affiché par Meta dans « Pourquoi je vois cette publicité ».</small></p><button type="button" id="metaCreate" disabled>Créer la campagne Meta en pause</button><p id="metaStatus" role="status"></p><p class="notice">Les autres régies (TikTok, Google, Microsoft, Pinterest, Telegram) sont préparées seulement : exportez la campagne puis publiez-la dans leur gestionnaire.</p></div></aside></div></div><section id="campaignReport"><h2>Suivi des campagnes</h2><p><small>Données simulées · mise à jour toutes les 5 secondes pendant la diffusion</small></p><p id="reportEmpty">Lancez une campagne simulée pour voir ses résultats.</p><div id="reportScroll" tabindex="0" role="region" aria-labelledby="reportHeading" hidden><table id="reportTable"><caption id="reportHeading">Suivi des campagnes</caption><thead><tr><th scope="col">Canal</th><th scope="col">Statut</th><th scope="col">Clics</th><th scope="col">Vues</th><th scope="col">Réactions</th><th scope="col">Ventes</th><th scope="col">Abonnés</th><th scope="col">Contacts</th><th scope="col">Canal et zone ciblée</th><th scope="col">Dépenses</th><th scope="col">Coût moyen par clic</th><th scope="col">Budget alloué</th></tr></thead><tbody id="reportRows"></tbody><tfoot id="reportTotals"></tfoot></table></div><p id="reportStamp" hidden></p></section>
 <section id="metaCampaigns" hidden><h2>Campagnes Meta publiées</h2><p><small>Résultats réels transmis par Meta · actualisés chaque minute</small></p><p id="metaEmpty">Aucune campagne publiée pour le moment.</p><div id="metaList"></div></section>
 <section id="aiAssistant" aria-labelledby="aiHeading"><div class="audHead"><div><h2 id="aiHeading">Assistant IA</h2><p><small id="aiStatus">Ciblage, annonces, budget et analyse, proposés par l’IA. Rien n’est lancé sans votre validation.</small></p></div></div>
 <p class="aiAutoDescription">L’IA prépare automatiquement un brouillon : produit, canaux, textes, ciblage et budget. Vérifiez le résultat avant tout lancement publicitaire.</p>
@@ -368,7 +372,7 @@ const AD_CHANNELS=Object.freeze([
   {id:'pinterest_ads',label:'Pinterest Ads',provider:'pinterest',portal:'https://ads.pinterest.com/'}
 ]);
 const CHANNEL_BY_ID=Object.fromEntries(AD_CHANNELS.map(channel=>[channel.id,channel]));
-// Correspondances OAuth conservées côté application, sans boutons Connecter individuels.
+// Correspondances OAuth partagées entre les boutons et les canaux.
 const connectionState={providers:[],chain:[],popup:null,watch:null,waiting:null,diagnostic:{},autoDiagnostic:false,activeChannel:null};
 const chosenChannel=id=>{const channel=CHANNEL_BY_ID[connectionState.activeChannel];return channel?.provider===id?channel:null;};
 const selectedProviderLabel=id=>chosenChannel(id)?.label||providerName(id);
@@ -480,6 +484,15 @@ function renderConnections(){
       badge.textContent=localized(waiting?'En attente':info.status==='reconnexion'?'Reconnexion requise':failed?'Erreur':'Non connecté');badge.dataset.tone=waiting||info.status==='reconnexion'?'warn':failed?'err':'';
       status.textContent=localized(info.status==='reconnexion'?'L’accès a expiré ou a été révoqué. Reconnectez la régie.':'Prêt à connecter.');
     }
+    if(info.id==='meta'&&info.configured&&(!info.connected||!info.accounts.length)){
+      const connectMeta=document.createElement('button');
+      connectMeta.type='button';
+      connectMeta.className='bigCta';
+      connectMeta.textContent=metaConnectLabel(info);
+      connectMeta.disabled=!!connectionState.popup;
+      connectMeta.onclick=()=>askPermissions(['meta']);
+      buttons.append(connectMeta);
+    }
     if(info.configured&&(info.permissions||[]).length&&!info.connected){const pd=document.createElement('details');pd.className='permLine';const ps=document.createElement('summary');ps.textContent=localized('Autorisations demandées');const pu=document.createElement('ul');for(const p of info.permissions){const li=document.createElement('li');li.textContent=localized(p);pu.append(li);}pd.append(ps,pu);details.append(pd);}
     if(!info.configured&&MANAGER_LINKS[info.id]){
       const open=document.createElement('a');open.className='button bigCta';open.href=MANAGER_LINKS[info.id];open.target='_blank';open.rel='noopener noreferrer';open.textContent=localized('Ouvrir {label}',{label:localized(info.label)});buttons.prepend(open);
@@ -511,6 +524,7 @@ function renderConnections(){
   const all=byId('connectAll');all.disabled=!pending.length||!!connectionState.popup;
   all.hidden=!connectionState.providers.some(p=>p.configured);byId('testConnections').hidden=all.hidden;
   all.textContent=pending.length?localized(expired?'Tout reconnecter ({count})':'Tout connecter ({count})',{count:pending.length}):localized(connectionState.providers.some(p=>p.configured)?'Toutes les régies configurées sont connectées':'Aucune régie configurée');
+  refreshMetaConnection();
 }
 let checkingConnections=false;
 const standaloneAuthState={authenticated:false,configured:false,pending:[],intent:'connections',lastFocus:null};
@@ -667,11 +681,19 @@ function startConnections(ids,openedPopup=null){
   if(!popup){setConnectionSummary(localized('Votre navigateur a bloqué la fenêtre de connexion. Autorisez les fenêtres pop-up pour cette application puis réessayez.'));return;}
   connectionState.popup=popup;connectionState.chain=[...new Set(ids)];renderConnections();nextConnection();
 }
-async function nextConnection(){
+async function nextConnection(finalMessage,reloadMetaPages=false){
   clearInterval(connectionState.watch);connectionState.waiting=null;
   const id=connectionState.chain.shift();
   const popup=connectionState.popup;
-  if(!id){if(popup&&!popup.closed)popup.close();connectionState.popup=null;renderConnections();await refreshConnections();setConnectionSummary(localized('Connexions terminées.'));return;}
+  if(!id){
+    if(popup&&!popup.closed)popup.close();
+    connectionState.popup=null;
+    renderConnections();
+    await refreshConnections();
+    if(reloadMetaPages&&metaState?.account)void loadMetaPages();
+    setConnectionSummary(finalMessage||localized('Connexions terminées.'));
+    return;
+  }
   if(!popup||popup.closed){
     const resume=document.createElement('button');resume.type='button';resume.textContent=localized('Continuer avec {label}',{label:providerName(id)});
     const rest=[id,...connectionState.chain];connectionState.chain=[];connectionState.popup=null;renderConnections();
@@ -740,10 +762,11 @@ async function pollConnection(id){
 function finishConnection(id,result){
   const waiting=connectionState.waiting;if(!waiting||waiting.id!==id)return;
   connectionState.waiting=null;clearInterval(connectionState.watch);
-  setConnectionSummary(selectedProviderLabel(id)+colon()+connectionText(result));
+  const message=selectedProviderLabel(id)+colon()+connectionText(result);
+  setConnectionSummary(message);
   renderConnections();
   if(['jeton','comptes','vide'].includes(result))setTimeout(()=>runDiagnostic([id]),300); // explique automatiquement l'échec
-  setTimeout(nextConnection,700);
+  setTimeout(()=>nextConnection(message,id==='meta'&&result==='ok'),700);
 }
 window.addEventListener('message',event=>{
   if(event.source!==connectionState.popup||event.origin!==location.origin||event.data?.type!=='diffuseo-oauth')return;
@@ -1374,6 +1397,15 @@ const langPicker=byId('language');
 const supportedLanguages=['fr','en','it','de','pt','ru','zh','zht'];
 // Langues dont le dictionnaire est chargé à la demande depuis /i18n/<fichier>.json (ajouter 'zh-Hant' ici pour le chinois traditionnel).
 const remoteLanguages={zh:'zh-Hans',zht:'zh-Hant'};
+Object.assign(translations,{
+  'Connectez Meta pour créer des campagnes Facebook et Instagram en pause. Les campagnes des autres régies peuvent être exportées.':{en:'Connect Meta to create paused Facebook and Instagram campaigns. Campaigns for other platforms can be exported.'},
+  'Connecter Meta':{en:'Connect Meta'},
+  'Reconnecter Meta':{en:'Reconnect Meta'},
+  'Ouvrir les comptes publicitaires':{en:'Open ad accounts'},
+  'Connectez Meta avec le profil Facebook qui a accès à la Page et au compte publicitaire.':{en:'Connect Meta with the Facebook profile that has access to the Page and ad account.'},
+  'Chargement des Pages Facebook…':{en:'Loading Facebook Pages…'},
+  'Aucune Page Facebook accessible. Vérifiez les droits du profil connecté sur la Page.':{en:'No Facebook Page is available. Check the connected profile’s permissions on the Page.'}
+});
 const htmlLang={zh:'zh-Hans',zht:'zh-Hant'};
 const extraTranslations={};
 const normalizeLocale=value=>{const v=(value||'').toLowerCase();return /^zh[-_](tw|hk|mo|hant)/.test(v)?'zht':v.startsWith('zh')?'zh':v.slice(0,2);};
@@ -1602,12 +1634,39 @@ if(embeddedShopify){
   refreshShopifyProducts();
 }
 // ---- Publication réelle Meta (application intégrée à Shopify) ----
-var metaState={pages:null,busy:false,campaigns:[],stats:new Map(),timer:null};
+var metaState={account:null,pages:null,pageError:'',pageRequest:null,busy:false,campaigns:[],stats:new Map(),timer:null};
+const metaConnection=()=>connectionState.providers.find(provider=>provider.id==='meta');
+function metaConnectLabel(info){
+  return localized(info?.connected||info?.status==='reconnexion'?'Reconnecter Meta':'Connecter Meta');
+}
+function refreshMetaConnection(){
+  if(!metaState||!embeddedShopify)return;
+  const info=metaConnection();
+  const account=info?.connected?info.selected||null:null;
+  if(account!==metaState.account){
+    metaState.account=account;
+    metaState.pages=null;
+    metaState.pageError='';
+    metaState.pageRequest=null;
+    metaState.message='';
+    byId('metaPage').replaceChildren(new Option(localized('Choisir une Page'),''));
+    if(account)void loadMetaPages();
+  }
+  refreshMetaButton();
+}
 const metaChannels=()=>selected().filter(channel=>channel==='Facebook'||channel==='Instagram');
 const metaBudget=()=>plan().filter(([label])=>/Facebook|Instagram/.test(label)).reduce((sum,[,cents])=>sum+cents,0);
 const dsaCountries=new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE GF GP MQ YT RE MF'.split(' '));
 function metaImage(){return (draft.media||[]).find(item=>item?.type?.startsWith('image/'));}
 function metaBlocker(){
+  const info=metaConnection();
+  if(info?.configured===false)return 'La publication directe sur Meta n’est pas encore activée. Exportez la campagne puis publiez-la dans le Gestionnaire de publicités Meta.';
+  if(!info?.connected)return 'Connectez Meta avec le profil Facebook qui a accès à la Page et au compte publicitaire.';
+  if(!info.accounts.length)return 'Aucun compte publicitaire accessible.';
+  if(!metaState.account)return 'Choisissez le compte publicitaire Meta à utiliser.';
+  if(metaState.pageRequest)return 'Chargement des Pages Facebook…';
+  if(metaState.pageError)return metaState.pageError;
+  if(metaState.pages?.length===0)return 'Aucune Page Facebook accessible. Vérifiez les droits du profil connecté sur la Page.';
   if(!draft.product||draft.product.input!==productInput())return 'Importez d’abord un produit.';
   if(!metaChannels().length)return 'Cochez Facebook ou Instagram dans les canaux.';
   if(byId('objective').value!=='traffic')return 'La publication automatique sur Meta est disponible pour l’objectif « Visites du site ».';
@@ -1620,7 +1679,15 @@ function metaBlocker(){
 }
 function refreshMetaButton(){
   if(!embeddedShopify||!metaState)return;
-  if(connectionState.providers.find(p=>p.id==='meta')?.configured===false){byId('metaCreate').disabled=true;byId('metaStatus').textContent=localized('La publication directe sur Meta n’est pas encore activée. Exportez la campagne puis publiez-la dans le Gestionnaire de publicités Meta.');return;}
+  const info=metaConnection();
+  const connect=byId('metaConnect');
+  const missingAccess=info?.connected&&(!info.accounts.length||metaState.pages?.length===0);
+  connect.hidden=!info?.configured||(info.connected&&!missingAccess);
+  connect.disabled=!!connectionState.popup;
+  connect.textContent=metaConnectLabel(info);
+  byId('metaChooseAccount').hidden=!info?.connected||!!metaState.account;
+  byId('metaPagesReload').disabled=!metaState.account||!!metaState.pageRequest;
+  byId('metaPage').disabled=!metaState.pages?.length;
   const blocker=metaBlocker();
   byId('metaCreate').disabled=metaState.busy||!!blocker||importPending||generationPending;
   if(!metaState.busy&&!metaState.message)byId('metaStatus').textContent=blocker?localized(blocker):localized('Prêt : {amount} par jour sur {channels}.',{amount:euro(metaBudget()),channels:metaChannels().join(' + ')});
@@ -1633,13 +1700,31 @@ async function metaJson(path,options){
 }
 function metaMessage(text){metaState.message=text;byId('metaStatus').textContent=text;clearTimeout(metaState.messageTimer);metaState.messageTimer=setTimeout(()=>{metaState.message='';refreshMetaButton();},15000);}
 async function loadMetaPages(){
-  const picker=byId('metaPage');byId('metaPagesReload').disabled=true;
+  if(!metaState.account||metaState.pageRequest)return;
+  const request={};
+  const picker=byId('metaPage');
+  const previous=picker.value;
+  metaState.pageRequest=request;
+  metaState.pageError='';
+  refreshMetaButton();
   try{
-    const data=await metaJson('/api/campaigns/meta/pages');
-    picker.replaceChildren(new Option(localized(data.pages.length?'Choisir une Page':'Aucune Page Facebook trouvée'),''),...data.pages.map(page=>new Option(page.name,page.id)));
-    if(data.pages.length===1)picker.value=data.pages[0].id;
-  }catch(error){picker.replaceChildren(new Option(localized('Pages indisponibles'),''));metaMessage(error.message);}
-  finally{byId('metaPagesReload').disabled=false;refreshMetaButton();}
+    const {pages}=await metaJson('/api/campaigns/meta/pages');
+    if(metaState.pageRequest!==request)return;
+    metaState.pages=pages;
+    picker.replaceChildren(new Option(localized(pages.length?'Choisir une Page':'Aucune Page Facebook trouvée'),''),...pages.map(page=>new Option(page.name,page.id)));
+    if(pages.some(page=>page.id===previous))picker.value=previous;
+    else if(pages.length===1)picker.value=pages[0].id;
+  }catch(error){
+    if(metaState.pageRequest!==request)return;
+    metaState.pages=null;
+    metaState.pageError=error.message;
+    picker.replaceChildren(new Option(localized('Pages indisponibles'),''));
+  }finally{
+    if(metaState.pageRequest===request){
+      metaState.pageRequest=null;
+      refreshMetaButton();
+    }
+  }
 }
 async function imageData(blob){
   const bitmap=await createImageBitmap(blob), scale=Math.min(1,1440/Math.max(bitmap.width,bitmap.height));
@@ -1651,6 +1736,7 @@ async function imageData(blob){
 byId('metaPage').onchange=refreshMetaButton;
 byId('metaBeneficiary').oninput=refreshMetaButton;
 byId('metaPagesReload').onclick=loadMetaPages;
+byId('metaConnect').onclick=()=>askPermissions(['meta']);
 byId('metaCreate').onclick=async()=>{
   if(metaBlocker()||metaState.busy)return;
   metaState.busy=true;refreshMetaButton();
@@ -1723,8 +1809,9 @@ if(embeddedShopify){
   byId('role').value='Boutiquier';
   document.querySelector('a.headerLink[href="#campaignReport"]')?.setAttribute('href','#metaCampaigns');
   byId('metaPublish').hidden=false;byId('metaCampaigns').hidden=false;
-  byId('metaPage').replaceChildren(new Option(localized('Cliquez sur « Charger mes Pages »'),''));
-  loadMetaPages();loadMetaCampaigns();
+  byId('metaPage').replaceChildren(new Option(localized('Choisir une Page'),''));
+  refreshMetaConnection();
+  loadMetaCampaigns();
   metaState.timer=setInterval(()=>{if(!document.hidden)for(const campaign of metaState.campaigns.slice(0,10))loadMetaStats(campaign.campaign_id);},60000);
   refreshMetaButton();
 }
