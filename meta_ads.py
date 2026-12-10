@@ -13,6 +13,7 @@ Tout est créé EN PAUSE : aucune dépense tant que le marchand n'a pas cliqué 
 import base64
 import binascii
 import json
+import logging
 import re
 import time
 from urllib.error import HTTPError
@@ -23,6 +24,7 @@ import connectors
 import store
 from shopify_catalog import authenticate
 
+logger = logging.getLogger(__name__)
 GRAPH = 'https://graph.facebook.com/'
 MAX_IMAGE_BYTES = 4 * 1024 * 1024
 MAX_BODY = 6 * 1024 * 1024
@@ -64,7 +66,20 @@ def call(token, method, path, fields=None):
     data = urlencode({k: (json.dumps(v) if isinstance(v, (dict, list)) else str(v))
                       for k, v in (fields or {}).items()}).encode()
     headers['Content-Type'] = 'application/x-www-form-urlencoded'
-    return connectors.request_json(url, data, headers, method)
+    try:
+        return connectors.request_json(url, data, headers, method)
+    except HTTPError as error:
+        operation = path.rsplit('/', 1)[-1]
+        if operation in {'adimages', 'campaigns', 'adsets', 'adcreatives', 'ads'}:
+            body = getattr(error, 'body', None)
+            detail = body.get('error') if isinstance(body, dict) else None
+            detail = detail if isinstance(detail, dict) else {}
+            code = detail.get('code')
+            subcode = detail.get('error_subcode')
+            logger.warning('Meta campaign step=%s http=%d code=%s subcode=%s',
+                           operation, error.code, code if type(code) is int else 'unknown',
+                           subcode if type(subcode) is int else 'unknown')
+        raise
 
 
 def explain(error):
