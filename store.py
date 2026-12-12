@@ -94,6 +94,7 @@ def init():
                 shop TEXT PRIMARY KEY, plan TEXT, interval TEXT, status TEXT, subscription_id TEXT,
                 test INTEGER, trial_ends REAL, period_end REAL, synced_at REAL, stale INTEGER DEFAULT 0);
             CREATE TABLE IF NOT EXISTS billing_trials(shop TEXT PRIMARY KEY, started_at REAL);
+            CREATE TABLE IF NOT EXISTS billing_free_access(shop TEXT PRIMARY KEY, started_at REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS campaigns(
                 shop TEXT, provider TEXT, campaign_id TEXT, status TEXT, data TEXT, created_at REAL,
                 updated_at REAL, PRIMARY KEY(shop, provider, campaign_id));
@@ -139,11 +140,12 @@ def delete_shop(shop, keep_trial=False):
     """Supprime toutes les données de la boutique (désinstallation, shop/redact).
 
     keep_trial=True (désinstallation) conserve seulement la date de début de l'essai gratuit, pour qu'une
-    réinstallation ne redonne pas 7 jours. shop/redact (48 h après la désinstallation) l'efface aussi."""
+    réinstallation ne redonne pas un nouvel essai. shop/redact (48 h après la désinstallation) l'efface aussi."""
     with _lock:
         _db.execute('DELETE FROM billing WHERE shop=?', (shop,))
         if not keep_trial:
             _db.execute('DELETE FROM billing_trials WHERE shop=?', (shop,))
+            _db.execute('DELETE FROM billing_free_access WHERE shop=?', (shop,))
         _db.execute('DELETE FROM shops WHERE shop=?', (shop,))
         _db.execute('DELETE FROM connections WHERE shop=?', (shop,))
         _db.execute('DELETE FROM pending WHERE shop=?', (shop,))
@@ -218,6 +220,17 @@ def start_trial(shop, started_at):
     with _lock:
         _db.execute('INSERT INTO billing_trials VALUES(?,?) ON CONFLICT(shop) DO UPDATE SET '
                     'started_at=MIN(started_at, excluded.started_at)', (shop, started_at))
+
+
+def free_access_started(shop):
+    with _lock:
+        row = _db.execute('SELECT started_at FROM billing_free_access WHERE shop=?', (shop,)).fetchone()
+    return row[0] if row else None
+
+
+def start_free_access(shop, now):
+    with _lock:
+        _db.execute('INSERT INTO billing_free_access VALUES(?,?) ON CONFLICT(shop) DO NOTHING', (shop, now))
 
 
 def active_providers(shop):

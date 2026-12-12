@@ -14,7 +14,7 @@ Production : https://app.diffuseoads.com (hébergée sur Render, déploiement au
 
 ## Forfaits
 
-Facturation par l'API Billing de Shopify, sans essai gratuit ni forfait gratuit. Sans abonnement actif, l'application est verrouillée (seul l'écran Forfait reste accessible).
+Facturation par l'API Billing de Shopify, pour les forfaits payants. Une boutique peut activer trois jours d’accès gratuit une seule fois, sans créer d’abonnement. Après expiration, seul l’écran Forfait reste accessible sans abonnement actif.
 
 | Forfait | Prix mensuel | Contenu |
 | --- | --- | --- |
