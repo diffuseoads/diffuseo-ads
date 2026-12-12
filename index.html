@@ -330,6 +330,7 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 <section id="billing" aria-labelledby="billingHeading"><div class="audHead"><div><h2 id="billingHeading">Forfait Diffuséo Ads</h2><p><small>Facturé par Shopify sur votre facture Shopify. Le budget publicitaire est payé directement aux régies.</small></p></div>
 <div class="billToggle" role="group" aria-label="Période de facturation"><button type="button" data-interval="monthly" aria-pressed="true">Mensuel</button><button type="button" data-interval="annual" aria-pressed="false">Annuel · −17 %</button></div></div>
 <p id="billingStatus" class="notice" role="status">Chargement du forfait…</p>
+<div id="freeAccessOffer" hidden></div>
 <div id="billingPlans" class="billGrid"></div>
 <p class="audFoot"><small>Prix en dollars américains, hors taxes. Les souscriptions et résiliations s’effectuent depuis Shopify Admin.</small></p></section></main>
 <footer class="legalLinks"><a href="/privacy" target="_blank" rel="noopener">Politique de confidentialité</a> · <a href="/support" target="_blank" rel="noopener">Aide et support</a></footer>
@@ -1404,7 +1405,7 @@ Object.assign(translations,{"Connectées": {"en": "Connected", "it": "Collegate"
 Object.assign(translations,{"Ouvrir {label}": {"en": "Open {label}", "it": "Apri {label}", "de": "{label} öffnen", "pt": "Abrir {label}", "ru": "Открыть {label}"}});
 Object.assign(translations,{"Répartir le budget moi-même": {"en": "Split the budget myself", "it": "Ripartisco io il budget", "de": "Budget selbst aufteilen", "pt": "Repartir o orçamento eu mesmo", "ru": "Распределить бюджет самостоятельно"}, "Part du budget pour {label} (%)": {"en": "Budget share for {label} (%)", "it": "Quota di budget per {label} (%)", "de": "Budgetanteil für {label} (%)", "pt": "Parte do orçamento para {label} (%)", "ru": "Доля бюджета для {label} (%)"}, "Répartition : 100 % du budget.": {"en": "Split: 100% of the budget.", "it": "Ripartizione: 100% del budget.", "de": "Aufteilung: 100 % des Budgets.", "pt": "Repartição: 100% do orçamento.", "ru": "Распределение: 100% бюджета."}, "Le total doit faire 100 % (actuellement {total} %).": {"en": "The total must be 100% (currently {total}%).", "it": "Il totale deve essere 100% (attualmente {total}%).", "de": "Die Summe muss 100 % betragen (derzeit {total} %).", "pt": "O total deve ser 100% (atualmente {total}%).", "ru": "Сумма должна быть 100% (сейчас {total}%)."}});
 Object.assign(translations,{"Retirer ce canal": {"en": "Remove this channel", "it": "Rimuovi questo canale", "de": "Diesen Kanal entfernen", "pt": "Remover este canal", "ru": "Удалить этот канал"}, "Ajouter un canal": {"en": "Add a channel", "it": "Aggiungi un canale", "de": "Kanal hinzufügen", "pt": "Adicionar um canal", "ru": "Добавить канал"}, "Retirer {label} et déconnecter le compte ?": {"en": "Remove {label} and disconnect the account?", "it": "Rimuovere {label} e scollegare l'account?", "de": "{label} entfernen und das Konto trennen?", "pt": "Remover {label} e desligar a conta?", "ru": "Удалить {label} и отключить аккаунт?"}});
-Object.assign(translations,{"Un abonnement est requis pour utiliser Diffuséo Ads. Choisissez un forfait pour continuer.": {"en": "A subscription is required to use Diffuséo Ads. Choose a plan to continue.", "it": "Per usare Diffuséo Ads serve un abbonamento. Scegli un piano per continuare.", "de": "Für die Nutzung von Diffuséo Ads ist ein Abonnement erforderlich. Wählen Sie einen Tarif, um fortzufahren.", "pt": "É necessária uma subscrição para usar o Diffuséo Ads. Escolha um plano para continuar.", "ru": "Для использования Diffuséo Ads нужна подписка. Выберите тариф, чтобы продолжить.", "zh": "使用 Diffuséo Ads 需要订阅。请选择套餐后继续。"}});
+Object.assign(translations,{"Activez votre accès gratuit s’il est disponible ou choisissez un forfait pour continuer.": {"en": "A subscription is required to use Diffuséo Ads. Choose a plan to continue.", "it": "Per usare Diffuséo Ads serve un abbonamento. Scegli un piano per continuare.", "de": "Für die Nutzung von Diffuséo Ads ist ein Abonnement erforderlich. Wählen Sie einen Tarif, um fortzufahren.", "pt": "É necessária uma subscrição para usar o Diffuséo Ads. Escolha um plano para continuar.", "ru": "Для использования Diffuséo Ads нужна подписка. Выберите тариф, чтобы продолжить.", "zh": "使用 Diffuséo Ads 需要订阅。请选择套餐后继续。"}});
 Object.assign(translations,{"Options avancées": {"en": "Advanced options", "it": "Opzioni avanzate", "de": "Erweiterte Optionen", "pt": "Opções avançadas", "ru": "Дополнительно", "zh": "高级选项"}});
 Object.assign(translations,{"Connectez vos comptes publicitaires en un clic.": {"en": "Connect your ad accounts in one click.", "it": "Collega i tuoi account pubblicitari con un clic.", "de": "Verbinden Sie Ihre Werbekonten mit einem Klick.", "pt": "Ligue as suas contas de anúncios com um clique.", "ru": "Подключите рекламные кабинеты одним щелчком."}, "Une fenêtre officielle s’ouvre, vous autorisez, et c’est terminé.": {"en": "An official window opens, you authorize, and you are done.", "it": "Si apre una finestra ufficiale, autorizzi e hai finito.", "de": "Ein offizielles Fenster öffnet sich, Sie bestätigen, fertig.", "pt": "Abre-se uma janela oficial, autoriza e está concluído.", "ru": "Откроется официальное окно, вы подтверждаете доступ, и всё готово."}, "Comment ça marche": {"en": "How it works", "it": "Come funziona", "de": "So funktioniert es", "pt": "Como funciona", "ru": "Как это работает"}});
 const langPicker=byId('language');
@@ -2253,7 +2254,7 @@ async function showPublicBillingPlans(){
   const data=await response.json();
   if(!Array.isArray(data.plans)||!data.plans.length)throw new Error('Tarifs indisponibles pour le moment.');
   billing.preview=true;
-  billing.data={plans:data.plans,plan:null,interval:null,legacy_trial:false};
+  billing.data={plans:data.plans,plan:null,interval:null,legacy_trial:false,free_access:{days:data.free_access_days}};
   renderBilling();
   const status=byId('billingStatus');
   status.replaceChildren();
@@ -2278,15 +2279,19 @@ async function loadBilling(refresh){
     billing.preview=false;
     billing.data=data;
     if(data.interval)billing.interval=data.interval;
-    const locked=data.plan==='free'&&!data.demo;
+    const locked=data.plan==='free'&&!data.demo&&!data.free_access?.active;
     document.body.classList.toggle('locked',locked);
     if(wasLocked&&!locked){location.reload();return;}
     renderBilling();applyPlan();
-    if(locked){byId('billingStatus').textContent=localized('Un abonnement est requis pour utiliser Diffuséo Ads. Choisissez un forfait pour continuer.');byId('billing').scrollIntoView();}
+    if(locked){byId('billingStatus').textContent=localized('Activez votre accès gratuit s’il est disponible ou choisissez un forfait pour continuer.');byId('billing').scrollIntoView();}
   }catch(error){billingError(error.message);}
 }
 function billingStatusText(data){
   const parts=[localized('Forfait actuel : {plan}.',{plan:planName(data.plan)})];
+  if(data.plan==='free'&&data.free_access?.active){
+    const end=new Intl.DateTimeFormat(audienceLocale(),{dateStyle:'medium',timeStyle:'short'}).format(new Date(data.free_access.ends_at*1000));
+    return localized('Accès gratuit actif jusqu’au {date}.',{date:end});
+  }
   if(data.demo)parts.push(localized('Mode démonstration : aucun paiement, le forfait change immédiatement.'));
   else if(data.test&&data.plan!=='free')parts.push(localized('Facturation de test (boutique de développement).'));
   return parts.join(' ');
@@ -2296,6 +2301,33 @@ function renderBilling(){
   for(const button of document.querySelectorAll('.billToggle button'))button.setAttribute('aria-pressed',String(button.dataset.interval===billing.interval));
   if(!billing.preview)byId('billingStatus').textContent=billingStatusText(data);
   byId('planBadge').textContent=billing.preview?'':planName(data.plan);
+  const offer=byId('freeAccessOffer'), access=data.free_access;
+  offer.hidden=!access?.days||(!billing.preview&&data.plan!=='free')||
+    (!billing.preview&&!access.available&&!access.active);
+  offer.replaceChildren();
+  if(!offer.hidden){
+    const card=audEl('article',{className:'billCard'});
+    card.append(audEl('h3',{text:localized('Accès gratuit de {days} jours',{days:access.days})}),
+      audEl('p',{text:localized('Fonctions de base incluses. Aucun abonnement ni prélèvement automatique à la fin.')}));
+    if(access.available&&!billing.preview){
+      const start=audEl('button',{type:'button',text:localized('Activer mes trois jours gratuits')});
+      start.disabled=billing.busy;
+      start.onclick=async()=>{
+        billing.busy=true;renderBilling();
+        try{
+          const response=await apiFetch('/api/billing/free-access',{method:'POST'});
+          const result=await response.json();
+          if(!response.ok)throw new Error(result.error);
+          await loadBilling(false);
+        }catch(error){
+          billing.busy=false;renderBilling();billingError(error.message);return;
+        }
+        billing.busy=false;renderBilling();
+      };
+      card.append(start);
+    }
+    offer.append(card);
+  }
   const annual=billing.interval==='annual';
   byId('billingPlans').replaceChildren(...data.plans.filter(plan=>plan.id!=='free').map(plan=>{
     const current=plan.id===data.plan&&(plan.id==='free'||data.interval===billing.interval)&&!data.legacy_trial;

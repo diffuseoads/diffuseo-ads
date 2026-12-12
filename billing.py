@@ -2,7 +2,7 @@
 
 - Abonnements récurrents créés avec appSubscriptionCreate, facturés par Shopify sur la facture du marchand.
 - Paiement mensuel (EVERY_30_DAYS) ou annuel (ANNUAL, 17 % de remise).
-- Aucun essai gratuit ni forfait gratuit : l'état « Sans abonnement » n'est pas un forfait proposé.
+- Trois jours d'accès gratuit sur demande, sans créer d'abonnement Shopify.
 - Le budget publicitaire n'est pas facturé par l'app : il est payé directement à chaque régie.
 """
 import json
@@ -14,7 +14,8 @@ import app_config as cfg
 import store
 
 CURRENCY = 'USD'
-TRIAL_DAYS = 0  # essai gratuit supprimé
+TRIAL_DAYS = 0  # aucun essai attaché à un abonnement payant Shopify
+FREE_ACCESS_DAYS = 3
 ANNUAL_DISCOUNT = 17  # %
 SYNC_EVERY = 600  # secondes entre deux relectures de l'abonnement chez Shopify
 NAME_PREFIX = 'Diffuséo Ads '
@@ -98,17 +99,25 @@ def current(shop):
     return row
 
 
+def free_access(shop, now=None):
+    now = time.time() if now is None else now
+    started = store.free_access_started(shop)
+    ends = started + FREE_ACCESS_DAYS * 86400 if started is not None else None
+    return {'days': FREE_ACCESS_DAYS, 'ends_at': ends, 'active': ends is not None and now < ends,
+            'available': started is None and not _local_shop(shop) and current(shop)['plan'] == 'free'}
+
+
 def subscribed(shop):
-    """Vrai si la boutique a un abonnement payant actif (ou si l'on est en démonstration locale)."""
-    return current(shop)['plan'] != 'free'
+    """Vrai si la boutique a accès à l'application, avec un forfait, un accès gratuit ou en démonstration."""
+    return current(shop)['plan'] != 'free' or free_access(shop)['active']
 
 
 GATE_PREFIXES = ('/api/analytics', '/api/conn', '/api/campaigns', '/api/ai', '/voice')
-LOCK_MESSAGE = 'Un abonnement est requis pour utiliser Diffuséo Ads. Choisissez un forfait pour continuer.'
+LOCK_MESSAGE = 'Activez votre accès gratuit s’il est disponible ou choisissez un forfait pour continuer.'
 
 
 def gate(handler, shop, id_token=None):
-    """Bloque (402) toute utilisation sans abonnement. Retourne True si la requête a été refusée."""
+    """Bloque (402) toute utilisation sans accès actif. Retourne True si la requête a été refusée."""
     path = urlsplit(handler.path).path
     if not path.startswith(GATE_PREFIXES) or not shop:
         return False
@@ -310,7 +319,7 @@ def payload(shop, now=None):
     return {'plan': state['plan'], 'interval': state.get('interval'), 'status': state['status'],
             'test': bool(state.get('test')), 'trial_ends': trial_ends,
             'in_trial': bool(trial_ends and trial_ends > now), 'legacy_trial': bool(trial_ends) and not TRIAL_DAYS, 'trial_days_left': trial_days_left(shop, now),
-            'trial_days': TRIAL_DAYS, 'annual_discount': ANNUAL_DISCOUNT, 'currency': CURRENCY,
+            'trial_days': TRIAL_DAYS, 'free_access': free_access(shop, now), 'annual_discount': ANNUAL_DISCOUNT, 'currency': CURRENCY,
             'period_end': state.get('period_end'), 'demo': _local_shop(shop), 'plans': plans,
             'limits': limits(shop)}
 
@@ -329,7 +338,7 @@ def public_plan_catalog():
             'annual_monthly': round(annual / 12, 2),
             'features': conf['features'],
         })
-    return {'plans': plans, 'annual_discount': ANNUAL_DISCOUNT, 'currency': CURRENCY}
+    return {'plans': plans, 'free_access_days': FREE_ACCESS_DAYS, 'annual_discount': ANNUAL_DISCOUNT, 'currency': CURRENCY}
 
 
 def route(handler, method):
@@ -353,6 +362,16 @@ def route(handler, method):
         if path == '/api/billing' and method == 'GET':
             force = 'refresh=1' in (urlsplit(handler.path).query or '')
             ensure_synced(shop, id_token, force=force)
+            handler.reply(200, json.dumps(payload(shop), ensure_ascii=False).encode(), 'application/json')
+            return True
+        if path == '/api/billing/free-access' and method == 'POST':
+            ensure_synced(shop, id_token, force=True)
+            access = free_access(shop)
+            if not (access['available'] or access['active']):
+                handler.error_json(409, 'L’accès gratuit a déjà été utilisé ou un forfait est actif.')
+                return True
+            if access['available']:
+                store.start_free_access(shop, time.time())
             handler.reply(200, json.dumps(payload(shop), ensure_ascii=False).encode(), 'application/json')
             return True
         if path == '/api/billing/subscribe' and method == 'POST':
