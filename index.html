@@ -199,6 +199,10 @@ body main .audControls,body main .connActions,body main .actions{gap:10px}
 </style><style id="aiAutoDraftStyle">
 /* Campagne assistée par IA : guide visible, sans déclenchement automatique de diffusion */
 body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:linear-gradient(100deg,#f8f5ff,#fff);padding:12px 16px;border-radius:12px;color:#49416c;font-size:13px;line-height:1.55;margin-bottom:15px}
+#metaPhotoHelp,.metaValidationError{color:#991b1b;background:#fef2f2;border-left:3px solid #b91c1c;padding:8px 10px}
+#productPhotoField.metaInvalid,#url.metaInvalid,#budget.metaInvalid,#targetCountry.metaInvalid,#objective.metaInvalid,#channels.metaInvalid,#metaPage.metaInvalid,#metaBeneficiary.metaInvalid{outline:2px solid #b91c1c;outline-offset:2px}
+#metaPhotoPreview{display:block;max-width:100%;max-height:160px;object-fit:contain;margin:8px 0}
+#metaPhotoPreview[hidden]{display:none}
 </style>
 <body><p id="shopifyReviewNotice" class="notice" hidden>Connectez Meta pour créer des campagnes Facebook et Instagram en pause. Les campagnes des autres régies peuvent être exportées.</p><aside class="premiumSidebar" aria-label="Navigation principale">
   <a class="premiumLogo" href="#workspace" aria-label="Diffuséo Ads, tableau de bord"><span class="premiumLogoIcon" aria-hidden="true">◈</span><span>Diffuséo <em>Ads</em></span></a>
@@ -239,7 +243,7 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 <p id="shopifyImportStatus" role="status"></p><p class="planNote" id="importWarning">Importez uniquement vos propres produits, des produits sous licence officielle ou en dropshipping. Copier des fiches produits d’autres boutiques ou sites sans autorisation est interdit.</p></div><div class="destinationFields">
 <label>Type de destination<select id="destinationType"><option value="product">Produit Shopify</option><option value="collection">Collection</option><option value="page">Page</option><option value="site">Site web</option></select></label>
 <label><span id="destinationLabel">Lien produit Shopify</span><input id="url" type="url" autocomplete="url" placeholder="https://votre-boutique.fr/products/…" required></label></div>
-<p id="manualDestination" hidden>Ajoutez un nom, une courte description et, si vous le souhaitez, des photos ou une vidéo.</p><details><summary>Importer les informations et visuels du produit</summary><p><small>Ces champs sont facultatifs pour une fiche publique accessible. Ajoutez vos propres fichiers si l’import échoue.</small></p><label><span id="destinationName">Nom du produit</span><input id="name" maxlength="100"></label><label>Description ou caractéristiques<textarea id="facts" maxlength="900"></textarea></label><label>Photos du produit<input id="media" type="file" accept="image/*" multiple></label></details><label>Ajouter ma vidéo produit (facultatif)<input id="ownVideo" type="file" accept="video/mp4,video/webm"></label><p id="uploadStatus" role="status"></p><div class="actions"><button type="submit">Générer les annonces</button></div><p id="generation" role="status"></p></form></section>
+<p id="manualDestination" hidden>Ajoutez un nom, une courte description et, si vous le souhaitez, des photos ou une vidéo.</p><details><summary>Importer les informations et visuels du produit</summary><p><small>Ces champs sont facultatifs pour une fiche publique accessible. Ajoutez vos propres fichiers si l’import échoue.</small></p><label><span id="destinationName">Nom du produit</span><input id="name" maxlength="100"></label><label>Description ou caractéristiques<textarea id="facts" maxlength="900"></textarea></label><label id="productPhotoField">Photos du produit<input id="media" aria-describedby="metaPhotoHelp" type="file" accept="image/*" multiple></label><p id="metaPhotoHelp" role="status" hidden></p></details><label>Ajouter ma vidéo produit (facultatif)<input id="ownVideo" type="file" accept="video/mp4,video/webm"></label><p id="uploadStatus" role="status"></p><div class="actions"><button type="submit">Générer les annonces</button></div><p id="generation" role="status"></p></form></section>
 <section id="connections"><h2>Comptes publicitaires</h2><p class="connectionsIntro"><strong>Vos plateformes publicitaires au même endroit.</strong> Accédez directement aux espaces officiels des régies ci-dessous. La synchronisation automatique nécessite des autorisations et une configuration active.</p><details><summary>Comment ça marche</summary><p>Les liens colorés ouvrent les sites officiels des plateformes. Quand une régie et votre compte sont configurés pour OAuth, l’application peut également synchroniser les comptes publicitaires. Ouvrir un site externe ne signifie pas que son compte est connecté à Diffuséo Ads.</p></details><div class="connActions"><button type="button" id="connectAll" class="bigCta" disabled title="Disponible lorsque des connexions OAuth sont configurées">Tout connecter</button><button type="button" id="refreshConnections" class="secondary">Actualiser</button></div><p id="connectionsSummary" class="notice" role="status" hidden></p>
 <div id="connBoard" class="connBoard" aria-live="polite"></div>
 <dialog id="permDialog" aria-labelledby="permTitle"><form method="dialog"><h3 id="permTitle">Autorisations demandées</h3><p>Une fenêtre officielle s’ouvrira chez la régie. Diffuséo Ads ne voit jamais votre mot de passe. Vous pouvez retirer l’accès à tout moment.</p><div id="permList"></div><div class="connActions"><button type="button" id="permOk">Autoriser et continuer</button><button type="submit" class="secondary">Annuler</button></div></form></dialog>
@@ -283,7 +287,7 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
   <button type="button" id="metaConnect" class="bigCta" hidden disabled>Connecter Meta</button>
   <a id="metaChooseAccount" href="#connections" hidden>Ouvrir les comptes publicitaires</a>
 </div>
-<label>Page Facebook qui signe l’annonce<select id="metaPage"></select></label> <button type="button" id="metaPagesReload" class="secondary">Charger mes Pages</button><label>Bénéficiaire de la publicité (obligatoire dans l’UE)<input id="metaBeneficiary" maxlength="200" autocomplete="organization"></label><p><small>Nom de votre entreprise ou de votre marque, affiché par Meta dans « Pourquoi je vois cette publicité ».</small></p><button type="button" id="metaCreate" disabled>Créer la campagne Meta en pause</button><p id="metaStatus" role="status"></p><p class="notice">Les autres régies (TikTok, Google, Microsoft, Pinterest, Telegram) sont préparées seulement : exportez la campagne puis publiez-la dans leur gestionnaire.</p></div></aside></div></div><section id="campaignReport"><h2>Suivi des campagnes</h2><p><small>Données simulées · mise à jour toutes les 5 secondes pendant la diffusion</small></p><p id="reportEmpty">Lancez une campagne simulée pour voir ses résultats.</p><div id="reportScroll" tabindex="0" role="region" aria-labelledby="reportHeading" hidden><table id="reportTable"><caption id="reportHeading">Suivi des campagnes</caption><thead><tr><th scope="col">Canal</th><th scope="col">Statut</th><th scope="col">Clics</th><th scope="col">Vues</th><th scope="col">Réactions</th><th scope="col">Ventes</th><th scope="col">Abonnés</th><th scope="col">Contacts</th><th scope="col">Canal et zone ciblée</th><th scope="col">Dépenses</th><th scope="col">Coût moyen par clic</th><th scope="col">Budget alloué</th></tr></thead><tbody id="reportRows"></tbody><tfoot id="reportTotals"></tfoot></table></div><p id="reportStamp" hidden></p></section>
+<label>Page Facebook qui signe l’annonce<select id="metaPage"></select></label> <button type="button" id="metaPagesReload" class="secondary">Charger mes Pages</button><label>Bénéficiaire de la publicité (obligatoire dans l’UE)<input id="metaBeneficiary" maxlength="200" autocomplete="organization"></label><p><small>Nom de votre entreprise ou de votre marque, affiché par Meta dans « Pourquoi je vois cette publicité ».</small></p><button type="button" id="metaCreate" disabled>Créer la campagne Meta en pause</button><img id="metaPhotoPreview" alt="Photo du produit utilisée pour l’annonce Meta" hidden><p id="metaStatus" role="status"></p><p class="notice">Les autres régies (TikTok, Google, Microsoft, Pinterest, Telegram) sont préparées seulement : exportez la campagne puis publiez-la dans leur gestionnaire.</p></div></aside></div></div><section id="campaignReport"><h2>Suivi des campagnes</h2><p><small>Données simulées · mise à jour toutes les 5 secondes pendant la diffusion</small></p><p id="reportEmpty">Lancez une campagne simulée pour voir ses résultats.</p><div id="reportScroll" tabindex="0" role="region" aria-labelledby="reportHeading" hidden><table id="reportTable"><caption id="reportHeading">Suivi des campagnes</caption><thead><tr><th scope="col">Canal</th><th scope="col">Statut</th><th scope="col">Clics</th><th scope="col">Vues</th><th scope="col">Réactions</th><th scope="col">Ventes</th><th scope="col">Abonnés</th><th scope="col">Contacts</th><th scope="col">Canal et zone ciblée</th><th scope="col">Dépenses</th><th scope="col">Coût moyen par clic</th><th scope="col">Budget alloué</th></tr></thead><tbody id="reportRows"></tbody><tfoot id="reportTotals"></tfoot></table></div><p id="reportStamp" hidden></p></section>
 <section id="metaCampaigns" hidden><h2>Campagnes Meta publiées</h2><p><small>Résultats réels transmis par Meta · actualisés chaque minute</small></p><p id="metaEmpty">Aucune campagne publiée pour le moment.</p><div id="metaList"></div></section>
 <section id="aiAssistant" aria-labelledby="aiHeading"><div class="audHead"><div><h2 id="aiHeading">Assistant IA</h2><p><small id="aiStatus">Ciblage, annonces, budget et analyse, proposés par l’IA. Rien n’est lancé sans votre validation.</small></p></div></div>
 <p class="aiAutoDescription">L’IA prépare automatiquement un brouillon : produit, canaux, textes, ciblage et budget. Vérifiez le résultat avant tout lancement publicitaire.</p>
@@ -846,9 +850,10 @@ function row(label,value){
   return line;
 }
 let importPending=false, generationPending=false;
-function productInput(){
+function productInput(includePhotos=true){
+  const mediaFields=includePhotos?['media','ownVideo']:['ownVideo'];
   return JSON.stringify(['destinationType','url','name','facts'].map(id=>byId(id).value.trim()).concat(
-    ['media','ownVideo'].flatMap(id=>[...byId(id).files].map(file=>[id,file.name,file.size,file.lastModified]))
+    mediaFields.flatMap(id=>[...byId(id).files].map(file=>[id,file.name,file.size,file.lastModified]))
   ));
 }
 const targetedCountries=new Set();
@@ -1105,7 +1110,7 @@ function resetNarration(){
 }
 function loadProduct(url,name,facts,media){
   if(draft.status==='launched') return;
-  draft.product={url,name,facts,type:byId('destinationType').value,input:productInput()};
+  draft.product={url,name,facts,type:byId('destinationType').value,input:productInput(),metaInput:productInput(false)};
   byId('telegramUrl').value='';
   draft.media=media;
   resetNarration();
@@ -1161,7 +1166,8 @@ byId('product').onsubmit=async event=>{
   if(!url){status.textContent=type==='product'?'Indiquez le lien HTTPS d’une fiche Shopify publique.':type==='collection'?'Indiquez le lien HTTPS d’une collection Shopify.':'Indiquez une adresse HTTPS valide.';return;}
   if(embeddedShopify&&!isOwnHost(url.hostname)){status.textContent='Utilisez uniquement les produits de votre boutique. La copie de fiches produits appartenant à d’autres boutiques ou sites n’est pas autorisée.';return;}
   const ownVideo=byId('ownVideo').files[0];
-  const uploaded=ownVideo?[ownVideo.slice(0,ownVideo.size,ownVideo.name.toLowerCase().endsWith('.mp4')?'video/mp4':'video/webm')]:[...byId('media').files];
+  const uploaded=[...byId('media').files];
+  if(ownVideo)uploaded.push(ownVideo.slice(0,ownVideo.size,ownVideo.name.toLowerCase().endsWith('.mp4')?'video/mp4':'video/webm'));
   if(type!=='product'){
     const name=byId('name').value.trim();
     if(!name){
@@ -1183,13 +1189,14 @@ byId('product').onsubmit=async event=>{
     if(typeof product.title!=='string') throw new Error('Fiche invalide');
     const parsed=new DOMParser().parseFromString(product.description||'','text/html');
     const urls=Array.isArray(product.images)?product.images.slice(0,6):[];
-    const media=uploaded.length?uploaded:(await Promise.allSettled(urls.map(async source=>{
+    const images=uploaded.some(file=>file.type.startsWith('image/'))?[]:(await Promise.allSettled(urls.map(async source=>{
       const imageUrl=new URL(source,url.origin);
       if(imageUrl.protocol!=='https:') throw new Error('Image invalide');
       const image=await fetch(imageUrl,{signal:AbortSignal.timeout(12000)});
       if(!image.ok) throw new Error('Image indisponible');
       return image.blob();
     }))).filter(item=>item.status==='fulfilled'&&item.value.type.startsWith('image/')).map(item=>item.value);
+    const media=[...uploaded,...images];
     loadProduct(url.href,product.title,parsed.body.textContent.replace(/\s+/g,' ').trim().slice(0,900),media);
     if(!media.length) status.textContent='Fiche importée. Ajoutez une photo pour générer la vidéo.';
   }catch{
@@ -1642,7 +1649,7 @@ async function importShopifyProduct(){
     byId('ownVideo').value='';byId('media').value='';
     byId('uploadStatus').textContent='';
     loadProduct(product.onlineStoreUrl,product.title,byId('facts').value,media);
-    status.textContent=media.length?'Produit importé. Les annonces sont prêtes à vérifier.':'Produit importé. Ajoutez vos médias si vous souhaitez une vidéo.';
+    status.textContent=media.length?'Produit importé. Les annonces sont prêtes à vérifier.':localized('Produit importé, mais aucune photo n’a pu être chargée. Ajoutez un fichier JPEG ou PNG dans « Photos du produit ».');
   }catch(error){status.textContent=error.message||'Import indisponible.';}
   finally{
     importPending=false;update();
@@ -1687,25 +1694,39 @@ function refreshMetaConnection(){
 const metaChannels=()=>selected().filter(channel=>channel==='Facebook'||channel==='Instagram');
 const metaBudget=()=>plan().filter(([label])=>/Facebook|Instagram/.test(label)).reduce((sum,[,cents])=>sum+cents,0);
 const dsaCountries=new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE GF GP MQ YT RE MF'.split(' '));
-function metaImage(){return (draft.media||[]).find(item=>item?.type?.startsWith('image/'));}
+function metaImage(){
+  const localPhoto=Array.from(byId('media').files).find(file=>file.type.startsWith('image/'));
+  return localPhoto||draft.media.find(item=>item?.type?.startsWith('image/'));
+}
+function updateMetaPhotoPreview(photo){
+  if(metaState.previewPhoto===photo)return;
+  const preview=byId('metaPhotoPreview');
+  const previousUrl=preview.getAttribute('src');
+  if(previousUrl)URL.revokeObjectURL(previousUrl);
+  metaState.previewPhoto=photo;
+  preview.hidden=!photo;
+  if(photo)preview.src=URL.createObjectURL(photo);
+  else preview.removeAttribute('src');
+}
+function hasCurrentMetaProduct(){return draft.product?.metaInput===productInput(false);}
 function metaBlocker(){
   const info=metaConnection();
-  if(info?.configured===false)return 'La publication directe sur Meta n’est pas encore activée. Exportez la campagne puis publiez-la dans le Gestionnaire de publicités Meta.';
-  if(!info?.connected)return 'Connectez Meta avec le profil Facebook qui a accès à la Page et au compte publicitaire.';
-  if(!info.accounts.length)return 'Aucun compte publicitaire accessible.';
-  if(!metaState.account)return 'Choisissez le compte publicitaire Meta à utiliser.';
-  if(metaState.pageRequest)return 'Chargement des Pages Facebook…';
-  if(metaState.pageError)return metaState.pageError;
-  if(metaState.pages?.length===0)return 'Aucune Page Facebook accessible. Vérifiez les droits du profil connecté sur la Page.';
-  if(!draft.product||draft.product.input!==productInput())return 'Importez d’abord un produit.';
-  if(!metaChannels().length)return 'Cochez Facebook ou Instagram dans les canaux.';
-  if(byId('objective').value!=='traffic')return 'La publication automatique sur Meta est disponible pour l’objectif « Visites du site ».';
-  if(!targetedCountries.size)return 'Choisissez au moins un pays de diffusion.';
-  if(!metaImage())return 'Ajoutez une photo du produit (JPEG ou PNG) pour créer l’annonce.';
-  if(!byId('metaPage').value)return 'Choisissez la Page Facebook qui publiera l’annonce.';
-  if([...targetedCountries].some(code=>dsaCountries.has(code))&&!byId('metaBeneficiary').value.trim())return 'Ciblage dans l’Union européenne : indiquez le bénéficiaire de la publicité.';
-  if(metaBudget()<100)return 'Budget quotidien insuffisant pour Meta.';
-  return '';
+  if(info?.configured===false)return {message:'La publication directe sur Meta n’est pas encore activée. Exportez la campagne puis publiez-la dans le Gestionnaire de publicités Meta.'};
+  if(!info?.connected)return {message:'Connectez Meta avec le profil Facebook qui a accès à la Page et au compte publicitaire.'};
+  if(!info.accounts.length)return {message:'Aucun compte publicitaire accessible.'};
+  if(!metaState.account)return {message:'Choisissez le compte publicitaire Meta à utiliser.'};
+  if(metaState.pageRequest)return {message:'Chargement des Pages Facebook…',pending:true};
+  if(metaState.pageError)return {message:metaState.pageError};
+  if(metaState.pages?.length===0)return {message:'Aucune Page Facebook accessible. Vérifiez les droits du profil connecté sur la Page.'};
+  if(!hasCurrentMetaProduct())return {message:'Importez d’abord un produit.',field:'url'};
+  if(!metaChannels().length)return {message:'Cochez Facebook ou Instagram dans les canaux.',field:'channels'};
+  if(byId('objective').value!=='traffic')return {message:'La publication automatique sur Meta est disponible pour l’objectif « Visites du site ».',field:'objective'};
+  if(!targetedCountries.size)return {message:'Choisissez au moins un pays de diffusion.',field:'targetCountry'};
+  if(!metaImage())return {message:'Ajoutez une photo du produit (JPEG ou PNG) pour créer l’annonce.',field:'media'};
+  if(!byId('metaPage').value)return {message:'Choisissez la Page Facebook qui publiera l’annonce.',field:'metaPage'};
+  if([...targetedCountries].some(code=>dsaCountries.has(code))&&!byId('metaBeneficiary').value.trim())return {message:'Ciblage dans l’Union européenne : indiquez le bénéficiaire de la publicité.',field:'metaBeneficiary'};
+  if(metaBudget()<100)return {message:'Budget quotidien insuffisant pour Meta.',field:'budget'};
+  return null;
 }
 function refreshMetaButton(){
   if(!embeddedShopify||!metaState)return;
@@ -1719,10 +1740,31 @@ function refreshMetaButton(){
   byId('metaPagesReload').disabled=!metaState.account||!!metaState.pageRequest;
   byId('metaPage').disabled=!metaState.pages?.length;
   const blocker=metaBlocker();
+  const photo=metaImage();
+  const currentProduct=hasCurrentMetaProduct();
+  const missingPhoto=info?.configured&&currentProduct&&!photo;
+  const photoField=byId('media');
+  const photoHelp=byId('metaPhotoHelp');
+  photoHelp.hidden=!missingPhoto;
+  const photoMessage=missingPhoto?localized('Ajoutez une photo du produit (JPEG ou PNG) pour créer l’annonce.'):'';
+  if(photoHelp.textContent!==photoMessage)photoHelp.textContent=photoMessage;
+  byId('productPhotoField').classList.toggle('metaInvalid',!!missingPhoto);
+  if(missingPhoto&&!metaState.missingPhoto)photoField.closest('details').open=true;
+  metaState.missingPhoto=missingPhoto;
+  updateMetaPhotoPreview(currentProduct?photo:null);
+  for(const id of ['url','channels','objective','targetCountry','media','metaPage','metaBeneficiary','budget']){
+    const field=byId(id);
+    const invalid=blocker?.field===id||(id==='media'&&missingPhoto);
+    field.classList.toggle('metaInvalid',!!invalid);
+    if(invalid)field.setAttribute('aria-invalid','true');
+    else field.removeAttribute('aria-invalid');
+  }
   byId('metaCreate').disabled=metaState.busy||!!blocker||importPending||generationPending;
   if(!metaState.busy&&!metaState.message){
-    const status=blocker?localized(blocker):localized('Prêt : {amount} par jour sur {channels}.',{amount:euro(metaBudget()),channels:metaChannels().join(' + ')});
-    byId('metaStatus').textContent=metaState.sandbox?'Meta Sandbox · '+status:status;
+    const status=blocker?localized(blocker.message):localized('Prêt : {amount} par jour sur {channels}.',{amount:euro(metaBudget()),channels:metaChannels().join(' + ')});
+    const message=byId('metaStatus');
+    message.classList.toggle('metaValidationError',!!blocker&&!blocker.pending);
+    message.textContent=metaState.sandbox?'Meta Sandbox · '+status:status;
   }
 }
 async function metaJson(path,options){
@@ -1731,7 +1773,7 @@ async function metaJson(path,options){
   if(!response.ok)throw new Error(serverError(data.error));
   return data;
 }
-function metaMessage(text){metaState.message=text;byId('metaStatus').textContent=text;clearTimeout(metaState.messageTimer);metaState.messageTimer=setTimeout(()=>{metaState.message='';refreshMetaButton();},15000);}
+function metaMessage(text,error=false){metaState.message=text;byId('metaStatus').classList.toggle('metaValidationError',error);byId('metaStatus').textContent=text;clearTimeout(metaState.messageTimer);metaState.messageTimer=setTimeout(()=>{metaState.message='';refreshMetaButton();},15000);}
 async function loadMetaPages(){
   if(!metaState.account||metaState.pageRequest)return;
   const request={};
@@ -1786,7 +1828,7 @@ byId('metaCreate').onclick=async()=>{
       ?'Meta Sandbox · '+localized('En pause')+' · Meta ID '+data.campaign.campaign_id
       :localized('Campagne créée en pause sur Meta. Vérifiez-la puis cliquez sur « Activer ».'));
     metaState.campaigns.unshift(data.campaign);renderMetaCampaigns();loadMetaStats(data.campaign.campaign_id);
-  }catch(error){metaMessage(error.message||localized('Création impossible.'));}
+  }catch(error){metaMessage(error.message||localized('Création impossible.'),true);}
   finally{metaState.busy=false;refreshMetaButton();}
 };
 const metaNumber=value=>value==null?'—':new Intl.NumberFormat(voices[language]?.[0]||'fr-FR').format(value);
