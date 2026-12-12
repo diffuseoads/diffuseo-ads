@@ -717,6 +717,34 @@ class ConnexionsTest(unittest.TestCase):
         self.assertEqual(billing.trial_days_left(shop), 0)
         self.assertEqual(call('/api/billing/subscribe', 'POST', {'plan': 'or'}, shop=shop)[0], 400)
 
+    def test_free_access_unlocks_three_days_without_a_subscription(self):
+        import billing
+
+        shop = 'essai-gratuit.myshopify.com'
+        store.delete_shop(shop)
+        BILLING.update(active=[], created=[], cancelled=[])
+        try:
+            self.assertEqual(call('/api/analytics/summary?period=7d', shop=shop)[0], 402)
+            status, body, _ = call('/api/billing/free-access', 'POST', {}, shop=shop)
+            self.assertEqual(status, 200, body)
+            trial = json.loads(body)['free_access']
+            self.assertTrue(trial['active'])
+            self.assertFalse(trial['available'])
+            self.assertEqual(trial['days'], 3)
+            self.assertEqual(trial['ends_at'] - store.free_access_started(shop), 3 * 86400)
+
+            repeated = json.loads(call('/api/billing/free-access', 'POST', {}, shop=shop)[1])
+            self.assertEqual(repeated['free_access'], trial)
+            self.assertEqual(BILLING['created'], [])
+            self.assertEqual(call('/api/analytics/summary?period=7d', shop=shop)[0], 200)
+
+            store.delete_shop(shop, keep_trial=True)
+            self.assertEqual(store.free_access_started(shop), trial['ends_at'] - 3 * 86400)
+            self.assertFalse(billing.free_access(shop, now=trial['ends_at'])['active'])
+            self.assertFalse(billing.free_access(shop, now=trial['ends_at'])['available'])
+        finally:
+            store.delete_shop(shop)
+
     def test_92_limites_des_forfaits(self):
         import billing
         shop = 'limite.myshopify.com'
