@@ -1159,32 +1159,12 @@ function showDestinationType(openDetails=false){
   if(openDetails&&!byId('manualDestination').hidden)byId('product').querySelector('details').open=true;
 }
 async function importWooCommerce(url){
-  if(url.port||!/^([a-z0-9-]+\.)+[a-z0-9-]+$/i.test(url.hostname)
-    ||!/[a-z]/i.test(url.hostname.split('.').at(-1))
-    ||/\.(?:localhost|local|internal|test|invalid|lan|home)$/i.test(url.hostname)){
-    throw new Error('Public store hostname required');
-  }
-  const id=url.searchParams.get('p');
-  const slug=decodeURIComponent(url.pathname.split('/').filter(Boolean).at(-1)||'').toLowerCase();
-  if(id?!/^[1-9]\d{0,14}$/.test(id):(!slug||slug.length>200||/[\s,/?#]/.test(slug))){
-    throw new Error('Invalid WooCommerce product URL');
-  }
-  const endpoint=new URL('/wp-json/wc/store/v1/products'+(id?'/'+id:''),url.origin);
-  if(!id)endpoint.searchParams.set('slug',slug);
-  const response=await fetch(endpoint,{
-    credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)
+  const response=await fetch('/api/woocommerce/product',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({url:url.href}),signal:AbortSignal.timeout(12000)
   });
   if(!response.ok)throw new Error('WooCommerce Store API unavailable');
-  const data=await response.json();
-  const product=id?data:Array.isArray(data)&&data.find(item=>
-    decodeURIComponent(item?.slug||'').toLowerCase()===slug);
-  if(!product||product.is_password_protected||typeof product.name!=='string'||!product.name.trim()
-    ||(id&&String(product.id)!==id))throw new Error('WooCommerce product not found');
-  return {
-    title:product.name.trim().slice(0,100),
-    description:product.short_description||product.description||'',
-    images:Array.isArray(product.images)?product.images.map(image=>image?.src).filter(src=>typeof src==='string'&&src):[]
-  };
+  return response.json();
 }
 byId('destinationType').onchange=()=>{showDestinationType(true);update();};
 byId('product').onsubmit=async event=>{

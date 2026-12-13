@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 import analytics
 import app_config as cfg
 import store
+import woo_catalog
 from connectors import route as connector_route, start_background_refresh
 from standalone_auth import route as standalone_auth_route
 import billing
@@ -156,6 +157,8 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if standalone_auth_route(self, 'POST'):
             return
+        if urlsplit(self.path).path == woo_catalog.PATH:
+            return woo_catalog.handle_product(self)
         if self._locked():
             return
         if connector_route(self, 'POST'):
