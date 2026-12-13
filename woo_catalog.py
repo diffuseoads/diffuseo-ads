@@ -5,6 +5,7 @@ import re
 import socket
 import ssl
 import threading
+from contextlib import closing
 from http.client import HTTPException, HTTPSConnection
 from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 
@@ -46,7 +47,7 @@ def _https_url(value):
 
 
 def _store_json(host, path):
-    with PublicStoreConnection(host, timeout=5, context=_TLS) as conn:
+    with closing(PublicStoreConnection(host, timeout=5, context=_TLS)) as conn:
         conn.request('GET', path, headers={'Accept': 'application/json', 'Connection': 'close'})
         with conn.getresponse() as response:
             if response.status != 200 or response.headers.get_content_type() != 'application/json':
