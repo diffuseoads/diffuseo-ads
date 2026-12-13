@@ -236,12 +236,13 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
   </div>
 </section>
 <div class="hero"><div><h1>Créer une campagne</h1><p>Préparez vos annonces et répartissez votre budget depuis un seul écran.</p></div><a class="heroAction" href="#channels">Canaux de diffusion <span aria-hidden="true">↓</span></a></div>
+<p id="standaloneNotice" class="notice" hidden>Version autonome. Préparez et exportez vos annonces depuis votre navigateur. Vous pouvez ensuite les publier dans le gestionnaire de votre régie.</p>
 <div class="grid"><div>
 <section><h2>Destination de l’annonce</h2><form id="product"><div id="shopifyPicker" hidden>
 <label>Produit du catalogue Shopify<select id="shopifyProduct"></select></label>
 <div class="actions"><button type="button" id="importShopifyProduct" disabled>Utiliser ce produit</button><button type="button" id="reloadShopifyProducts">Actualiser le catalogue</button></div>
 <p id="shopifyImportStatus" role="status"></p><p class="planNote" id="importWarning">Importez uniquement vos propres produits, des produits sous licence officielle ou en dropshipping. Copier des fiches produits d’autres boutiques ou sites sans autorisation est interdit.</p></div><div class="destinationFields">
-<label>Type de destination<select id="destinationType"><option value="product">Produit Shopify</option><option value="collection">Collection</option><option value="page">Page</option><option value="site">Site web</option></select></label>
+<label>Type de destination<select id="destinationType"><option value="product">Produit Shopify</option><option value="woocommerce" hidden>Produit WooCommerce</option><option value="collection">Collection</option><option value="page">Page</option><option value="site">Site web</option></select></label>
 <label><span id="destinationLabel">Lien produit Shopify</span><input id="url" type="url" autocomplete="url" placeholder="https://votre-boutique.fr/products/…" required></label></div>
 <p id="manualDestination" hidden>Ajoutez un nom, une courte description et, si vous le souhaitez, des photos ou une vidéo.</p><details><summary>Importer les informations et visuels du produit</summary><p><small>Ces champs sont facultatifs pour une fiche publique accessible. Ajoutez vos propres fichiers si l’import échoue.</small></p><label><span id="destinationName">Nom du produit</span><input id="name" maxlength="100"></label><label>Description ou caractéristiques<textarea id="facts" maxlength="900"></textarea></label><label id="productPhotoField">Photos du produit<input id="media" aria-describedby="metaPhotoHelp" type="file" accept="image/*" multiple></label><p id="metaPhotoHelp" role="status" hidden></p></details><label>Ajouter ma vidéo produit (facultatif)<input id="ownVideo" type="file" accept="video/mp4,video/webm"></label><p id="uploadStatus" role="status"></p><div class="actions"><button type="submit">Générer les annonces</button></div><p id="generation" role="status"></p></form></section>
 <section id="connections"><h2>Comptes publicitaires</h2><p class="connectionsIntro"><strong>Vos plateformes publicitaires au même endroit.</strong> Accédez directement aux espaces officiels des régies ci-dessous. La synchronisation automatique nécessite des autorisations et une configuration active.</p><details><summary>Comment ça marche</summary><p>Les liens colorés ouvrent les sites officiels des plateformes. Quand une régie et votre compte sont configurés pour OAuth, l’application peut également synchroniser les comptes publicitaires. Ouvrir un site externe ne signifie pas que son compte est connecté à Diffuséo Ads.</p></details><div class="connActions"><button type="button" id="connectAll" class="bigCta" disabled title="Disponible lorsque des connexions OAuth sont configurées">Tout connecter</button><button type="button" id="refreshConnections" class="secondary">Actualiser</button></div><p id="connectionsSummary" class="notice" role="status" hidden></p>
@@ -1135,6 +1136,7 @@ function loadProduct(url,name,facts,media){
 }
 const destinationTypes={
   product:{label:'Lien produit Shopify',name:'Nom du produit',path:'/products/…'},
+  woocommerce:{label:'Lien produit WooCommerce',name:'Nom du produit',path:'/product/…'},
   collection:{label:'Lien de la collection',name:'Nom de la collection',path:'/collections/…'},
   page:{label:'Lien de la page',name:'Titre de la page',path:'/pages/…'},
   site:{label:'Adresse du site',name:'Nom du site',path:'/'}
@@ -1150,11 +1152,39 @@ function destinationUrl(raw,type){
 }
 function showDestinationType(openDetails=false){
   const type=byId('destinationType').value, config=destinationTypes[type];
-  byId('destinationLabel').textContent=config.label;
+  byId('destinationLabel').textContent=localized(config.label);
   byId('destinationName').textContent=config.name;
   byId('url').placeholder=localized('https://votre-boutique.fr')+config.path;
-  byId('manualDestination').hidden=type==='product';
-  if(openDetails&&type!=='product')byId('product').querySelector('details').open=true;
+  byId('manualDestination').hidden=type==='product'||type==='woocommerce';
+  if(openDetails&&!byId('manualDestination').hidden)byId('product').querySelector('details').open=true;
+}
+async function importWooCommerce(url){
+  if(url.port||!/^([a-z0-9-]+\.)+[a-z0-9-]+$/i.test(url.hostname)
+    ||!/[a-z]/i.test(url.hostname.split('.').at(-1))
+    ||/\.(?:localhost|local|internal|test|invalid|lan|home)$/i.test(url.hostname)){
+    throw new Error('Public store hostname required');
+  }
+  const id=url.searchParams.get('p');
+  const slug=decodeURIComponent(url.pathname.split('/').filter(Boolean).at(-1)||'').toLowerCase();
+  if(id?!/^[1-9]\d{0,14}$/.test(id):(!slug||slug.length>200||/[\s,/?#]/.test(slug))){
+    throw new Error('Invalid WooCommerce product URL');
+  }
+  const endpoint=new URL('/wp-json/wc/store/v1/products'+(id?'/'+id:''),url.origin);
+  if(!id)endpoint.searchParams.set('slug',slug);
+  const response=await fetch(endpoint,{
+    credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)
+  });
+  if(!response.ok)throw new Error('WooCommerce Store API unavailable');
+  const data=await response.json();
+  const product=id?data:Array.isArray(data)&&data.find(item=>
+    decodeURIComponent(item?.slug||'').toLowerCase()===slug);
+  if(!product||product.is_password_protected||typeof product.name!=='string'||!product.name.trim()
+    ||(id&&String(product.id)!==id))throw new Error('WooCommerce product not found');
+  return {
+    title:product.name.trim().slice(0,100),
+    description:product.short_description||product.description||'',
+    images:Array.isArray(product.images)?product.images.map(image=>image?.src).filter(src=>typeof src==='string'&&src):[]
+  };
 }
 byId('destinationType').onchange=()=>{showDestinationType(true);update();};
 byId('product').onsubmit=async event=>{
@@ -1165,11 +1195,11 @@ byId('product').onsubmit=async event=>{
   const handle=url?.pathname.match(/\/products\/([^/]+)/)?.[1];
   const status=byId('generation');
   if(!url){status.textContent=type==='product'?'Indiquez le lien HTTPS d’une fiche Shopify publique.':type==='collection'?'Indiquez le lien HTTPS d’une collection Shopify.':'Indiquez une adresse HTTPS valide.';return;}
-  if(embeddedShopify&&!isOwnHost(url.hostname)){status.textContent='Utilisez uniquement les produits de votre boutique. La copie de fiches produits appartenant à d’autres boutiques ou sites n’est pas autorisée.';return;}
+  if(embeddedShopify&&(type==='woocommerce'||!isOwnHost(url.hostname))){status.textContent='Utilisez uniquement les produits de votre boutique. La copie de fiches produits appartenant à d’autres boutiques ou sites n’est pas autorisée.';return;}
   const ownVideo=byId('ownVideo').files[0];
   const uploaded=[...byId('media').files];
   if(ownVideo)uploaded.push(ownVideo.slice(0,ownVideo.size,ownVideo.name.toLowerCase().endsWith('.mp4')?'video/mp4':'video/webm'));
-  if(type!=='product'){
+  if(type!=='product'&&type!=='woocommerce'){
     const name=byId('name').value.trim();
     if(!name){
       status.textContent='Renseignez le nom ou le titre de la destination.';
@@ -1183,17 +1213,22 @@ byId('product').onsubmit=async event=>{
   importPending=true;update();
   status.textContent='Import de la fiche et de ses médias…';
   try{
-    const endpoint=new URL(url.origin+url.pathname.slice(0,url.pathname.indexOf('/products/'))+'/products/'+handle+'.js');
-    const response=await fetch(endpoint,{signal:AbortSignal.timeout(12000)});
-    if(!response.ok) throw new Error('Fiche indisponible');
-    const product=await response.json();
+    let product;
+    if(type==='woocommerce'){
+      product=await importWooCommerce(url);
+    }else{
+      const endpoint=new URL(url.origin+url.pathname.slice(0,url.pathname.indexOf('/products/'))+'/products/'+handle+'.js');
+      const response=await fetch(endpoint,{signal:AbortSignal.timeout(12000)});
+      if(!response.ok) throw new Error('Fiche indisponible');
+      product=await response.json();
+    }
     if(typeof product.title!=='string') throw new Error('Fiche invalide');
     const parsed=new DOMParser().parseFromString(product.description||'','text/html');
     const urls=Array.isArray(product.images)?product.images.slice(0,6):[];
     const images=uploaded.some(file=>file.type.startsWith('image/'))?[]:(await Promise.allSettled(urls.map(async source=>{
       const imageUrl=new URL(source,url.origin);
-      if(imageUrl.protocol!=='https:') throw new Error('Image invalide');
-      const image=await fetch(imageUrl,{signal:AbortSignal.timeout(12000)});
+      if(imageUrl.protocol!=='https:'||imageUrl.username||imageUrl.password) throw new Error('Image invalide');
+      const image=await fetch(imageUrl,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
       if(!image.ok) throw new Error('Image indisponible');
       return image.blob();
     }))).filter(item=>item.status==='fulfilled'&&item.value.type.startsWith('image/')).map(item=>item.value);
@@ -1206,7 +1241,9 @@ byId('product').onsubmit=async event=>{
       loadProduct(url.href,manualName,byId('facts').value.trim(),uploaded);
       return;
     }
-    status.textContent='Import indisponible. Renseignez le nom du produit et ajoutez des photos pour générer le clip.';
+    status.textContent=type==='woocommerce'
+      ?localized('Import WooCommerce indisponible. Vérifiez le lien public ou renseignez le nom du produit et ajoutez vos propres photos.')
+      :'Import indisponible. Renseignez le nom du produit et ajoutez des photos pour générer le clip.';
     byId('product').querySelector('details').open=true;
   }finally{importPending=false;update();}
 };
@@ -1458,6 +1495,12 @@ function lookup(key){
   return extra&&Object.hasOwn(extra,key)?extra[key]:undefined;
 }
 const languageLoads={};
+Object.assign(translations,{
+  'Produit WooCommerce':{en:'WooCommerce product'},
+  'Lien produit WooCommerce':{en:'WooCommerce product URL'},
+  'Version autonome. Préparez et exportez vos annonces depuis votre navigateur. Vous pouvez ensuite les publier dans le gestionnaire de votre régie.':{en:'Standalone version. Prepare and export ads from your browser, then publish them in your ad platform.'},
+  'Import WooCommerce indisponible. Vérifiez le lien public ou renseignez le nom du produit et ajoutez vos propres photos.':{en:'WooCommerce import unavailable. Check the public URL or enter the product name and add your own photos.'}
+});
 function ensureLanguage(code){
   const file=remoteLanguages[code];
   if(!file||extraTranslations[code])return Promise.resolve();
@@ -1605,6 +1648,14 @@ function renderReport(){
 setInterval(tickReport,5000);
 
 const embeddedShopify=document.body.dataset.shopifyEmbedded==='true';
+if(!embeddedShopify){
+  byId('standaloneNotice').hidden=false;
+  byId('destinationType').querySelector('[value="woocommerce"]').hidden=false;
+  if(new URLSearchParams(location.search).get('source')==='woocommerce'){
+    byId('destinationType').value='woocommerce';
+    showDestinationType();
+  }
+}
 let shopifyProducts=[];
 let ownHosts=new Set();
 function isOwnHost(host){host=host.toLowerCase();const shop=(window.shopify?.config?.shop||'').toLowerCase();return ownHosts.has(host)||host===shop;}
