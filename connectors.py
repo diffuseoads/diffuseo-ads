@@ -350,7 +350,7 @@ def refresh_loop(interval=600):
         time.sleep(interval)
         try:
             for shop, provider in store.expiring_connections(time.time() + 8 * 86400):
-                if provider in PROVIDERS and configured(provider):
+                if not cfg.shopify_export_only(shop) and provider in PROVIDERS and configured(provider):
                     valid_token(shop, provider)
         except Exception as error:  # la boucle de fond ne doit jamais s'arrêter
             print('Renouvellement automatique : ' + type(error).__name__, flush=True)
@@ -388,7 +388,7 @@ def health_loop(interval=HEALTH_INTERVAL, first_delay=120):
     while True:
         try:
             for shop, provider in store.active_connections():
-                if provider in PROVIDERS and configured(provider):
+                if not cfg.shopify_export_only(shop) and provider in PROVIDERS and configured(provider):
                     verify_connection(shop, provider)
         except Exception as error:  # la surveillance ne doit jamais s'arrêter
             print('Vérification automatique : ' + type(error).__name__, flush=True)
@@ -410,24 +410,25 @@ def log(provider, step, error):
 # ---- Routes -----------------------------------------------------------------
 
 def shop_providers(shop):
-    if cfg.google_review_shop(shop):
+    if cfg.shopify_export_only(shop) or cfg.google_review_shop(shop):
         return ('google', 'tiktok')
     return tuple(PROVIDERS)
 
 
 def status_payload(shop):
+    export_only = cfg.shopify_export_only(shop)
     rows = []
     for provider in shop_providers(shop):
         spec = PROVIDERS[provider]
-        connection = store.get_connection(shop, provider)
-        last = _last_results.get((shop, provider), (None, 0))
-        check = _last_checks.get((shop, provider), (None, 0))
+        connection = None if export_only else store.get_connection(shop, provider)
+        last = (None, 0) if export_only else _last_results.get((shop, provider), (None, 0))
+        check = (None, 0) if export_only else _last_checks.get((shop, provider), (None, 0))
         rows.append({
             'last_check': check[0], 'checked_at': check[1],
             'last_result': last[0], 'last_result_at': last[1],
-            'id': provider, 'label': spec['label'], 'configured': configured(provider),
-            'permissions': PERMISSIONS.get(provider, []),
-            'missing': missing_settings(provider), 'callback': callback_url(provider),
+            'id': provider, 'label': spec['label'], 'configured': not export_only and configured(provider),
+            'permissions': [] if export_only else PERMISSIONS.get(provider, []),
+            'missing': [] if export_only else missing_settings(provider), 'callback': callback_url(provider),
             'connected': bool(connection and connection['access_token'] and connection['status'] != 'reconnexion'),
             'status': connection['status'] if connection else None,
             'accounts': connection['accounts'] if connection else [],
@@ -435,7 +436,7 @@ def status_payload(shop):
             'expires_at': connection['expires_at'] if connection else None,
         })
     return {'shop': shop, 'base_url': cfg.BASE_URL, 'providers': rows,
-            'google_review': cfg.google_review_shop(shop)}
+            'export_only': export_only, 'google_review': not export_only and cfg.google_review_shop(shop)}
 
 
 CALLBACK_PAGE = '''<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -508,6 +509,8 @@ def handle_callback(handler, provider):
     if not pending:
         return render_callback(handler, provider, 'refus')
     shop, verifier = pending
+    if cfg.shopify_export_only(shop) or provider not in shop_providers(shop):
+        return render_callback(handler, provider, 'configuration', shop)
     if not code:
         return render_callback(handler, provider, 'refus', shop)
     try:
@@ -560,6 +563,9 @@ def route(handler, method):
             return True
     if path == '/api/connections' and method == 'GET':
         handler.reply(200, json.dumps(status_payload(shop)).encode(), 'application/json')
+        return True
+    if cfg.shopify_export_only(shop):
+        handler.error_json(404, 'Cette version prépare et exporte les annonces sans connexion publicitaire.')
         return True
     if path == '/api/connections/diagnostic' and method in ('GET', 'POST'):
         import diagnostics  # import tardif : diagnostics dépend de ce module

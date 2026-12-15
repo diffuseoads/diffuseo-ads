@@ -252,7 +252,8 @@ def handle_catalog(handler):
         page = page.replace('<!-- SHOPIFY_APP_BRIDGE -->',
                             '<meta name="shopify-api-key" content="' + html.escape(cfg.SHOPIFY_API_KEY, quote=True) + '">'
                             '<script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>', 1)
-        page = page.replace('<body>', '<body data-shopify-embedded="true">', 1)
+        export_mode = ' data-shopify-export-only="true"' if cfg.shopify_export_only(shop) else ''
+        page = page.replace('<body>', f'<body data-shopify-embedded="true"{export_mode}>', 1)
         handler.reply(200, page.encode(), 'text/html; charset=utf-8',
                       {'Content-Security-Policy': f'frame-ancestors https://{shop} https://admin.shopify.com'})
         return True

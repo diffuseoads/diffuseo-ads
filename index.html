@@ -77,7 +77,7 @@ body[data-shopify-embedded=true] #connectHelp{display:none}
 #metaList{display:grid;gap:12px}#metaList .adCard{padding:16px}#metaList h3{margin:0 0 4px;font-size:16px}#metaList .actions{margin-top:12px;align-items:center}#metaList .actions a{color:#17499c}#metaPublish h3{margin:22px 0 8px}
 .legalLinks{text-align:center;padding:18px 20px 28px;font-size:13px;color:#5b6475}.legalLinks a{color:#1d4ed8}
 .connBoard{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.connBoard span{border:1px solid #d5dce8;border-radius:999px;padding:4px 12px;font-size:14px;background:#fff}.connBoard span[data-tone=ok]{border-color:#2e8b57;color:#1b5e3a}.connBoard span[data-tone=warn]{border-color:#c07a00;color:#7a4b00}.connBoard span[data-tone=err]{border-color:#b3261e;color:#8c1d18}#permDialog{max-width:min(520px,92vw);border:1px solid #d5dce8;border-radius:12px;padding:20px}#permDialog::backdrop{background:rgba(20,28,45,.45)}#permDialog section{margin:10px 0}#permDialog h4{margin:0 0 4px}#permDialog ul{margin:0;padding-left:20px}:lang(zh){font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-wrap:anywhere}
-body.locked main section:not(#billing),body.locked aside,body.locked .hero,body.locked #shopifyReviewNotice,body.locked #googleReviewNotice{display:none!important}
+body.locked main section:not(#billing),body.locked aside,body.locked .hero,body.locked #shopifyReviewNotice,body.locked #googleReviewNotice,body.locked #exportOnlyNotice{display:none!important}
 .pctCell{white-space:nowrap}.pctCell input{width:64px}.chLogo{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;color:#fff;font:700 14px system-ui;margin-right:9px;vertical-align:middle}.bigCta{font-size:17px;padding:14px 22px;min-width:180px}.connCard .bigCta{width:100%}.connCard.ready{border-color:#2457d6}.permLine{color:#53627a;font-size:12.5px}a.bigCta{display:block;text-align:center;background:#193f93;color:#fff;text-decoration:none;border-radius:8px;font-weight:600}a.bigCta:hover{background:#143780}
 
 /* Finition UI 2026 : styles non destructifs, à la fin de la feuille pour une priorité claire. */
@@ -133,7 +133,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 :root{--premium-ink:#151638;--premium-purple:#6439e6;--premium-subtle:#6b7191;--premium-stroke:#e8e8f4;--premium-shadow:0 12px 40px rgba(27,30,87,.045)}
 html{scroll-behavior:smooth;scroll-padding-top:92px}
 body{display:grid;grid-template-columns:244px minmax(0,1fr);align-items:start;background:#f8f8fd;color:var(--premium-ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}
-#shopifyReviewNotice,#googleReviewNotice{grid-column:1/-1;margin:0;border-radius:0}
+#shopifyReviewNotice,#googleReviewNotice,#exportOnlyNotice{grid-column:1/-1;margin:0;border-radius:0}
 .premiumSidebar{position:sticky;top:0;grid-row:span 4;height:100dvh;display:flex;flex-direction:column;overflow:auto;margin:0;border:0;border-radius:0;padding:27px 14px 18px;background:radial-gradient(circle at 5% 98%,#492ba080,transparent 30%),linear-gradient(165deg,#111334 0%,#1d184c 57%,#161237 100%);color:#fff;box-shadow:none;z-index:90}
 .premiumLogo{display:flex;align-items:center;gap:12px;padding:4px 9px 26px;color:#fff;text-decoration:none;font-size:19px;font-weight:800;letter-spacing:-.05em;white-space:nowrap}
 .premiumLogo:hover,.premiumLogo:focus-visible{color:#fff;text-decoration:none}
@@ -204,7 +204,7 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 #metaPhotoPreview{display:block;max-width:100%;max-height:160px;object-fit:contain;margin:8px 0}
 #metaPhotoPreview[hidden]{display:none}
 </style>
-<body><p id="shopifyReviewNotice" class="notice" hidden>Connectez Meta pour créer des campagnes Facebook et Instagram en pause. Les campagnes des autres régies peuvent être exportées.</p><p id="googleReviewNotice" class="notice" hidden>Créez une campagne Google Search en pause sur un compte de test. Pour TikTok Ads, exportez le brouillon.</p><aside class="premiumSidebar" aria-label="Navigation principale">
+<body><p id="shopifyReviewNotice" class="notice" hidden>Connectez Meta pour créer des campagnes Facebook et Instagram en pause. Les campagnes des autres régies peuvent être exportées.</p><p id="googleReviewNotice" class="notice" hidden>Créez une campagne Google Search en pause sur un compte de test. Pour TikTok Ads, exportez le brouillon.</p><p id="exportOnlyNotice" class="notice" hidden>Préparez vos annonces pour Google Search et TikTok Ads, puis exportez le brouillon. La publication se fait dans le gestionnaire de chaque régie.</p><aside class="premiumSidebar" aria-label="Navigation principale">
   <a class="premiumLogo" href="#workspace" aria-label="Diffuséo Ads, tableau de bord"><span class="premiumLogoIcon" aria-hidden="true">◈</span><span>Diffuséo <em>Ads</em></span></a>
   <div class="premiumNavLabel">ESPACE DE TRAVAIL</div>
   <nav class="premiumNav" aria-label="Sections de l’application">
@@ -404,7 +404,7 @@ const AD_CHANNELS=Object.freeze([
 ]);
 const CHANNEL_BY_ID=Object.fromEntries(AD_CHANNELS.map(channel=>[channel.id,channel]));
 // Correspondances OAuth partagées entre les boutons et les canaux.
-const connectionState={providers:[],chain:[],popup:null,watch:null,waiting:null,diagnostic:{},autoDiagnostic:false,activeChannel:null,googleReview:false};
+const connectionState={providers:[],chain:[],popup:null,watch:null,waiting:null,diagnostic:{},autoDiagnostic:false,activeChannel:null,googleReview:false,exportOnly:false};
 const chosenChannel=id=>{const channel=CHANNEL_BY_ID[connectionState.activeChannel];return channel?.provider===id?channel:null;};
 const selectedProviderLabel=id=>chosenChannel(id)?.label||providerName(id);
 const channelPortal=id=>chosenChannel(id)?.portal||MANAGER_LINKS[id];
@@ -489,7 +489,7 @@ function renderConnections(){
     head.append(title,badge);card.append(head,status,details,buttons);root.append(card);
     if(!info.configured){
       badge.textContent=localized('Export manuel');badge.dataset.tone='';
-      status.textContent=localized('La connexion directe n’est pas encore activée pour cette régie. Préparez la campagne dans Diffuséo Ads, exportez-la puis publiez-la dans le gestionnaire de la régie.');
+      status.textContent=localized(connectionState.exportOnly?'Exportez le brouillon puis reprenez ses éléments dans le gestionnaire de cette régie.':'La connexion directe n’est pas encore activée pour cette régie. Préparez la campagne dans Diffuséo Ads, exportez-la puis publiez-la dans le gestionnaire de la régie.');
     }else if(info.connected){
       badge.textContent=localized('Connecté');badge.dataset.tone='ok';
       if(info.accounts.length){
@@ -556,7 +556,7 @@ function renderConnections(){
   all.hidden=!connectionState.providers.some(p=>p.configured);byId('testConnections').hidden=all.hidden;
   all.textContent=pending.length?localized(expired?'Tout reconnecter ({count})':'Tout connecter ({count})',{count:pending.length}):localized(connectionState.providers.some(p=>p.configured)?'Toutes les régies configurées sont connectées':'Aucune régie configurée');
   if(connectionState.googleReview)void loadGoogleStatus();
-  else refreshMetaConnection();
+  else if(!connectionState.exportOnly)refreshMetaConnection();
 }
 let checkingConnections=false;
 const standaloneAuthState={authenticated:false,configured:false,pending:[],intent:'connections',lastFocus:null};
@@ -669,6 +669,7 @@ async function refreshConnections(){
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||'Serveur de connexion indisponible.');
     connectionState.providers=data.providers;
+    if(data.export_only&&!connectionState.exportOnly)enableExportChannels();
     if(data.google_review&&!connectionState.googleReview)enableGoogleReview();
     renderConnections();connectionState.summary=null;
     if(!connectionState.chain.length&&!connectionState.waiting){
@@ -1008,7 +1009,7 @@ function update(){
   byId('makeVideo').disabled=generationPending||draft.status==='launched';
   byId('product').querySelector('[type=submit]').disabled=importPending||draft.status==='launched';
   if(connectionState.googleReview)refreshGoogleButton();
-  else refreshMetaButton();
+  else if(!connectionState.exportOnly)refreshMetaButton();
 }
 function generateVariant(channel){
   const {name,facts}=draft.product;
@@ -1197,7 +1198,8 @@ byId('product').onsubmit=async event=>{
   const handle=url?.pathname.match(/\/products\/([^/]+)/)?.[1];
   const status=byId('generation');
   if(!url){status.textContent=type==='product'?'Indiquez le lien HTTPS d’une fiche Shopify publique.':type==='collection'?'Indiquez le lien HTTPS d’une collection Shopify.':'Indiquez une adresse HTTPS valide.';return;}
-  if(embeddedShopify&&(type==='woocommerce'||!isOwnHost(url.hostname))){status.textContent='Utilisez uniquement les produits de votre boutique. La copie de fiches produits appartenant à d’autres boutiques ou sites n’est pas autorisée.';return;}
+  const manualWebsite=connectionState.exportOnly&&type==='site';
+  if(embeddedShopify&&!manualWebsite&&(type==='woocommerce'||!isOwnHost(url.hostname))){status.textContent='Utilisez uniquement les produits de votre boutique. La copie de fiches produits appartenant à d’autres boutiques ou sites n’est pas autorisée.';return;}
   const ownVideo=byId('ownVideo').files[0];
   const uploaded=[...byId('media').files];
   if(ownVideo)uploaded.push(ownVideo.slice(0,ownVideo.size,ownVideo.name.toLowerCase().endsWith('.mp4')?'video/mp4':'video/webm'));
@@ -1727,6 +1729,10 @@ const googleReview = {selected:null, connected:false, busy:false, product:null, 
 const googleHeadlines = ['googleHeadline1','googleHeadline2','googleHeadline3'];
 const googleDescriptions = ['googleDescription1','googleDescription2'];
 Object.assign(translations,{
+  'Préparez vos annonces pour Google Search et TikTok Ads, puis exportez le brouillon. La publication se fait dans le gestionnaire de chaque régie.':{en:'Prepare ads for Google Search and TikTok Ads, then export the draft. Publish from each platform’s ad manager.'},
+  'Exportez le brouillon puis reprenez ses éléments dans le gestionnaire de cette régie.':{en:'Export the draft, then copy its contents into this platform’s ad manager.'},
+  'Budget prévisionnel':{en:'Estimated budget'},
+  'Régies publicitaires':{en:'Ad platforms'},
   'Créez une campagne Google Search en pause sur un compte de test. Pour TikTok Ads, exportez le brouillon.':{en:'Create a paused Google Search campaign in a test account. For TikTok Ads, export your draft.'},
   'Créer une campagne Google Search de test':{en:'Create a Google Search test campaign'},
   'Compte Google Ads de test uniquement. La campagne et son annonce sont créées en pause.':{en:'Google Ads test accounts only. The campaign and its ad are created paused.'},
@@ -1754,10 +1760,26 @@ Object.assign(translations,{
 
 function enableGoogleReview(){
   connectionState.googleReview=true;
+  enableExportChannels();
+  for(const id of ['googlePublish','googleCampaigns','googleReviewNotice'])byId(id).hidden=false;
+  document.querySelector('a.headerLink[href="#preview"]')?.setAttribute('href','#googleCampaigns');
+}
+
+function enableExportChannels(){
+  connectionState.exportOnly=!connectionState.googleReview;
   clearInterval(metaState.timer);
   for(const id of ['metaPublish','metaCampaigns','shopifyReviewNotice'])byId(id).hidden=true;
-  for(const id of ['googlePublish','googleCampaigns','googleReviewNotice'])byId(id).hidden=false;
-  document.querySelector('a.headerLink[href="#metaCampaigns"]')?.setAttribute('href','#googleCampaigns');
+  byId('exportOnlyNotice').hidden=!connectionState.exportOnly;
+  const campaignsLink=document.querySelector('a.headerLink[href="#metaCampaigns"],a.headerLink[href="#campaignReport"]');
+  campaignsLink?.setAttribute('href','#preview');
+  if(connectionState.exportOnly){
+    if(campaignsLink)campaignsLink.hidden=true;
+    document.querySelector('#product').closest('.grid').querySelector('aside > h2').textContent='Budget prévisionnel';
+    document.querySelector('#connections > h2').textContent='Régies publicitaires';
+    document.querySelector('#connections .connectionsIntro').textContent='Exportez le brouillon puis reprenez ses éléments dans le gestionnaire de cette régie.';
+    document.querySelector('#connections > details').hidden=true;
+    document.querySelector('#connections > .connActions').hidden=true;
+  }
   for(const box of byId('channels').querySelectorAll('input')){
     const visible=['Google Search','TikTok'].includes(box.value);
     box.closest('label').hidden=!visible;
@@ -1867,7 +1889,7 @@ function metaConnectLabel(info){
   return localized(info?.connected||info?.status==='reconnexion'?'Reconnecter Meta':'Connecter Meta');
 }
 function refreshMetaConnection(){
-  if(!metaState||!embeddedShopify||connectionState.googleReview)return;
+  if(!metaState||!embeddedShopify||connectionState.googleReview||connectionState.exportOnly)return;
   const info=metaConnection();
   const account=info?.connected?info.selected||null:null;
   if(account!==metaState.account){
@@ -2065,10 +2087,10 @@ async function loadMetaStats(id){
   renderMetaCampaigns();
 }
 async function loadMetaCampaigns(){
-  if(connectionState.googleReview)return;
+  if(connectionState.googleReview||connectionState.exportOnly)return;
   try{
     const data=await metaJson('/api/campaigns');
-    if(connectionState.googleReview)return;
+    if(connectionState.googleReview||connectionState.exportOnly)return;
     metaState.sandbox=data.sandbox||null;
     refreshMetaConnection();
     metaState.campaigns=data.campaigns.filter(item=>item.provider==='meta');
@@ -2079,13 +2101,17 @@ async function loadMetaCampaigns(){
 if(embeddedShopify){
   for(const id of ['roleField','renewField','demoNotice','launch','pause','campaignReport'])byId(id).hidden=true;
   byId('role').value='Boutiquier';
-  document.querySelector('a.headerLink[href="#campaignReport"]')?.setAttribute('href','#metaCampaigns');
-  byId('metaPublish').hidden=false;byId('metaCampaigns').hidden=false;
-  byId('metaPage').replaceChildren(new Option(localized('Choisir une Page'),''));
-  refreshMetaConnection();
-  loadMetaCampaigns();
-  metaState.timer=setInterval(()=>{if(!document.hidden)for(const campaign of metaState.campaigns.slice(0,10))loadMetaStats(campaign.campaign_id);},60000);
-  refreshMetaButton();
+  if(document.body.dataset.shopifyExportOnly==='true'){
+    enableExportChannels();
+  }else{
+    document.querySelector('a.headerLink[href="#campaignReport"]')?.setAttribute('href','#metaCampaigns');
+    byId('metaPublish').hidden=false;byId('metaCampaigns').hidden=false;
+    byId('metaPage').replaceChildren(new Option(localized('Choisir une Page'),''));
+    refreshMetaConnection();
+    loadMetaCampaigns();
+    metaState.timer=setInterval(()=>{if(!document.hidden)for(const campaign of metaState.campaigns.slice(0,10))loadMetaStats(campaign.campaign_id);},60000);
+    refreshMetaButton();
+  }
 }
 // ---- Audience de la boutique ----
 const audience={data:null,loading:false,timer:null};
