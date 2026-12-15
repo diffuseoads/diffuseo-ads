@@ -172,6 +172,14 @@ for _code, (_title, _sections) in {'fr': ('À propos', [('Qui sommes-nous', '{pu
     TEXT[_code]['about'] = _sections
 
 
+_EXPORT_ABOUT = {
+    'fr': ('Ce que fait l’application', 'Diffuséo Ads prépare des annonces Google Search et TikTok Ads à partir d’un produit Shopify ou d’un lien de destination. Vous pouvez ajuster les annonces et exporter les textes et le ciblage au format JSON pour les reprendre dans le gestionnaire de chaque régie.'),
+    'en': ('What the app does', 'Diffuséo Ads prepares Google Search and TikTok Ads drafts from a Shopify product or a destination URL. Edit the ads and export their copy and targeting as JSON for manual use in each platform’s ad manager.'),
+    'zh': ('应用功能', 'Diffuséo Ads 可根据 Shopify 商品或目标链接准备 Google 搜索广告和 TikTok 广告草稿。您可以编辑文案和定位，并将其导出为 JSON，以便在各广告平台的管理工具中手动使用。'),
+    'zht': ('應用程式功能', 'Diffuséo Ads 可根據 Shopify 商品或目標連結準備 Google 搜尋廣告和 TikTok 廣告草稿。您可以編輯文案和指定目標，並將其匯出為 JSON，以便在各廣告平台的管理工具中手動使用。'),
+}
+
+
 import billing as _billing
 
 _PRICING = {
@@ -222,9 +230,12 @@ def render(kind, lang):
     docs = (f'<a href="/privacy?lang={lang}">{html.escape(t["privacy_title"])}</a> · '
             f'<a href="/support?lang={lang}">{html.escape(t["support_title"])}</a> · '
             f'<a href="/pricing?lang={lang}">{html.escape(t["pricing_title"])}</a>')
+    content = t[kind]
+    if kind == 'about' and cfg.env('SHOPIFY_EXPORT_ONLY') == '1':
+        content = [_EXPORT_ABOUT[lang], *content[-3:]]
     sections = ''.join(
         f'<h2>{html.escape(head)}</h2><p>{html.escape(body.replace("{contact}", "§").replace("{docs}", "¤")).format(**values).replace("§", contact).replace("¤", docs)}</p>'
-        for head, body in t[kind])
+        for head, body in content)
     names = {'fr': 'Français', 'en': 'English', 'zh': '简体中文', 'zht': '繁體中文'}
     links = ' · '.join(f'<a href="?lang={code}">{name}</a>' for code, name in names.items() if code != lang)
     return (f'<!doctype html><html lang="{ {"zht": "zh-Hant", "zh": "zh-Hans"}.get(lang, lang)}"><meta charset="utf-8">'

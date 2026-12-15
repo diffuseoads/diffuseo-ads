@@ -45,6 +45,10 @@ def google_review_shop(shop):
     return bool(configured_shop and shop == configured_shop)
 
 
+def shopify_export_only(shop):
+    return env('SHOPIFY_EXPORT_ONLY') == '1' and bool(shop and SHOP_HOST.fullmatch(shop))
+
+
 def valid_origin(raw):
     try:
         url = urlsplit(raw)

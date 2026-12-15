@@ -205,7 +205,7 @@ def route(handler, method):
         handler.error_json(403, 'Origine non autorisée.')
         return True
     shop, _ = authenticate(handler)
-    if not shop or not cfg.google_review_shop(shop):
+    if not shop or cfg.shopify_export_only(shop) or not cfg.google_review_shop(shop):
         handler.error_json(404, 'Cette régie est indisponible pour cette boutique.')
         return True
     try:

@@ -20,6 +20,7 @@ import app_config as cfg
 import store
 
 CHANNELS = ('Facebook', 'Instagram', 'TikTok', 'Google Search', 'YouTube', 'Microsoft Ads', 'Pinterest Ads', 'Telegram')
+EXPORT_CHANNELS = ('Google Search', 'TikTok')
 # Limites de caractères usuelles par canal : (titre, texte principal, description).
 LIMITS = {
     'Facebook': (40, 125, 30), 'Instagram': (40, 125, 30), 'TikTok': (40, 100, 100),
@@ -213,6 +214,8 @@ def audience_signals(shop):
 def targeting(shop, body):
     product = product_from(body)
     key, conf = category(product)
+    available = EXPORT_CHANNELS if cfg.shopify_export_only(shop) else CHANNELS
+    recommended = [channel for channel in conf['channels'] if channel in available] or list(available)
     signals = audience_signals(shop)
     geo = [c['name'] for c in signals.get('countries', [])[:3]] or ([clean(body.get('country'), 40)] if body.get('country') else [])
     devices = signals.get('devices') or {}
@@ -221,14 +224,14 @@ def targeting(shop, body):
         'category': key or 'général', 'interests': list(conf['interests']), 'age_range': conf['ages'], 'gender': conf['gender'],
         'countries': geo or ['Pays principal de la boutique'],
         'segments': ['Visiteurs des 30 derniers jours (reciblage)', 'Paniers abandonnés', 'Audience similaire aux acheteurs'],
-        'channels': list(conf['channels']), 'tone': conf['tone'],
+        'channels': recommended, 'tone': conf['tone'],
         'device': 'Mobile en priorité' if mobile >= 0.6 else 'Mobile et ordinateur',
         'rationale': 'Règles locales appliquées à la fiche produit et à l’audience de la boutique sur 30 jours.',
         'source': 'local'}
     if signals.get('visitors', 0) < 50:
         result['segments'] = result['segments'][:1] + ['Audience large au démarrage (peu de données boutique)']
     ai = llm_json(SYSTEM, json.dumps({
-        'tache': 'ciblage', 'produit': product, 'audience_boutique': signals, 'canaux_possibles': CHANNELS,
+        'tache': 'ciblage', 'produit': product, 'audience_boutique': signals, 'canaux_possibles': available,
         'format': {'category': 'str', 'interests': ['str'], 'age_range': 'str', 'gender': 'str', 'countries': ['str'],
                    'segments': ['str'], 'channels': ['str parmi canaux_possibles'], 'tone': 'str', 'device': 'str',
                    'rationale': 'str court'}}, ensure_ascii=False))
@@ -239,7 +242,7 @@ def targeting(shop, body):
                   'gender': clean(ai.get('gender'), 60) or result['gender'],
                   'countries': _list(ai.get('countries'), 6, 60) or result['countries'],
                   'segments': _list(ai.get('segments'), 6, 100) or result['segments'],
-                  'channels': [c for c in _list(ai.get('channels'), 8, 30) if c in CHANNELS] or result['channels'],
+                  'channels': [c for c in _list(ai.get('channels'), 8, 30) if c in available] or result['channels'],
                   'tone': clean(ai.get('tone'), 30) or result['tone'], 'device': clean(ai.get('device'), 40) or result['device'],
                   'rationale': clean(ai.get('rationale'), 300) or result['rationale'], 'source': 'ia'}
         result = merged
@@ -399,10 +402,11 @@ def viral(shop, body):
 
 def copy(shop, body):
     product = product_from(body)
-    channel = clean(body.get('channel') or 'Facebook', 30)
-    channels = [channel] if channel in CHANNELS else ['Facebook']
+    available = EXPORT_CHANNELS if cfg.shopify_export_only(shop) else CHANNELS
+    channel = clean(body.get('channel') or available[0], 30)
+    channels = [channel] if channel in available else [available[0]]
     if body.get('channel') == 'all':
-        channels = list(CHANNELS)
+        channels = list(available)
     language = language_from(body)
     tone = clean(body.get('tone'), 30) or category(product)[1]['tone']
     out = {'language': language, 'tone': tone, 'channels': {}, 'source': 'local'}
@@ -446,6 +450,8 @@ def _score(row):
 
 def real_performance(shop):
     """Résultats réels disponibles : campagnes Meta (API Insights). Aucune valeur simulée."""
+    if cfg.shopify_export_only(shop):
+        return []
     rows = []
     try:
         import meta_ads
@@ -472,16 +478,19 @@ def budget(shop, body):
         total = 0
     if not 0 < total <= 1_000_000:
         raise AIError('Indiquez un budget quotidien valide.')
-    selected = [c for c in (body.get('channels') or []) if c in CHANNELS]
+    export_only = cfg.shopify_export_only(shop)
+    available = EXPORT_CHANNELS if export_only else CHANNELS
+    selected = [c for c in (body.get('channels') or []) if c in available]
     performance = []
     if isinstance(body.get('performance'), list):
         for row in body['performance'][:20]:
-            if isinstance(row, dict) and row.get('channel') in CHANNELS:
+            if isinstance(row, dict) and row.get('channel') in available:
                 performance.append({'channel': row['channel'], 'name': clean(row.get('name'), 60),
                                     **{k: max(0.0, float(row.get(k) or 0)) for k in ('spend', 'clicks', 'impressions', 'conversions')}})
     if not performance:
         performance = real_performance(shop)
-    selected = selected or sorted({r['channel'] for r in performance}) or ['Facebook', 'Instagram', 'Google Search']
+    defaults = list(EXPORT_CHANNELS) if export_only else ['Facebook', 'Instagram', 'Google Search']
+    selected = selected or sorted({r['channel'] for r in performance}) or defaults
     weights, notes, waste = {}, [], []
     by_channel = {}
     for row in performance:
@@ -590,9 +599,12 @@ def autopilot(shop, body):
     for channel in channels[1:]:
         per_channel[channel] = _local_copy(product, channel, language, target['tone'])
     spread = budget(shop, {'budget': body.get('budget') or 20, 'channels': channels})
+    publication = ('Exportez le brouillon et reprenez ses éléments dans le gestionnaire de chaque régie.'
+                   if cfg.shopify_export_only(shop) else
+                   'La publication reste une action distincte et volontaire : Meta crée une campagne en pause, les autres régies peuvent nécessiter un export manuel.')
     return {'targeting': target, 'copy': {**ads, 'channels': per_channel}, 'budget': spread,
             'steps': ['Vérifiez le ciblage, les canaux et les textes proposés.', 'Appliquez le plan au brouillon : vérifiez ensuite le montant, la répartition et chaque annonce.',
-                      'La publication reste une action distincte et volontaire : Meta crée une campagne en pause, les autres régies peuvent nécessiter un export manuel.'],
+                      publication],
             'draft_only': True, 'requires_merchant_approval': True, 'automatically_published': False,
             'source': 'ia' if 'ia' in (target['source'], ads['source'], spread['source']) else 'local'}
 
