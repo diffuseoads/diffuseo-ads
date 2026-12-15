@@ -3,8 +3,10 @@ import unittest
 from unittest.mock import Mock, patch
 
 import ai
+import billing
 import connectors
 import google_ads
+import legal
 import meta_ads
 
 
@@ -44,3 +46,9 @@ class ShopifyExportOnly(unittest.TestCase):
         self.assertLessEqual(set(plan['copy']['channels']), {'Google Search', 'TikTok'})
         self.assertEqual({row['channel'] for row in spread['allocation']}, {'Google Search', 'TikTok'})
         self.assertNotIn('Meta', ' '.join(plan['steps']))
+
+    def test_paid_plans_keep_prices_without_ad_connection_claims(self):
+        offers = billing.public_plan_catalog()['plans']
+        self.assertEqual([offer['monthly'] for offer in offers], [19, 49, 99])
+        self.assertFalse(any('régies publicitaires' in feature for offer in offers for feature in offer['features']))
+        self.assertNotIn('5 ad platforms', legal.render('pricing', 'en'))
