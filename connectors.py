@@ -409,9 +409,16 @@ def log(provider, step, error):
 
 # ---- Routes -----------------------------------------------------------------
 
+def shop_providers(shop):
+    if cfg.google_review_shop(shop):
+        return ('google', 'tiktok')
+    return tuple(PROVIDERS)
+
+
 def status_payload(shop):
     rows = []
-    for provider, spec in PROVIDERS.items():
+    for provider in shop_providers(shop):
+        spec = PROVIDERS[provider]
         connection = store.get_connection(shop, provider)
         last = _last_results.get((shop, provider), (None, 0))
         check = _last_checks.get((shop, provider), (None, 0))
@@ -427,7 +434,8 @@ def status_payload(shop):
             'selected': connection['selected'] if connection else None,
             'expires_at': connection['expires_at'] if connection else None,
         })
-    return {'shop': shop, 'base_url': cfg.BASE_URL, 'providers': rows}
+    return {'shop': shop, 'base_url': cfg.BASE_URL, 'providers': rows,
+            'google_review': cfg.google_review_shop(shop)}
 
 
 CALLBACK_PAGE = '''<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -556,12 +564,13 @@ def route(handler, method):
     if path == '/api/connections/diagnostic' and method in ('GET', 'POST'):
         import diagnostics  # import tardif : diagnostics dépend de ce module
         query = parse_qs(urlsplit(handler.path).query)
-        wanted = [p for p in query.get('provider', []) if p in PROVIDERS] or None
+        allowed = shop_providers(shop)
+        wanted = [p for p in query.get('provider', []) if p in allowed] or list(allowed)
         fresh = method == 'POST'  # POST = nouveau test sans cache
         handler.reply(200, json.dumps(diagnostics.diagnose_all(shop, wanted, use_cache=not fresh)).encode(), 'application/json')
         return True
     if path == '/api/connections/verify' and method == 'POST':
-        results = {p: verify_connection(shop, p) for p in PROVIDERS
+        results = {p: verify_connection(shop, p) for p in shop_providers(shop)
                    if configured(p) and (store.get_connection(shop, p) or {}).get('access_token')}
         handler.reply(200, json.dumps({'results': results, **status_payload(shop)}).encode(), 'application/json')
         return True
@@ -570,6 +579,9 @@ def route(handler, method):
         handler.error_json(404, 'Route inconnue.')
         return True
     provider, action = match.groups()
+    if provider not in shop_providers(shop):
+        handler.error_json(404, 'Cette régie est indisponible pour cette boutique.')
+        return True
     if action == 'start':
         payload = read_json(handler)
         if not isinstance(payload, dict):
@@ -584,7 +596,7 @@ def route(handler, method):
             return True
         import billing
         allowed = billing.limits(shop)['providers']
-        others = [p for p in store.active_providers(shop) if p != provider]
+        others = [p for p in store.active_providers(shop) if p != provider and p in shop_providers(shop)]
         if len(others) >= allowed:
             need = billing.required_plan('providers', len(others) + 1)
             handler.reply(403, json.dumps({'error': 'Votre forfait permet {count} régie(s). Passez au forfait {plan} pour en connecter davantage.',

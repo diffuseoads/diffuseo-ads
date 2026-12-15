@@ -376,6 +376,9 @@ def route(handler, method):
     if not shop:
         handler.error_json(401, 'Session Shopify invalide ou expirée.')
         return True
+    if cfg.google_review_shop(shop):
+        handler.error_json(404, 'Cette régie est indisponible pour cette boutique.')
+        return True
     try:
         if path == '/api/campaigns' and method == 'GET':
             sandbox = sandbox_config(shop)

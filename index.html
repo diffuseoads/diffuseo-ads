@@ -77,7 +77,7 @@ body[data-shopify-embedded=true] #connectHelp{display:none}
 #metaList{display:grid;gap:12px}#metaList .adCard{padding:16px}#metaList h3{margin:0 0 4px;font-size:16px}#metaList .actions{margin-top:12px;align-items:center}#metaList .actions a{color:#17499c}#metaPublish h3{margin:22px 0 8px}
 .legalLinks{text-align:center;padding:18px 20px 28px;font-size:13px;color:#5b6475}.legalLinks a{color:#1d4ed8}
 .connBoard{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.connBoard span{border:1px solid #d5dce8;border-radius:999px;padding:4px 12px;font-size:14px;background:#fff}.connBoard span[data-tone=ok]{border-color:#2e8b57;color:#1b5e3a}.connBoard span[data-tone=warn]{border-color:#c07a00;color:#7a4b00}.connBoard span[data-tone=err]{border-color:#b3261e;color:#8c1d18}#permDialog{max-width:min(520px,92vw);border:1px solid #d5dce8;border-radius:12px;padding:20px}#permDialog::backdrop{background:rgba(20,28,45,.45)}#permDialog section{margin:10px 0}#permDialog h4{margin:0 0 4px}#permDialog ul{margin:0;padding-left:20px}:lang(zh){font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-wrap:anywhere}
-body.locked main section:not(#billing),body.locked aside,body.locked .hero,body.locked #shopifyReviewNotice{display:none!important}
+body.locked main section:not(#billing),body.locked aside,body.locked .hero,body.locked #shopifyReviewNotice,body.locked #googleReviewNotice{display:none!important}
 .pctCell{white-space:nowrap}.pctCell input{width:64px}.chLogo{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;color:#fff;font:700 14px system-ui;margin-right:9px;vertical-align:middle}.bigCta{font-size:17px;padding:14px 22px;min-width:180px}.connCard .bigCta{width:100%}.connCard.ready{border-color:#2457d6}.permLine{color:#53627a;font-size:12.5px}a.bigCta{display:block;text-align:center;background:#193f93;color:#fff;text-decoration:none;border-radius:8px;font-weight:600}a.bigCta:hover{background:#143780}
 
 /* Finition UI 2026 : styles non destructifs, à la fin de la feuille pour une priorité claire. */
@@ -133,7 +133,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 :root{--premium-ink:#151638;--premium-purple:#6439e6;--premium-subtle:#6b7191;--premium-stroke:#e8e8f4;--premium-shadow:0 12px 40px rgba(27,30,87,.045)}
 html{scroll-behavior:smooth;scroll-padding-top:92px}
 body{display:grid;grid-template-columns:244px minmax(0,1fr);align-items:start;background:#f8f8fd;color:var(--premium-ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}
-#shopifyReviewNotice{grid-column:1/-1;margin:0;border-radius:0}
+#shopifyReviewNotice,#googleReviewNotice{grid-column:1/-1;margin:0;border-radius:0}
 .premiumSidebar{position:sticky;top:0;grid-row:span 4;height:100dvh;display:flex;flex-direction:column;overflow:auto;margin:0;border:0;border-radius:0;padding:27px 14px 18px;background:radial-gradient(circle at 5% 98%,#492ba080,transparent 30%),linear-gradient(165deg,#111334 0%,#1d184c 57%,#161237 100%);color:#fff;box-shadow:none;z-index:90}
 .premiumLogo{display:flex;align-items:center;gap:12px;padding:4px 9px 26px;color:#fff;text-decoration:none;font-size:19px;font-weight:800;letter-spacing:-.05em;white-space:nowrap}
 .premiumLogo:hover,.premiumLogo:focus-visible{color:#fff;text-decoration:none}
@@ -204,7 +204,7 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 #metaPhotoPreview{display:block;max-width:100%;max-height:160px;object-fit:contain;margin:8px 0}
 #metaPhotoPreview[hidden]{display:none}
 </style>
-<body><p id="shopifyReviewNotice" class="notice" hidden>Connectez Meta pour créer des campagnes Facebook et Instagram en pause. Les campagnes des autres régies peuvent être exportées.</p><aside class="premiumSidebar" aria-label="Navigation principale">
+<body><p id="shopifyReviewNotice" class="notice" hidden>Connectez Meta pour créer des campagnes Facebook et Instagram en pause. Les campagnes des autres régies peuvent être exportées.</p><p id="googleReviewNotice" class="notice" hidden>Créez une campagne Google Search en pause sur un compte de test. Pour TikTok Ads, exportez le brouillon.</p><aside class="premiumSidebar" aria-label="Navigation principale">
   <a class="premiumLogo" href="#workspace" aria-label="Diffuséo Ads, tableau de bord"><span class="premiumLogoIcon" aria-hidden="true">◈</span><span>Diffuséo <em>Ads</em></span></a>
   <div class="premiumNavLabel">ESPACE DE TRAVAIL</div>
   <nav class="premiumNav" aria-label="Sections de l’application">
@@ -284,11 +284,29 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 <label>Texte de la voix off<textarea id="narration" maxlength="450"></textarea></label>
 <label><input type="checkbox" id="voicePreview" checked> Activer la voix off</label><p class="planNote" id="voicePlanNote"></p>
 <button type="button" id="makeVideo">Générer la vidéo</button> <a id="downloadClip" hidden>Télécharger le clip</a><p id="videoStatus" role="status"></p><video id="video" controls playsinline hidden></video></div></section>
-</div><div><aside><h2>Budget et lancement</h2><label>Budget total par jour<select id="budget"></select></label><label class="splitToggle"><input type="checkbox" id="customSplit"> <span>Répartir le budget moi-même</span></label><div id="allocation"></div><p class="notice" id="splitNotice" role="status" hidden></p><p class="notice" id="telegramNote" hidden>Telegram Ads se prépare ici et se publie sur la régie. Son budget est géré séparément en Toncoin.</p><p><small>Répartition indicative. Les minimums et l’éligibilité doivent être validés auprès des régies.</small></p><label id="roleField">Votre rôle<select id="role"><option value="Boutiquier">Marchand</option><option value="Prestataire">Prestataire</option></select></label><label id="renewField"><input type="checkbox" id="renew"> Renouveler chaque jour</label><p class="notice" id="demoNotice">Mode démonstration. Diffusion simulée. Le budget publicitaire est payé directement à chaque régie.</p><button id="launch" disabled></button><p id="result" role="status"></p><button id="pause" hidden>Mettre en pause</button><div id="metaPublish" hidden><h3>Publier sur Facebook et Instagram</h3><p class="notice">La campagne est créée en pause sur votre compte Meta : rien n’est dépensé tant que vous ne cliquez pas sur « Activer ». Le budget est facturé par Meta, dans la devise de votre compte publicitaire.</p><div class="connActions">
+</div><div><aside><h2>Budget et lancement</h2><label>Budget total par jour<select id="budget"></select></label><label class="splitToggle"><input type="checkbox" id="customSplit"> <span>Répartir le budget moi-même</span></label><div id="allocation"></div><p class="notice" id="splitNotice" role="status" hidden></p><p class="notice" id="telegramNote" hidden>Telegram Ads se prépare ici et se publie sur la régie. Son budget est géré séparément en Toncoin.</p><p><small>Répartition indicative. Les minimums et l’éligibilité doivent être validés auprès des régies.</small></p><label id="roleField">Votre rôle<select id="role"><option value="Boutiquier">Marchand</option><option value="Prestataire">Prestataire</option></select></label><label id="renewField"><input type="checkbox" id="renew"> Renouveler chaque jour</label><p class="notice" id="demoNotice">Mode démonstration. Diffusion simulée. Le budget publicitaire est payé directement à chaque régie.</p><button id="launch" disabled></button><p id="result" role="status"></p><button id="pause" hidden>Mettre en pause</button><div id="googlePublish" hidden>
+  <h3>Créer une campagne Google Search de test</h3>
+  <p class="notice">Compte Google Ads de test uniquement. La campagne et son annonce sont créées en pause.</p>
+  <a id="googleConnect" href="#connections">Ouvrir les comptes publicitaires</a>
+  <p id="googleAccount" hidden></p>
+  <fieldset id="googleCreative">
+    <legend>Annonce Google Search</legend>
+    <label>Titre 1<input id="googleHeadline1" maxlength="30"></label>
+    <label>Titre 2<input id="googleHeadline2" maxlength="30"></label>
+    <label>Titre 3<input id="googleHeadline3" maxlength="30"></label>
+    <label>Description 1<input id="googleDescription1" maxlength="90"></label>
+    <label>Description 2<input id="googleDescription2" maxlength="90"></label>
+    <label>Mot-clé<input id="googleKeyword" maxlength="80"></label>
+    <label class="splitToggle"><input type="checkbox" id="googleDeclaration"> Je confirme que cette annonce ne contient pas de publicité politique dans l’UE.</label>
+  </fieldset>
+  <button type="button" id="googleCreate" disabled>Créer la campagne Google en pause</button>
+  <p id="googleStatus" role="status"></p>
+</div><div id="metaPublish" hidden><h3>Publier sur Facebook et Instagram</h3><p class="notice">La campagne est créée en pause sur votre compte Meta : rien n’est dépensé tant que vous ne cliquez pas sur « Activer ». Le budget est facturé par Meta, dans la devise de votre compte publicitaire.</p><div class="connActions">
   <button type="button" id="metaConnect" class="bigCta" hidden disabled>Connecter Meta</button>
   <a id="metaChooseAccount" href="#connections" hidden>Ouvrir les comptes publicitaires</a>
 </div>
 <label>Page Facebook qui signe l’annonce<select id="metaPage"></select></label> <button type="button" id="metaPagesReload" class="secondary">Charger mes Pages</button><label>Bénéficiaire de la publicité (obligatoire dans l’UE)<input id="metaBeneficiary" maxlength="200" autocomplete="organization"></label><p><small>Nom de votre entreprise ou de votre marque, affiché par Meta dans « Pourquoi je vois cette publicité ».</small></p><button type="button" id="metaCreate" disabled>Créer la campagne Meta en pause</button><img id="metaPhotoPreview" alt="Photo du produit utilisée pour l’annonce Meta" hidden><p id="metaStatus" role="status"></p><p class="notice">Les autres régies (TikTok, Google, Microsoft, Pinterest, Telegram) sont préparées seulement : exportez la campagne puis publiez-la dans leur gestionnaire.</p></div></aside></div></div><section id="campaignReport"><h2>Suivi des campagnes</h2><p><small>Données simulées · mise à jour toutes les 5 secondes pendant la diffusion</small></p><p id="reportEmpty">Lancez une campagne simulée pour voir ses résultats.</p><div id="reportScroll" tabindex="0" role="region" aria-labelledby="reportHeading" hidden><table id="reportTable"><caption id="reportHeading">Suivi des campagnes</caption><thead><tr><th scope="col">Canal</th><th scope="col">Statut</th><th scope="col">Clics</th><th scope="col">Vues</th><th scope="col">Réactions</th><th scope="col">Ventes</th><th scope="col">Abonnés</th><th scope="col">Contacts</th><th scope="col">Canal et zone ciblée</th><th scope="col">Dépenses</th><th scope="col">Coût moyen par clic</th><th scope="col">Budget alloué</th></tr></thead><tbody id="reportRows"></tbody><tfoot id="reportTotals"></tfoot></table></div><p id="reportStamp" hidden></p></section>
+<section id="googleCampaigns" hidden><h2>Campagnes Google Ads de test</h2><p id="googleEmpty">Aucune campagne Google confirmée pour le moment.</p><div id="googleList"></div></section>
 <section id="metaCampaigns" hidden><h2>Campagnes Meta publiées</h2><p><small>Résultats réels transmis par Meta · actualisés chaque minute</small></p><p id="metaEmpty">Aucune campagne publiée pour le moment.</p><div id="metaList"></div></section>
 <section id="aiAssistant" aria-labelledby="aiHeading"><div class="audHead"><div><h2 id="aiHeading">Assistant IA</h2><p><small id="aiStatus">Ciblage, annonces, budget et analyse, proposés par l’IA. Rien n’est lancé sans votre validation.</small></p></div></div>
 <p class="aiAutoDescription">L’IA prépare automatiquement un brouillon : produit, canaux, textes, ciblage et budget. Vérifiez le résultat avant tout lancement publicitaire.</p>
@@ -339,7 +357,7 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 /* Navigation progressive : ne remplace ni les appels Shopify ni les gestionnaires existants. */
 (function(){
   const links=Array.from(document.querySelectorAll('.premiumNavLink'));
-  const mapping={workspace:'workspace',campaignReport:'campaign',connections:'connections',aiAssistant:'aiAssistant',audience:'audience',preview:'preview',billing:'billing',product:'campaign',targeting:'campaign',metaCampaigns:'campaign'};
+  const mapping={workspace:'workspace',campaignReport:'campaign',connections:'connections',aiAssistant:'aiAssistant',audience:'audience',preview:'preview',billing:'billing',product:'campaign',targeting:'campaign',metaCampaigns:'campaign',googleCampaigns:'campaign'};
   function active(){
     const hash=decodeURIComponent(location.hash.slice(1));
     const selected=mapping[hash]||'workspace';
@@ -386,7 +404,7 @@ const AD_CHANNELS=Object.freeze([
 ]);
 const CHANNEL_BY_ID=Object.fromEntries(AD_CHANNELS.map(channel=>[channel.id,channel]));
 // Correspondances OAuth partagées entre les boutons et les canaux.
-const connectionState={providers:[],chain:[],popup:null,watch:null,waiting:null,diagnostic:{},autoDiagnostic:false,activeChannel:null};
+const connectionState={providers:[],chain:[],popup:null,watch:null,waiting:null,diagnostic:{},autoDiagnostic:false,activeChannel:null,googleReview:false};
 const chosenChannel=id=>{const channel=CHANNEL_BY_ID[connectionState.activeChannel];return channel?.provider===id?channel:null;};
 const selectedProviderLabel=id=>chosenChannel(id)?.label||providerName(id);
 const channelPortal=id=>chosenChannel(id)?.portal||MANAGER_LINKS[id];
@@ -537,7 +555,8 @@ function renderConnections(){
   const all=byId('connectAll');all.disabled=!pending.length||!!connectionState.popup;
   all.hidden=!connectionState.providers.some(p=>p.configured);byId('testConnections').hidden=all.hidden;
   all.textContent=pending.length?localized(expired?'Tout reconnecter ({count})':'Tout connecter ({count})',{count:pending.length}):localized(connectionState.providers.some(p=>p.configured)?'Toutes les régies configurées sont connectées':'Aucune régie configurée');
-  refreshMetaConnection();
+  if(connectionState.googleReview)void loadGoogleStatus();
+  else refreshMetaConnection();
 }
 let checkingConnections=false;
 const standaloneAuthState={authenticated:false,configured:false,pending:[],intent:'connections',lastFocus:null};
@@ -649,7 +668,9 @@ async function refreshConnections(){
     const response=await apiFetch('/api/connections');
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||'Serveur de connexion indisponible.');
-    connectionState.providers=data.providers;renderConnections();connectionState.summary=null;
+    connectionState.providers=data.providers;
+    if(data.google_review&&!connectionState.googleReview)enableGoogleReview();
+    renderConnections();connectionState.summary=null;
     if(!connectionState.chain.length&&!connectionState.waiting){
       const ready=data.providers.filter(p=>p.connected).length, conf=data.providers.filter(p=>p.configured).length;
       const expired=data.providers.filter(p=>p.status==='reconnexion').length;
@@ -986,7 +1007,8 @@ function update(){
   for(const id of ['title','copy','description','narration','telegramUrl'])byId(id).disabled=draft.status==='launched';
   byId('makeVideo').disabled=generationPending||draft.status==='launched';
   byId('product').querySelector('[type=submit]').disabled=importPending||draft.status==='launched';
-  refreshMetaButton();
+  if(connectionState.googleReview)refreshGoogleButton();
+  else refreshMetaButton();
 }
 function generateVariant(channel){
   const {name,facts}=draft.product;
@@ -1700,6 +1722,142 @@ if(embeddedShopify){
   byId('shopifyProduct').onchange=()=>{byId('importShopifyProduct').disabled=!byId('shopifyProduct').value||importPending;};
   refreshShopifyProducts();
 }
+// ---- Google Search, boutique de revue Shopify ----
+const googleReview = {selected:null, connected:false, busy:false, product:null, error:''};
+const googleHeadlines = ['googleHeadline1','googleHeadline2','googleHeadline3'];
+const googleDescriptions = ['googleDescription1','googleDescription2'];
+Object.assign(translations,{
+  'Créez une campagne Google Search en pause sur un compte de test. Pour TikTok Ads, exportez le brouillon.':{en:'Create a paused Google Search campaign in a test account. For TikTok Ads, export your draft.'},
+  'Créer une campagne Google Search de test':{en:'Create a Google Search test campaign'},
+  'Compte Google Ads de test uniquement. La campagne et son annonce sont créées en pause.':{en:'Google Ads test accounts only. The campaign and its ad are created paused.'},
+  'Annonce Google Search':{en:'Google Search ad'},
+  'Titre 1':{en:'Headline 1'},'Titre 2':{en:'Headline 2'},'Titre 3':{en:'Headline 3'},
+  'Description 1':{en:'Description 1'},'Description 2':{en:'Description 2'},'Mot-clé':{en:'Keyword'},
+  'Je confirme que cette annonce ne contient pas de publicité politique dans l’UE.':{en:'I confirm this ad does not contain EU political advertising.'},
+  'Créer la campagne Google en pause':{en:'Create paused Google campaign'},
+  'Campagnes Google Ads de test':{en:'Google Ads test campaigns'},
+  'Aucune campagne Google confirmée pour le moment.':{en:'No Google campaigns confirmed yet.'},
+  'Vérifier dans Google Ads':{en:'Verify in Google Ads'},
+  'En pause · campagne {id} · compte {account}':{en:'Paused · campaign {id} · account {account}'},
+  'Compte sélectionné {id}':{en:'Selected account {id}'},
+  'Connectez et sélectionnez un compte Google Ads de test.':{en:'Connect and select a Google Ads test account.'},
+  'Importez le produit et cochez Google Search.':{en:'Import the product and select Google Search.'},
+  'Choisissez Visites du site et ciblez uniquement des pays pour ce test.':{en:'Choose Website visits and target countries only for this test.'},
+  'Vérifiez les cinq textes, le mot-clé, le budget Google et la déclaration.':{en:'Check the five text assets, keyword, Google budget, and declaration.'},
+  'Validation et création de la campagne Google…':{en:'Validating and creating the Google campaign…'},
+  'Découvrez notre sélection':{en:'Explore our selection'},
+  'Voir la fiche produit':{en:'View the product page'},
+  'Retrouvez les détails du produit sur sa fiche.':{en:'Find the product details on its page.'},
+  'Consultez la présentation et les options du produit.':{en:'See the product information and options.'},
+  'Campagne Google confirmée en pause.':{en:'Google campaign confirmed paused.'}
+});
+
+function enableGoogleReview(){
+  connectionState.googleReview=true;
+  clearInterval(metaState.timer);
+  for(const id of ['metaPublish','metaCampaigns','shopifyReviewNotice'])byId(id).hidden=true;
+  for(const id of ['googlePublish','googleCampaigns','googleReviewNotice'])byId(id).hidden=false;
+  document.querySelector('a.headerLink[href="#metaCampaigns"]')?.setAttribute('href','#googleCampaigns');
+  for(const box of byId('channels').querySelectorAll('input')){
+    const visible=['Google Search','TikTok'].includes(box.value);
+    box.closest('label').hidden=!visible;
+    box.checked=box.value==='Google Search';
+  }
+  for(const entry of document.querySelectorAll('.adChannelEntry')){
+    entry.hidden=!['google_search','tiktok'].includes(entry.dataset.channel);
+  }
+  const telegramLink=document.querySelector('.adChannelLinks > a[href="https://ads.telegram.org/"]');
+  if(telegramLink)telegramLink.hidden=true;
+  refreshVariants();
+  update();
+  translateInterface();
+}
+
+const googleBudget=()=>plan().find(([channel])=>channel==='Google Search')?.[1]||0;
+const googleValues=ids=>ids.map(id=>byId(id).value.trim());
+
+function refreshGoogleButton(){
+  const product=draft.product?.input===productInput()?draft.product:null;
+  if(product&&product!==googleReview.product){
+    const variant=draft.variants.get('Google Search')||generateVariant('Google Search');
+    const headline=Array.from(variant.title.trim()).slice(0,30).join('');
+    const description=Array.from(variant.description.trim()).slice(0,90).join('');
+    const phrases=[headline,localized('Découvrez notre sélection'),localized('Voir la fiche produit'),
+      description||localized('Retrouvez les détails du produit sur sa fiche.'),
+      localized('Consultez la présentation et les options du produit.')];
+    [...googleHeadlines,...googleDescriptions].forEach((id,index)=>{byId(id).value=phrases[index];});
+    byId('googleKeyword').value=Array.from(product.name.trim().split(/\s+/).slice(0,10).join(' ')).slice(0,80).join('');
+    byId('googleDeclaration').checked=false;
+    googleReview.product=product;
+    googleReview.error='';
+  }
+  const readyAccount=googleReview.connected&&googleReview.selected;
+  byId('googleConnect').hidden=!!readyAccount;
+  byId('googleAccount').hidden=!readyAccount;
+  byId('googleAccount').textContent=readyAccount?localized('Compte sélectionné {id}',{id:googleReview.selected}):'';
+  byId('googleCreative').disabled=!product||googleReview.busy;
+  const target=readTarget();
+  let blocker='';
+  if(!readyAccount)blocker='Connectez et sélectionnez un compte Google Ads de test.';
+  else if(!product||!selected().includes('Google Search'))blocker='Importez le produit et cochez Google Search.';
+  else if(byId('objective').value!=='traffic'||!target||target.region||target.city)blocker='Choisissez Visites du site et ciblez uniquement des pays pour ce test.';
+  else if([...googleValues(googleHeadlines),...googleValues(googleDescriptions)].some(value=>!value)||
+    !byId('googleKeyword').value.trim()||!splitValid()||googleBudget()<100||!byId('googleDeclaration').checked){
+    blocker='Vérifiez les cinq textes, le mot-clé, le budget Google et la déclaration.';
+  }
+  byId('googleCreate').disabled=!!blocker||importPending||generationPending||googleReview.busy;
+  byId('googleStatus').textContent=localized(googleReview.busy?'Validation et création de la campagne Google…':googleReview.error||blocker);
+}
+
+function renderGoogleCampaigns(campaigns){
+  byId('googleEmpty').hidden=campaigns.length>0;
+  const cards=campaigns.map(campaign=>{
+    const card=document.createElement('article');
+    card.className='adCard';
+    const name=document.createElement('h3');
+    const status=document.createElement('p');
+    const link=document.createElement('a');
+    name.textContent=campaign.name;
+    status.textContent=localized('En pause · campagne {id} · compte {account}',{id:campaign.campaign_id,account:campaign.account});
+    link.href=campaign.manager_url;
+    link.rel='noopener noreferrer';
+    link.target='_blank';
+    link.textContent=localized('Vérifier dans Google Ads');
+    card.append(name,status,link);
+    return card;
+  });
+  byId('googleList').replaceChildren(...cards);
+}
+
+async function loadGoogleStatus(){
+  try{
+    const data=await metaJson('/api/campaigns/google');
+    googleReview.connected=data.connected;
+    googleReview.selected=data.selected;
+    renderGoogleCampaigns(data.campaigns);
+  }catch(error){googleReview.error=error.message;}
+  refreshGoogleButton();
+}
+
+byId('googleCreative').addEventListener('input',()=>{googleReview.error='';refreshGoogleButton();});
+byId('googleCreate').onclick=async()=>{
+  if(byId('googleCreate').disabled||googleReview.busy)return;
+  const payload={name:draft.product.name.slice(0,100),budget_cents:googleBudget(),countries:readTarget().countries,
+    link:trackedDestination(draft.product.url,'Google Search','traffic'),headlines:googleValues(googleHeadlines),
+    descriptions:googleValues(googleDescriptions),keyword:byId('googleKeyword').value.trim(),
+    non_political:byId('googleDeclaration').checked};
+  googleReview.busy=true;
+  googleReview.error='';
+  refreshGoogleButton();
+  try{
+    await metaJson('/api/campaigns/google',{method:'POST',body:JSON.stringify(payload)});
+    googleReview.error='Campagne Google confirmée en pause.';
+    await loadGoogleStatus();
+    byId('googleCampaigns').scrollIntoView({behavior:'smooth'});
+  }catch(error){googleReview.error=error.message;}
+  finally{googleReview.busy=false;refreshGoogleButton();}
+};
+
 // ---- Publication réelle Meta (application intégrée à Shopify) ----
 var metaState={account:null,sandbox:null,pages:null,pageError:'',pageRequest:null,busy:false,campaigns:[],stats:new Map(),timer:null};
 const metaConnection=()=>metaState.sandbox
@@ -1709,7 +1867,7 @@ function metaConnectLabel(info){
   return localized(info?.connected||info?.status==='reconnexion'?'Reconnecter Meta':'Connecter Meta');
 }
 function refreshMetaConnection(){
-  if(!metaState||!embeddedShopify)return;
+  if(!metaState||!embeddedShopify||connectionState.googleReview)return;
   const info=metaConnection();
   const account=info?.connected?info.selected||null:null;
   if(account!==metaState.account){
@@ -1907,8 +2065,10 @@ async function loadMetaStats(id){
   renderMetaCampaigns();
 }
 async function loadMetaCampaigns(){
+  if(connectionState.googleReview)return;
   try{
     const data=await metaJson('/api/campaigns');
+    if(connectionState.googleReview)return;
     metaState.sandbox=data.sandbox||null;
     refreshMetaConnection();
     metaState.campaigns=data.campaigns.filter(item=>item.provider==='meta');
@@ -2496,7 +2656,7 @@ function applyAiCampaignPlan(data){
   if(!proposals||typeof proposals!=='object'){
     setNotice(L('Le plan IA est incomplet. Aucun changement appliqué.'));return false;
   }
-  const available=[...byId('channels').querySelectorAll('input[type="checkbox"]')];
+  const available=[...byId('channels').querySelectorAll('input[type="checkbox"]')].filter(input=>!input.closest('[hidden]'));
   const wanted=available.filter(input=>Object.hasOwn(proposals,input.value)).map(input=>input.value);
   if(!wanted.length){
     setNotice(L('Aucun canal de ce plan n’est disponible dans Diffuséo Ads.'));return false;

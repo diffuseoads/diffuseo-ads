@@ -17,6 +17,7 @@ import woo_catalog
 from connectors import route as connector_route, start_background_refresh
 from standalone_auth import route as standalone_auth_route
 import billing
+import google_ads
 import meta_ads
 import ai
 from shopify_catalog import handle_catalog
@@ -86,6 +87,8 @@ class Handler(SimpleHTTPRequestHandler):
         if analytics.route(self, 'GET'):
             return
         if billing.route(self, 'GET'):
+            return
+        if google_ads.route(self, 'GET'):
             return
         if meta_ads.route(self, 'GET'):
             return
@@ -166,6 +169,8 @@ class Handler(SimpleHTTPRequestHandler):
         if analytics.route(self, 'POST'):
             return
         if billing.route(self, 'POST'):
+            return
+        if google_ads.route(self, 'POST'):
             return
         if meta_ads.route(self, 'POST'):
             return
