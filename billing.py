@@ -305,6 +305,13 @@ def handle_webhook(shop, payload, now=None):
 
 # ---- Routes ---------------------------------------------------------------------
 
+def plan_features(plan, export_only):
+    features = PLANS[plan]['features']
+    if not export_only:
+        return features
+    return [feature for feature in features if not feature.endswith(('régie publicitaire', 'régies publicitaires'))]
+
+
 def payload(shop, now=None):
     now = time.time() if now is None else now
     state = current(shop)
@@ -312,7 +319,7 @@ def payload(shop, now=None):
     for key in ORDER:
         conf = PLANS[key]
         plans.append({'id': key, 'name': conf['name'], 'monthly': conf['monthly'], 'annual': annual_price(key),
-                      'annual_monthly': round(annual_price(key) / 12, 2), 'features': conf['features'],
+                      'annual_monthly': round(annual_price(key) / 12, 2), 'features': plan_features(key, cfg.shopify_export_only(shop)),
                       'history_days': conf['history_days'], 'providers': conf['providers'],
                       'alerts': conf['alerts'], 'voice': conf['voice'], 'export': conf['export']})
     trial_ends = state.get('trial_ends')
@@ -336,7 +343,7 @@ def public_plan_catalog():
             'id': key, 'name': conf['name'],
             'monthly': conf['monthly'], 'annual': annual,
             'annual_monthly': round(annual / 12, 2),
-            'features': conf['features'],
+            'features': plan_features(key, cfg.env('SHOPIFY_EXPORT_ONLY') == '1'),
         })
     return {'plans': plans, 'free_access_days': FREE_ACCESS_DAYS, 'annual_discount': ANNUAL_DISCOUNT, 'currency': CURRENCY}
 

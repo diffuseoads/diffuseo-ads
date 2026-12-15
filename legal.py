@@ -198,12 +198,17 @@ _PRICING = {
              '2 régies publicitaires': '2 個廣告平台', '5 régies publicitaires': '5 個廣告平台', 'Vidéos avec voix off': '附配音的影片',
              'Tout le forfait Pro': '包含 Pro 全部功能', 'Export CSV des visites': '匯出造訪資料 CSV', 'Support prioritaire sous 24 h': '24 小時內優先支援', 'Assistant IA : 30 requêtes par mois': 'AI 助理：每月 30 次請求', 'Assistant IA : 300 requêtes par mois': 'AI 助理：每月 300 次請求', 'Assistant IA : 1 500 requêtes par mois': 'AI 助理：每月 1,500 次請求'}),
 }
-for _code, (_title, _intro, _fmt, _sep, _tr) in _PRICING.items():
-    TEXT[_code]['pricing_title'] = _title
-    TEXT[_code]['pricing'] = [({'fr': 'Facturation', 'en': 'Billing', 'zh': '计费', 'zht': '計費'}[_code], _intro.format(discount=_billing.ANNUAL_DISCOUNT, free_days=_billing.FREE_ACCESS_DAYS))] + [
-        (f"{_billing.PLANS[k]['name']} · {_fmt.format(price=_billing.PLANS[k]['monthly'])}",
-         _sep.join(_tr.get(f, f) for f in _billing.PLANS[k]['features']))
-        for k in ('starter', 'pro', 'business')]
+for _code, _plan in _PRICING.items():
+    TEXT[_code]['pricing_title'] = _plan[0]
+
+
+def pricing_sections(lang, export_only):
+    _, intro, price_format, separator, translations = _PRICING[lang]
+    heading = {'fr': 'Facturation', 'en': 'Billing', 'zh': '计费', 'zht': '計費'}[lang]
+    return [(heading, intro.format(discount=_billing.ANNUAL_DISCOUNT, free_days=_billing.FREE_ACCESS_DAYS))] + [
+        (f"{_billing.PLANS[plan]['name']} · {price_format.format(price=_billing.PLANS[plan]['monthly'])}",
+         separator.join(translations.get(feature, feature) for feature in _billing.plan_features(plan, export_only)))
+        for plan in ('starter', 'pro', 'business')]
 
 
 def _language(handler):
@@ -230,8 +235,9 @@ def render(kind, lang):
     docs = (f'<a href="/privacy?lang={lang}">{html.escape(t["privacy_title"])}</a> · '
             f'<a href="/support?lang={lang}">{html.escape(t["support_title"])}</a> · '
             f'<a href="/pricing?lang={lang}">{html.escape(t["pricing_title"])}</a>')
-    content = t[kind]
-    if kind == 'about' and cfg.env('SHOPIFY_EXPORT_ONLY') == '1':
+    export_only = cfg.env('SHOPIFY_EXPORT_ONLY') == '1'
+    content = pricing_sections(lang, export_only) if kind == 'pricing' else t[kind]
+    if kind == 'about' and export_only:
         content = [_EXPORT_ABOUT[lang], *content[-3:]]
     sections = ''.join(
         f'<h2>{html.escape(head)}</h2><p>{html.escape(body.replace("{contact}", "§").replace("{docs}", "¤")).format(**values).replace("§", contact).replace("¤", docs)}</p>'
