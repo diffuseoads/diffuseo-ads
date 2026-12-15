@@ -38,6 +38,9 @@ use_legacy_install_flow = false
 [auth]
 redirect_urls = ["{base}/shopify"]
 
+[network_access]
+allowed_sources = ["{pixel_origin}"]
+
 [webhooks]
 api_version = "{version}"
 
@@ -65,11 +68,15 @@ def write_shopify_config():
         raise ValueError('Renseignez le Client ID Shopify dans SHOPIFY_API_KEY.')
     if not cfg.SECURE or cfg.LOCAL:
         raise ValueError('Renseignez l’origine HTTPS publique du serveur dans APP_URL.')
+    pixel_origin = cfg.env('SHOPIFY_PIXEL_ORIGIN') or cfg.BASE_URL
+    if not cfg.valid_origin(pixel_origin) or not pixel_origin.startswith('https://'):
+        raise ValueError('SHOPIFY_PIXEL_ORIGIN doit être une origine HTTPS sans chemin.')
+
     def quote_toml(value):
         return json.dumps(value, ensure_ascii=False)[1:-1]
 
     target = cfg.ROOT / 'shopify.app.toml'
-    values = dict(client_id=client_id, base=cfg.BASE_URL,
+    values = dict(client_id=client_id, base=cfg.BASE_URL, pixel_origin=pixel_origin,
                   scopes=cfg.SHOPIFY_SCOPES, version=cfg.SHOPIFY_API_VERSION)
     target.write_text(TOML.format(**{key: quote_toml(value) for key, value in values.items()}), encoding='utf-8')
     print(f'shopify.app.toml généré : {target}')
