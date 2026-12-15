@@ -78,10 +78,10 @@ def validate(body):
     countries = body.get('countries')
     if not name or type(budget) is not int or not 100 <= budget <= 5000:
         raise GoogleError('Saisissez un nom et un budget Google compris entre 1 € et 50 € par jour.')
-    if not isinstance(countries, list) or not 1 <= len(countries) <= 16 or not all(
+    if not isinstance(countries, list) or not 1 <= len(countries) <= 250 or not all(
         isinstance(code, str) and re.fullmatch(r'[A-Z]{2}', code) for code in countries
     ):
-        raise GoogleError('Choisissez entre 1 et 16 pays pour Google Ads.')
+        raise GoogleError('Choisissez des pays valides pour Google Ads.')
     if body.get('non_political') is not True:
         raise GoogleError('Confirmez que cette annonce ne contient pas de publicité politique dans l’UE.')
     link = body.get('link')
@@ -229,9 +229,11 @@ def route(handler, method):
         handler.error_json(error.status, str(error))
         return True
     except HTTPError as error:
-        detail = getattr(error, 'body', {}).get('error', {})
+        body = getattr(error, 'body', None)
+        detail = body.get('error', {}) if isinstance(body, dict) else {}
         status_name = detail.get('status', '') if isinstance(detail, dict) else ''
-        suffix = f' ({status_name})' if re.fullmatch(r'[A-Z_]{1,50}', status_name) else ''
+        suffix = (f' ({status_name})' if isinstance(status_name, str) and
+                  re.fullmatch(r'[A-Z_]{1,50}', status_name) else '')
         handler.error_json(502, 'Google Ads a refusé la demande de test' + suffix + '.')
         return True
     except (OSError, ValueError, TypeError, KeyError):
