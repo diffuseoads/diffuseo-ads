@@ -40,6 +40,11 @@ def env(key, default=''):
     return os.environ.get(key, default).strip()
 
 
+def google_review_shop(shop):
+    configured_shop = env('GOOGLE_REVIEW_SHOP').lower()
+    return bool(configured_shop and shop == configured_shop)
+
+
 def valid_origin(raw):
     try:
         url = urlsplit(raw)
