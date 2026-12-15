@@ -49,7 +49,7 @@ class ShopifyReleaseConfigTests(unittest.TestCase):
             verifier_soumission.write_shopify_config()
             config = tomllib.loads((Path(workdir) / 'shopify.app.toml').read_text(encoding='utf-8'))
         self.assertEqual(config['application_url'], app_origin + '/shopify')
-        self.assertEqual(config['network_access']['allowed_sources'], [pixel_origin])
+        self.assertEqual(config['network_access']['allowed_sources'], [app_origin, pixel_origin])
 
 
 if __name__ == '__main__':
