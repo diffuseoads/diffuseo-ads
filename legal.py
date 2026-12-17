@@ -18,7 +18,7 @@ PUBLISHER = cfg.env('APP_PUBLISHER') or 'L’éditeur de Diffuséo Ads'
 SITE = cfg.env('APP_SITE') or 'https://app.diffuseoads.com'
 ADDRESS = cfg.env('APP_ADDRESS') or '74 boulevard de Graville, 76600 Le Havre, France'
 SUPPORT_EMAIL = cfg.env('SUPPORT_EMAIL')
-UPDATED = '30/11/2026'
+UPDATED = '17/12/2026'
 
 
 def _retention():
@@ -46,13 +46,11 @@ TEXT = {
                                'conserve les identifiants de la campagne pour l’activer, la mettre en pause et afficher ses '
                                'résultats agrégés (dépenses, impressions, clics). Aucune donnée de visiteur n’est envoyée à Meta.'),
             ('Données des visiteurs', 'Avec l’accord du visiteur (bannière de consentement Shopify, catégorie mesure d’audience), '
-                                       'le pixel enregistre des données anonymes : pages, collections et produits consultés, '
+                                       'le pixel enregistre des données pseudonymisées : pages, collections et produits consultés, '
                                        'panier, achat, source de visite, pays et ville estimés. Aucun nom, e-mail, téléphone, '
                                        'adresse postale ni adresse IP n’est conservé. L’adresse IP sert seulement à estimer la '
                                        'ville au moment de la visite puis n’est pas stockée.'),
-            ('Durée de conservation', 'Les visites sont supprimées après {retention} jours. Toutes les données de la boutique '
-                                       'sont effacées à la désinstallation, dans un délai maximal de 48 heures '
-                                       'après la désinstallation, à réception de la demande de suppression de Shopify.'),
+            ('Durée de conservation', 'Les visites sont supprimées après {retention} jours. À la désinstallation, les accès, visites et campagnes sont supprimés. Les dates de début des accès gratuits restent enregistrées pour limiter l’accès gratuit à une seule période par boutique, jusqu’à réception de la demande de suppression de boutique de Shopify.'),
             ('Partage', 'Aucune vente ni location de données. La facturation est assurée par Shopify. '
                         'L’hébergeur du serveur traite les données pour le compte de {publisher}.'),
             ('Vos droits', 'Les demandes d’accès et d’effacement transmises par Shopify sont traitées automatiquement. '
@@ -82,11 +80,10 @@ TEXT = {
                                'IDs to activate it, pause it and show its aggregated results (spend, impressions, clicks). '
                                'No visitor data is sent to Meta.'),
             ('Visitor data', 'With the visitor’s consent (Shopify consent banner, analytics category), the pixel records '
-                             'anonymous data: pages, collections and products viewed, cart, purchase, traffic source, estimated '
+                             'pseudonymized data: pages, collections and products viewed, cart, purchase, traffic source, estimated '
                              'country and city. No name, email, phone number, postal address or IP address is stored. The IP '
                              'address is only used to estimate the city at the time of the visit and is not stored.'),
-            ('Retention', 'Visits are deleted after {retention} days. All store data is erased when the app is uninstalled, '
-                          'within 48 hours of uninstall, on receipt of Shopify’s shop deletion request.'),
+            ('Retention', 'Visits are deleted after {retention} days. Uninstalling deletes connections, visits and campaigns. Free access start dates are retained to limit free access to one period per store until Shopify sends its shop deletion request.'),
             ('Sharing', 'Data is never sold or rented. Billing is handled by Shopify. The server host processes data on '
                         'behalf of {publisher}.'),
             ('Your rights', 'Access and erasure requests sent by Shopify are processed automatically. You can also write to '
@@ -108,8 +105,8 @@ TEXT = {
             ('责任主体', '{publisher} 为 Shopify 店铺发布应用 Diffuséo Ads。安装该应用的商家仍是其访客数据的控制者；{publisher} 仅作为数据处理者。'),
             ('商家数据', '店铺域名、Shopify 访问令牌、所选套餐。与广告平台（Meta、Google、TikTok、Microsoft、Pinterest）的连接凭据在服务器上加密存储，仅用于商家请求的功能。'),
             ('Meta 广告活动', '当商家发布 Facebook 或 Instagram 广告活动时，Diffuséo Ads 会向 Meta 发送所填写的文案、图片、链接、预算、目标国家/地区和受益方，并保存广告活动标识符，以便启用、暂停并显示其汇总结果（花费、展示、点击）。不会向 Meta 发送任何访客数据。'),
-            ('访客数据', '在访客同意的前提下（Shopify 同意横幅，受众衡量类别），像素会记录匿名数据：浏览的页面、商品系列和商品、购物车、购买、访问来源以及估算的国家/地区和城市。不会保存姓名、电子邮件、电话、邮寄地址或 IP 地址。IP 地址仅用于在访问时估算城市，不会被存储。'),
-            ('保存期限', '访问数据在 {retention} 天后删除。卸载应用时，店铺的所有数据都会被清除，最迟在卸载后 48 小时内收到 Shopify 的店铺删除请求时完成。'),
+            ('访客数据', '在访客同意的前提下（Shopify 同意横幅，受众衡量类别），像素会记录假名化数据：浏览的页面、商品系列和商品、购物车、购买、访问来源以及估算的国家/地区和城市。不会保存姓名、电子邮件、电话、邮寄地址或 IP 地址。IP 地址仅用于在访问时估算城市，不会被存储。'),
+            ('保存期限', '访问数据在 {retention} 天后删除。卸载时删除连接、访问和广告活动。为防止重复试用，免费使用开始日期保留至收到 Shopify 的店铺删除请求。'),
             ('数据共享', '绝不出售或出租数据。计费由 Shopify 负责。服务器托管方代表 {publisher} 处理数据。'),
             ('您的权利', 'Shopify 转发的访问和删除请求会被自动处理。您也可以写信至 {contact}。'),
         ],
@@ -134,10 +131,10 @@ TEXT['zht'] = {'privacy_title': '隱私權政策',
               '當商家發佈 Facebook 或 Instagram 廣告活動時，Diffuséo Ads 會向 Meta '
               '傳送所填寫的文案、圖片、連結、預算、目標國家/地區和受益方，並儲存廣告活動識別碼，以便啟用、暫停並顯示其彙總結果（花費、曝光、點擊）。不會向 Meta 傳送任何訪客資料。'),
              ('訪客資料',
-              '在訪客同意的前提下（Shopify 同意橫幅，受眾衡量類別），像素會記錄匿名資料：瀏覽的頁面、商品系列和商品、購物車、購買、造訪來源以及估算的國家/地區和城市。不會儲存姓名、電子郵件、電話、郵寄地址或 IP '
+              '在訪客同意的前提下（Shopify 同意橫幅，受眾衡量類別），像素會記錄假名化資料：瀏覽的頁面、商品系列和商品、購物車、購買、造訪來源以及估算的國家/地區和城市。不會儲存姓名、電子郵件、電話、郵寄地址或 IP '
               '位址。IP 位址僅用於在造訪時估算城市，不會被儲存。'),
              ('儲存期限',
-              '造訪資料在 {retention} 天后刪除。解除安裝應用程式時，商店的所有資料都會被清除，最遲在解除安裝後 48 小時內收到 Shopify 的商店刪除請求時完成。'),
+              '造訪資料在 {retention} 天后刪除。解除安裝時刪除連線、造訪和廣告活動。為避免重複試用，免費使用開始日期保留至收到 Shopify 的商店刪除請求。'),
              ('資料共享', '絕不出售或出租資料。計費由 Shopify 負責。伺服器託管方代表 {publisher} 處理資料。'),
              ('您的權利', 'Shopify 轉發的存取和刪除請求會被自動處理。您也可以寫信至 {contact}。')],
  'support': [('聯絡方式', '請寫信至 {contact}。2 個工作日內回覆，Business 方案 24 小時內回覆。'),
@@ -237,6 +234,12 @@ def render(kind, lang):
             f'<a href="/pricing?lang={lang}">{html.escape(t["pricing_title"])}</a>')
     export_only = cfg.env('SHOPIFY_EXPORT_ONLY') == '1'
     content = pricing_sections(lang, export_only) if kind == 'pricing' else t[kind]
+    if export_only and kind in ('privacy','support','pricing'):
+        note={'fr':('Mode de publication','Google Search et TikTok Ads sont disponibles en export JSON. Aucune campagne n’est publiée automatiquement. Les connexions directes aux régies sont désactivées dans cette version Shopify.'),
+              'en':('Publishing mode','Export Google Search and TikTok Ads drafts as JSON. No automatic publishing. Direct ad account connections are disabled in this Shopify version.'),
+              'zh':('发布方式','可将 Google Search 和 TikTok Ads 草稿导出为 JSON。此 Shopify 版本不自动发布，也不直接连接广告账户。'),
+              'zht':('發佈方式','可將 Google Search 與 TikTok Ads 草稿匯出為 JSON。此 Shopify 版本不會自動發佈，也不直接連線廣告帳戶。')}
+        content = [note[lang], *content]
     if kind == 'about' and export_only:
         content = [_EXPORT_ABOUT[lang], *content[-3:]]
     sections = ''.join(
