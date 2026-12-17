@@ -50,7 +50,7 @@ TEXT = {
                                        'panier, achat, source de visite, pays et ville estimés. Aucun nom, e-mail, téléphone, '
                                        'adresse postale ni adresse IP n’est conservé. L’adresse IP sert seulement à estimer la '
                                        'ville au moment de la visite puis n’est pas stockée.'),
-            ('Durée de conservation', 'Les visites sont supprimées après {retention} jours. À la désinstallation, les accès, visites et campagnes sont supprimés. Les dates de début des accès gratuits restent enregistrées pour éviter les essais répétés, jusqu’à réception de la demande de suppression de boutique de Shopify.'),
+            ('Durée de conservation', 'Les visites sont supprimées après {retention} jours. À la désinstallation, les accès, visites et campagnes sont supprimés. Les dates de début des accès gratuits restent enregistrées pour limiter l’accès gratuit à une seule période par boutique, jusqu’à réception de la demande de suppression de boutique de Shopify.'),
             ('Partage', 'Aucune vente ni location de données. La facturation est assurée par Shopify. '
                         'L’hébergeur du serveur traite les données pour le compte de {publisher}.'),
             ('Vos droits', 'Les demandes d’accès et d’effacement transmises par Shopify sont traitées automatiquement. '
@@ -83,7 +83,7 @@ TEXT = {
                              'pseudonymized data: pages, collections and products viewed, cart, purchase, traffic source, estimated '
                              'country and city. No name, email, phone number, postal address or IP address is stored. The IP '
                              'address is only used to estimate the city at the time of the visit and is not stored.'),
-            ('Retention', 'Visits are deleted after {retention} days. Uninstalling deletes connections, visits and campaigns. Free access start dates are retained to prevent repeated trials until Shopify sends its shop deletion request.'),
+            ('Retention', 'Visits are deleted after {retention} days. Uninstalling deletes connections, visits and campaigns. Free access start dates are retained to limit free access to one period per store until Shopify sends its shop deletion request.'),
             ('Sharing', 'Data is never sold or rented. Billing is handled by Shopify. The server host processes data on '
                         'behalf of {publisher}.'),
             ('Your rights', 'Access and erasure requests sent by Shopify are processed automatically. You can also write to '
