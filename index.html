@@ -280,7 +280,7 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 </div>
 <ul id="targetCountries" aria-label="Pays ciblés"></ul><p><small>Ajoutez un ou plusieurs pays. Région et ville sont disponibles avec un seul pays.</small></p><div id="marketChecks" hidden><h3>Disponibilité par canal</h3><div id="marketRows"></div></div></section>
 <section><h2>Canaux de diffusion</h2><fieldset id="channels"><legend>Cochez les canaux souhaités</legend></fieldset></section>
-<section id="preview" hidden><h2>Aperçu des annonces</h2><p id="objectiveSummary" class="notice"></p><p id="targetSummary" class="notice" hidden></p><p><button type="button" id="exportCampaign">Exporter le brouillon</button><span id="exportStatus" role="status" hidden></span></p><label>Canal<select id="variant"></select></label><div id="overview" hidden></div><div id="channelFields"><label>Titre<input id="title"></label><label>Texte publicitaire<textarea id="copy"></textarea></label><label>Description<textarea id="description"></textarea></label><p id="destination"></p><div id="telegramFields" hidden><label>Lien du canal ou du bot Telegram<input id="telegramUrl" type="url" placeholder="https://t.me/votre_canal"></label><p id="telegramCounter" role="status"></p><a href="https://ads.telegram.org/" target="_blank" rel="noopener noreferrer">Ouvrir Telegram Ads ↗</a></div></div><div id="videoBox" hidden><label>Durée de la vidéo<select id="duration"><option value="21">21 secondes</option><option value="30">30 secondes</option></select></label>
+<section id="preview" hidden><h2>Aperçu des annonces</h2><p id="objectiveSummary" class="notice"></p><p id="targetSummary" class="notice" hidden></p><p><button type="button" id="exportCampaign">Exporter le brouillon</button><button type="button" id="fixTelegram" hidden>Modifier Telegram</button><span id="exportStatus" role="status" aria-live="polite" hidden></span></p><label>Canal<select id="variant"></select></label><div id="overview" hidden></div><div id="channelFields"><label>Titre<input id="title"></label><label>Texte publicitaire<textarea id="copy"></textarea></label><label>Description<textarea id="description"></textarea></label><p id="destination"></p><div id="telegramFields" hidden><label>Lien du canal ou du bot Telegram<input id="telegramUrl" aria-describedby="telegramCounter" type="url" placeholder="https://t.me/votre_canal"></label><p id="telegramCounter" role="status"></p><a href="https://ads.telegram.org/" target="_blank" rel="noopener noreferrer">Ouvrir Telegram Ads ↗</a></div></div><div id="videoBox" hidden><label>Durée de la vidéo<select id="duration"><option value="21">21 secondes</option><option value="30">30 secondes</option></select></label>
 <label>Texte de la voix off<textarea id="narration" maxlength="450"></textarea></label>
 <label><input type="checkbox" id="voicePreview" checked> Activer la voix off</label><p class="planNote" id="voicePlanNote"></p>
 <button type="button" id="makeVideo">Générer la vidéo</button> <a id="downloadClip" hidden>Télécharger le clip</a><p id="videoStatus" role="status"></p><video id="video" controls playsinline hidden></video></div></section>
@@ -357,9 +357,17 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 /* Navigation progressive : ne remplace ni les appels Shopify ni les gestionnaires existants. */
 (function(){
   const links=Array.from(document.querySelectorAll('.premiumNavLink'));
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href="#preview"]');
+    if(!link||!document.getElementById('preview').hidden)return;
+    event.preventDefault();
+    const target=document.getElementById(document.body.classList.contains('locked')?'billing':'product');
+    target.scrollIntoView({block:'start'});
+    target.querySelector('input:not([type="hidden"]):enabled,select:enabled,button:enabled')?.focus({preventScroll:true});
+  });
   const mapping={workspace:'workspace',campaignReport:'campaign',connections:'connections',aiAssistant:'aiAssistant',audience:'audience',preview:'preview',billing:'billing',product:'campaign',targeting:'campaign',metaCampaigns:'campaign',googleCampaigns:'campaign'};
   function active(){
-    const hash=decodeURIComponent(location.hash.slice(1));
+    const hash=location.hash.slice(1);
     const selected=mapping[hash]||'workspace';
     links.forEach(link=>{
       const on=link.dataset.nav===selected;
@@ -873,8 +881,18 @@ function row(label,value){
   for(const text of [label,value]){const span=document.createElement('span');span.textContent=text;line.append(span);}
   return line;
 }
+function telegramDestinationUrl(){
+  const url=byId('telegramUrl').value.trim();
+  return /^https:\/\/t\.me\/[A-Za-z0-9_]+\/?$/.test(url)?url:null;
+}
+function telegramIssue(){
+  if(!selected().includes(telegram))return '';
+  if(!telegramDestinationUrl())return 'Ajoutez un lien https://t.me/ vers votre canal ou bot.';
+  const copy=draft.variants.get(telegram)?.copy;
+  return copy!==undefined&&(!copy.trim()||[...copy].length>160)?'Telegram Ads · Texte requis (160 caractères maximum).':'';
+}
 function exportProblem(current){
-  if(!connectionState.exportOnly)return '';
+  if(!connectionState.exportOnly)return telegramIssue();
   if(!current.length)return 'Sélectionnez Google Search ou TikTok.';
   if(!splitValid())return 'Répartissez exactement 100 % du budget.';
   if(current.some(([name,cents])=>!['Google Search','TikTok'].includes(name)||!Number.isSafeInteger(cents)||cents<=0)||
@@ -984,6 +1002,14 @@ function canLaunch(){
     splitValid()&&
     (byId('role').value==='Boutiquier'||draft.status!=='submitted');
 }
+function updateExport(current=plan()){
+  const problem=exportProblem(current);
+  const feedback=byId('exportStatus');
+  byId('fixTelegram').hidden=!problem||connectionState.exportOnly||!selected().includes(telegram);
+  feedback.hidden=!problem;
+  feedback.textContent=localized(problem);
+  byId('exportCampaign').disabled=!!problem||importPending||!draft.product||draft.product.input!==productInput()||!selected().length;
+}
 function update(){
   renderCountries();
   showMarkets();
@@ -1007,11 +1033,7 @@ function update(){
   byId('objectiveNotice').hidden=byId('objective').value!=='views'||selected().some(channelEligibility);
   byId('telegramNote').hidden=!selected().includes(telegram);
   launch.disabled=!canLaunch();
-  const problem=exportProblem(current);
-  const feedback=byId('exportStatus');
-  feedback.hidden=!problem;
-  feedback.textContent=localized(problem);
-  byId('exportCampaign').disabled=!!problem||importPending||!draft.product||draft.product.input!==productInput()||!selected().length;
+  updateExport(current);
   launch.textContent=owner?localized('Simuler le lancement · {amount} par jour',{amount:euro(Number(byId('budget').value)*100)}):'Soumettre au marchand';
   byId('renew').disabled=!owner||draft.status==='launched';
   byId('budget').disabled=!owner||draft.status==='launched';
@@ -1054,8 +1076,8 @@ function trackedDestination(destination,channel,objective){
 function campaignDraft(){
   if(!draft.product||draft.product.input!==productInput())return null;
   const objective=byId('objective').value, budgetCents=Number(byId('budget').value)*100;
-  const telegramUrl=byId('telegramUrl').value.trim();
-  const telegramDestination=/^https:\/\/t\.me\/[A-Za-z0-9_]+\/?$/.test(telegramUrl)?telegramUrl:null;
+  if(exportProblem(plan()))return null;
+  const telegramDestination=telegramDestinationUrl();
   return {
     version:1, mode:connectionState.exportOnly?'manual_export':'demo', currency:'EUR', objective, budgetCents, target:readTarget(),
     destination:{type:draft.product.type,url:draft.product.url},
@@ -1073,7 +1095,7 @@ byId('exportCampaign').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   const link=document.createElement('a');
   link.href=url;link.download='diffuseo-campagne.json';link.click();
-  if(connectionState.exportOnly){
+  {
     const status=byId('exportStatus');
     status.hidden=false;
     status.textContent=localized('Téléchargement JSON demandé. Aucune annonce publiée. Reprenez les éléments du fichier dans votre gestionnaire publicitaire.');
@@ -1137,14 +1159,19 @@ function refreshVariants(){
 }
 for(const field of ['title','copy','description']) byId(field).oninput=event=>{
   if(draft.active) draft.variants.get(draft.active)[field]=event.target.value;
-  if(draft.active===telegram)updateTelegram();
+  if(draft.active===telegram){updateTelegram();updateExport()}
 };
 function updateTelegram(){
-  const url=byId('telegramUrl').value.trim();
-  const valid=/^https:\/\/t\.me\/[A-Za-z0-9_]+\/?$/.test(url);
+  const valid=!!telegramDestinationUrl();
+  byId('telegramUrl').setAttribute('aria-invalid',String(!valid));
   byId('telegramCounter').textContent=[...byId('copy').value].length+'/160 '+localized('caractères')+' · '+localized(valid?'Destination Telegram renseignée':'Ajoutez un lien https://t.me/ vers votre canal ou bot.');
 }
-byId('telegramUrl').oninput=updateTelegram;
+byId('telegramUrl').oninput=()=>{updateTelegram();updateExport()};
+byId('fixTelegram').onclick=()=>{
+  byId('variant').value=telegram;
+  showVariant();
+  byId(telegramDestinationUrl()?'copy':'telegramUrl').focus();
+};
 byId('variant').onchange=showVariant;
 function resetNarration(){
   const field=byId('narration');
@@ -1781,6 +1808,107 @@ Object.assign(translations,{
   'Campagne Google confirmée en pause.':{en:'Google campaign confirmed paused.'}
 });
 
+Object.assign(translations,{
+  "Modifier Telegram": {
+    "en": "Edit Telegram",
+    "it": "Modifica Telegram",
+    "de": "Telegram bearbeiten",
+    "pt": "Editar Telegram",
+    "ru": "Изменить Telegram",
+    "zh": "编辑 Telegram",
+    "zht": "編輯 Telegram"
+  },
+  "Telegram Ads · Texte requis (160 caractères maximum).": {
+    "en": "Telegram Ads · Enter up to 160 characters.",
+    "it": "Telegram Ads · Inserisci un testo di massimo 160 caratteri.",
+    "de": "Telegram Ads · Text mit bis zu 160 Zeichen eingeben.",
+    "pt": "Telegram Ads · Introduza até 160 caracteres.",
+    "ru": "Telegram Ads · Введите текст до 160 символов.",
+    "zh": "Telegram Ads · 请输入不超过 160 个字符的文案。",
+    "zht": "Telegram Ads · 請輸入不超過 160 個字元的文案。"
+  },
+  "Préparer et exporter un brouillon": {
+    "en": "Prepare and export a draft",
+    "it": "Prepara ed esporta una bozza",
+    "de": "Entwurf erstellen und exportieren",
+    "pt": "Preparar e exportar um rascunho",
+    "ru": "Подготовить и экспортировать черновик",
+    "zh": "准备并导出草稿",
+    "zht": "建立並匯出草稿"
+  },
+  "Sélectionnez Google Search ou TikTok.": {
+    "en": "Select Google Search or TikTok.",
+    "it": "Seleziona Google Search o TikTok.",
+    "de": "Google Search oder TikTok auswählen.",
+    "pt": "Selecione Google Search ou TikTok.",
+    "ru": "Выберите Google Search или TikTok.",
+    "zh": "请选择 Google Search 或 TikTok。",
+    "zht": "請選擇 Google Search 或 TikTok。"
+  },
+  "Répartissez exactement 100 % du budget.": {
+    "en": "Allocate exactly 100% of the budget.",
+    "it": "Distribuisci il 100% del budget.",
+    "de": "Genau 100 % des Budgets verteilen.",
+    "pt": "Distribua 100% do orçamento.",
+    "ru": "Распределите ровно 100 % бюджета.",
+    "zh": "请分配全部预算（100%）。",
+    "zht": "請分配全部預算（100%）。"
+  },
+  "Vérifiez l’objectif et attribuez un budget positif à chaque canal sélectionné.": {
+    "en": "Check the objective and assign a positive budget to every selected channel.",
+    "it": "Verifica l’obiettivo e assegna un budget positivo a ogni canale.",
+    "de": "Ziel prüfen und jedem Kanal ein positives Budget zuweisen.",
+    "pt": "Verifique o objetivo e atribua um orçamento positivo a cada canal.",
+    "ru": "Проверьте цель и задайте каждому каналу бюджет больше нуля.",
+    "zh": "请检查目标并为每个渠道分配正数预算。",
+    "zht": "請檢查目標並為每個管道分配正數預算。"
+  },
+  "Téléchargement JSON demandé. Aucune annonce publiée. Reprenez les éléments du fichier dans votre gestionnaire publicitaire.": {
+    "en": "JSON download requested. No ads published. Use the file in your ad manager.",
+    "it": "Download JSON richiesto. Nessun annuncio pubblicato. Usa i dati nel gestore annunci.",
+    "de": "JSON-Download angefordert. Keine Anzeige veröffentlicht. Daten im Anzeigenmanager verwenden.",
+    "pt": "Transferência JSON solicitada. Nenhum anúncio publicado. Use os dados no gestor de anúncios.",
+    "ru": "Запрошена загрузка JSON. Объявления не опубликованы. Используйте данные в рекламном кабинете.",
+    "zh": "已请求下载 JSON，未发布广告。请在广告管理工具中使用文件内容。",
+    "zht": "已要求下載 JSON，未發佈廣告。請在廣告管理工具中使用檔案內容。"
+  },
+  "Budget prévisionnel": {
+    "en": "Estimated budget",
+    "it": "Budget previsto",
+    "de": "Geplantes Budget",
+    "pt": "Orçamento previsto",
+    "ru": "Плановый бюджет",
+    "zh": "预计预算",
+    "zht": "預估預算"
+  },
+  "Régies publicitaires": {
+    "en": "Ad platforms",
+    "it": "Piattaforme pubblicitarie",
+    "de": "Werbeplattformen",
+    "pt": "Plataformas de anúncios",
+    "ru": "Рекламные платформы",
+    "zh": "广告平台",
+    "zht": "廣告平台"
+  },
+  "Exportez le brouillon puis reprenez ses éléments dans le gestionnaire de cette régie.": {
+    "en": "Export your draft and use its contents in the ad manager.",
+    "it": "Esporta la bozza e usala nel gestore annunci.",
+    "de": "Entwurf exportieren und im Anzeigenmanager verwenden.",
+    "pt": "Exporte o rascunho e use os dados no gestor de anúncios.",
+    "ru": "Экспортируйте черновик и используйте его в рекламном кабинете.",
+    "zh": "导出草稿并在广告管理工具中使用其内容。",
+    "zht": "匯出草稿並在廣告管理工具中使用其內容。"
+  },
+  "Préparez vos annonces pour Google Search et TikTok Ads, puis exportez le brouillon. La publication se fait dans le gestionnaire de chaque régie.": {
+    "en": "Prepare and export drafts for Google Search and TikTok Ads. Publish in each ad manager.",
+    "it": "Prepara ed esporta le bozze per Google Search e TikTok Ads. Pubblica nei rispettivi gestori.",
+    "de": "Entwürfe für Google Search und TikTok Ads exportieren. Veröffentlichung im jeweiligen Anzeigenmanager.",
+    "pt": "Prepare e exporte rascunhos para Google Search e TikTok Ads. Publique no gestor de cada plataforma.",
+    "ru": "Подготовьте и экспортируйте черновики для Google Search и TikTok Ads. Публикация выполняется в рекламном кабинете.",
+    "zh": "为 Google Search 和 TikTok Ads 制作并导出草稿，请在各广告平台发布。",
+    "zht": "為 Google Search 和 TikTok Ads 建立並匯出草稿，請在各廣告平台發佈。"
+  }
+});
 function enableGoogleReview(){
   connectionState.googleReview=true;
   enableExportChannels();
@@ -1793,10 +1921,13 @@ function enableExportChannels(){
   clearInterval(metaState.timer);
   for(const id of ['metaPublish','metaCampaigns','shopifyReviewNotice'])byId(id).hidden=true;
   byId('exportOnlyNotice').hidden=!connectionState.exportOnly;
+  document.querySelectorAll('.premiumNavLink[data-nav="campaign"],.premiumQuickCard[href="#campaignReport"]').forEach(a=>a.href='#product');
   const campaignsLink=document.querySelector('a.headerLink[href="#metaCampaigns"],a.headerLink[href="#campaignReport"]');
   campaignsLink?.setAttribute('href','#preview');
   if(connectionState.exportOnly){
     if(campaignsLink)campaignsLink.hidden=true;
+    document.querySelector('.premiumQuickCard[href="#product"] small').textContent='Préparer et exporter un brouillon';
+    document.querySelector('.premiumQuickCard[href="#connections"] small').textContent='Google Search · TikTok Ads';
     document.querySelector('#product').closest('.grid').querySelector('aside > h2').textContent='Budget prévisionnel';
     document.querySelector('#connections > h2').textContent='Régies publicitaires';
     document.querySelector('#connections .connectionsIntro').textContent='Exportez le brouillon puis reprenez ses éléments dans le gestionnaire de cette régie.';
@@ -2123,6 +2254,7 @@ async function loadMetaCampaigns(){
 }
 if(embeddedShopify){
   for(const id of ['roleField','renewField','demoNotice','launch','pause','campaignReport'])byId(id).hidden=true;
+  document.querySelectorAll('.premiumNavLink[href="#campaignReport"],.premiumQuickCard[href="#campaignReport"]').forEach(a=>a.href='#product');
   byId('role').value='Boutiquier';
   if(document.body.dataset.shopifyExportOnly==='true'){
     enableExportChannels();

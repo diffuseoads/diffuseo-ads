@@ -171,7 +171,9 @@ def _path(url):
     except ValueError:
         return None
     path = parts.path or '/'
-    return path[:300]
+    # Keep funnel counts without saving personalized checkout or account URLs.
+    sensitive = re.match(r'^/(?:[a-z]{2}(?:-[a-z]{2})?/)?(checkouts?|account|orders|cart)(?:/|$)', path, re.I)
+    return '/' + sensitive[1].lower() if sensitive else path[:300]
 
 
 def normalize(raw, now):
@@ -189,7 +191,11 @@ def normalize(raw, now):
              'ref_id': _gid(raw.get('id')), 'ref_title': _text(raw.get('name'), 160),
              'qty': int(_number(raw.get('q'), 0, 10000) or 0), 'amount': _number(raw.get('a'), 0, 10 ** 8),
              'currency': (_text(raw.get('cur'), 3) or '').upper() or None, 'extra': None}
+    if event['path'] in ('/checkout','/checkouts','/account','/orders','/cart','/search') or kind=='search':
+        event['title'] = None
     if kind == 'purchase':
+        if not isinstance(raw.get('items') or [],list):
+            return None
         items = []
         for item in (raw.get('items') or [])[:50]:
             if isinstance(item, dict):
@@ -203,7 +209,8 @@ def normalize(raw, now):
     elif kind == 'engagement':
         event['amount'] = _number(raw.get('sec'), 0, 120) or 0
     elif kind == 'search':
-        event['ref_title'] = _text(raw.get('name'), 100)
+        term = _text(raw.get('name'), 100)
+        event['ref_title'] = None if term and re.search(r'@|(?:\d[ .()+-]*){7}',term) else term
     return event
 
 
@@ -240,6 +247,14 @@ def ingest(shop, events, country=None, city=None, now=None):
         try:
             for event in sorted(events, key=lambda e: e['ts']):
                 visitor = visitor_id(shop, event['client'])
+                if event['type']=='purchase' and event['ref_id']:
+                    # Accept pre-upgrade IDs during the retention window. Never mutate the caller's event.
+                    original = event['ref_id']
+                    opaque = _hmac('purchase',shop+'|'+original)
+                    if db.execute("SELECT 1 FROM visit_events WHERE shop=? AND type='purchase' AND ref_id IN (?,?)",
+                                  (shop,original,opaque)).fetchone():
+                        continue
+                    event = dict(event,ref_id=opaque)
                 ts = event['ts']
                 row = _find_session(db, shop, visitor, ts)
                 marketing = event['type'] in ('page', 'collection', 'product') and re.search(
@@ -274,9 +289,6 @@ def ingest(shop, events, country=None, city=None, now=None):
                 elif kind == 'checkout':
                     db.execute('UPDATE visit_sessions SET checkout=1 WHERE shop=? AND id=?', (shop, session))
                 elif kind == 'purchase':
-                    if event['ref_id'] and db.execute("SELECT 1 FROM visit_events WHERE shop=? AND type='purchase' "
-                                                      'AND ref_id=?', (shop, event['ref_id'])).fetchone():
-                        continue  # commande déjà reçue (rechargement de la page de remerciement)
                     db.execute('UPDATE visit_sessions SET purchased=purchased+1, revenue=revenue+?, '
                                'currency=COALESCE(currency, ?) WHERE shop=? AND id=?',
                                (event['amount'] or 0, event['currency'], shop, session))
