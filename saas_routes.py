@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 import app_config as cfg
 import saas_auth as auth
 import saas_stripe as stripe
+import saas_pilot_legal as pilot_legal
 
 
 def respond(h, status, data, headers=None):
@@ -32,10 +33,15 @@ def redirect(h, target):
 
 def route(h, method):
     path=urlsplit(h.path).path
-    if not (path in ('/saas','/saas/dashboard','/webhooks/stripe-ads') or path.startswith('/api/saas/')):
+    if not (path in ('/saas','/saas/dashboard','/webhooks/stripe-ads') or path in pilot_legal.PAGES or path.startswith('/api/saas/')):
         return False
     if not auth.enabled():
         h.error_json(404,'Espace indépendant non ouvert.')
+        return True
+    if method == 'GET' and path in pilot_legal.PAGES:
+        h.reply(200,pilot_legal.render(path).encode(),'text/html; charset=utf-8',{
+          'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+          'Referrer-Policy':'no-referrer'})
         return True
     if path == '/webhooks/stripe-ads' and method == 'POST':
         try:
@@ -64,7 +70,7 @@ def route(h, method):
         h.reply(200,page.encode(),'text/html; charset=utf-8',{'Content-Security-Policy':"frame-ancestors 'none'; base-uri 'self'; object-src 'none'"})
         return True
     if path == '/api/saas/status' and method == 'GET':
-        return respond(h,200,{'authenticated':bool(auth.authenticated(h)), 'signup':auth.registration_open() or bool(cfg.env('SAAS_TEST_EMAILS')),
+        return respond(h,200,{'authenticated':bool(auth.authenticated(h)), 'signup':auth.registration_open() or (not stripe.live() and auth.email_ready() and auth.terms_ready() and bool(cfg.env('SAAS_TEST_EMAILS'))),
             'email_ready':auth.email_ready(),'payments_ready':stripe.ready(),'payment_test':not stripe.live(),
             'terms_version':cfg.env('SAAS_TERMS_VERSION'),'terms_url':cfg.env('SAAS_TERMS_URL'),
             'privacy_url':cfg.env('SAAS_PRIVACY_URL')})

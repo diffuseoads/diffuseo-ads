@@ -29,13 +29,20 @@ def enabled():
     return cfg.env('SAAS_ENABLED') == '1' and cfg.SECURE and cfg.valid_origin(origin) and origin.startswith('https://')
 
 
+def commercial_approved():
+    # A pilot version must never open production checkout; operator must
+    # explicitly approve international fiscal and contractual configuration.
+    version = cfg.env('SAAS_TERMS_VERSION').lower()
+    return cfg.env('SAAS_COMMERCIAL_APPROVED') == '1' and bool(version) and 'pilot' not in version and 'test' not in version
+
+
 def registration_open():
     import saas_stripe
-    return enabled() and cfg.env('SAAS_PUBLIC_SIGNUP') == '1' and email_ready() and terms_ready() and saas_stripe.ready() and saas_stripe.live()
+    return enabled() and cfg.env('SAAS_PUBLIC_SIGNUP') == '1' and email_ready() and terms_ready() and saas_stripe.ready() and saas_stripe.live() and commercial_approved()
 
 
 def can_register(email):
-    return registration_open() or (enabled() and email_ready() and terms_ready() and email in {v.strip().lower() for v in cfg.env('SAAS_TEST_EMAILS').split(',') if v.strip()})
+    return registration_open() or (cfg.env('SAAS_STRIPE_MODE') == 'test' and enabled() and email_ready() and terms_ready() and email in {v.strip().lower() for v in cfg.env('SAAS_TEST_EMAILS').split(',') if v.strip()})
 
 
 def email_ready():

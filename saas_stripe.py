@@ -37,7 +37,7 @@ def ready():
     key = cfg.env('SAAS_STRIPE_KEY')
     mode = cfg.env('SAAS_STRIPE_MODE')
     ids = list(prices().values())
-    return auth.enabled() and mode in ('test','live') and key.startswith(('rk_'+mode+'_', 'sk_'+mode+'_')) \
+    return auth.enabled() and (mode == 'test' or auth.commercial_approved()) and mode in ('test','live') and key.startswith(('rk_'+mode+'_', 'sk_'+mode+'_')) \
         and cfg.env('SAAS_STRIPE_WEBHOOK_SECRET').startswith('whsec_') \
         and re.fullmatch(r'bpc_[A-Za-z0-9]+', cfg.env('SAAS_STRIPE_PORTAL_CONFIGURATION')) \
         and len(set(ids)) == 6 and all(re.fullmatch(r'price_[A-Za-z0-9]+', p) for p in ids)
