@@ -44,6 +44,25 @@ class IndependentSaasTests(unittest.TestCase):
         h=SimpleNamespace(headers={'Cookie':auth.COOKIE+'='+session})
         return token,session,auth.authenticated(h),h
 
+    def test_pilot_terms_are_public_and_separate(self):
+        for path in ('/saas/terms','/saas/privacy'):
+            handler = SimpleNamespace(path=path,reply=Mock())
+            self.assertTrue(routes.route(handler,'GET'))
+            code,body,content_type,headers=handler.reply.call_args.args
+            self.assertEqual(code,200)
+            self.assertIn(b'2026-12-21-pilot-1',body)
+            self.assertIn(b'Aucun paiement',body)
+            self.assertIn('text/html',content_type)
+    
+    def test_pilot_version_never_permits_live_checkout(self):
+        with patch.dict(os.environ,{'SAAS_STRIPE_MODE':'live','SAAS_STRIPE_KEY':'rk_live_fake',
+                                    'SAAS_PUBLIC_SIGNUP':'1','SAAS_COMMERCIAL_APPROVED':'1',
+                                    'SAAS_TERMS_VERSION':'2026-12-21-pilot-1'}):
+            self.assertFalse(auth.commercial_approved())
+            self.assertFalse(auth.registration_open())
+            self.assertFalse(auth.can_register('a@example.com'))
+            self.assertFalse(stripe.ready())
+    
     def test_feature_disabled_by_default(self):
         with patch.dict(os.environ,{'SAAS_ENABLED':'0'}):
             self.assertFalse(auth.enabled())
