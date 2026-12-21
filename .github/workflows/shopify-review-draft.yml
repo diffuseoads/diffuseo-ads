@@ -1,0 +1,51 @@
+name: Préparer une version Shopify de Diffuséo Ads
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-shopify
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'diffuseoads/diffuseo-ads' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP_URL: https://app.diffuseoads.com
+      SHOPIFY_PIXEL_ORIGIN: ${{ vars.SHOPIFY_PIXEL_ORIGIN || 'https://diffuseo-ads.onrender.com' }}
+      SHOPIFY_API_KEY: ${{ vars.SHOPIFY_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Vérifier la cible, les sources et les dépendances
+        run: |
+          test "$SHOPIFY_API_KEY" = 'f7dbcdb4d10da03a24f90ad276b28c8b'
+          test -f verifier_soumission.py
+          test -d extensions/diffuseo-pixel
+          test -d extensions/diffuseo-theme
+          python -m pip install -r requirements.txt
+          npm ci
+      - name: Tests de non-régression
+        run: python -m unittest discover -s tests -q
+      - name: Vérifier le refus des webhooks non authentifiés
+        run: |
+          for topic in customers/data_request customers/redact shop/redact; do
+            code=$(curl -sS --connect-timeout 10 --max-time 30 -o /dev/null -w '%{http_code}' -X POST "$APP_URL/webhooks/shopify/privacy" -H 'Content-Type: application/json' -H "X-Shopify-Topic: $topic" -H 'X-Shopify-Hmac-Sha256: signature-invalide' -d '{}')
+            echo "$topic -> $code"
+            test "$code" = '401'
+          done
+      - name: Préparer le brouillon Shopify sans release
+        env:
+          SHOPIFY_SERVICE_ACCOUNT_TOKEN: ${{ secrets.SHOPIFY_SERVICE_ACCOUNT_TOKEN }}
+          SHOPIFY_CLI_NO_ANALYTICS: '1'
+        run: |
+          test -n "$SHOPIFY_SERVICE_ACCOUNT_TOKEN"
+          npm run deploy -- --no-input --no-color --no-release --version "ads-review-${GITHUB_RUN_NUMBER}" --message "Draft for Shopify review; do not release before real store tests" --source-control-url "https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}"
