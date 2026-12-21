@@ -39,6 +39,7 @@ def ready():
     ids = list(prices().values())
     return auth.enabled() and mode in ('test','live') and key.startswith(('rk_'+mode+'_', 'sk_'+mode+'_')) \
         and cfg.env('SAAS_STRIPE_WEBHOOK_SECRET').startswith('whsec_') \
+        and re.fullmatch(r'bpc_[A-Za-z0-9]+', cfg.env('SAAS_STRIPE_PORTAL_CONFIGURATION')) \
         and len(set(ids)) == 6 and all(re.fullmatch(r'price_[A-Za-z0-9]+', p) for p in ids)
 
 
@@ -120,6 +121,7 @@ def portal(tenant):
     if not row or not row[customer_column()]:
         raise ValueError('Aucun compte de facturation.')
     obj = c.v1.billing_portal.sessions.create({'customer':row[customer_column()],
+        'configuration':cfg.env('SAAS_STRIPE_PORTAL_CONFIGURATION'),
         'return_url':cfg.BASE_URL+'/saas/dashboard#billing'})
     return obj['url']
 

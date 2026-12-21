@@ -29,7 +29,7 @@ class IndependentSaasTests(unittest.TestCase):
              'SAAS_BREVO_API_KEY':'fake','SAAS_SENDER_EMAIL':'sender@example.com',
              'SAAS_TERMS_URL':'https://example.com/terms','SAAS_PRIVACY_URL':'https://example.com/privacy',
              'SAAS_TERMS_VERSION':'v1','SAAS_STRIPE_MODE':'test','SAAS_STRIPE_KEY':'rk_test_fake',
-             'SAAS_STRIPE_WEBHOOK_SECRET':'whsec_fake'}
+             'SAAS_STRIPE_WEBHOOK_SECRET':'whsec_fake','SAAS_STRIPE_PORTAL_CONFIGURATION':'bpc_fake'}
         for plan in stripe.PLANS:
             for interval in stripe.INTERVALS:
                 env[f'SAAS_STRIPE_PRICE_{plan.upper()}_{interval.upper()}']='price_'+plan+interval
@@ -124,6 +124,11 @@ class IndependentSaasTests(unittest.TestCase):
             event['data']['object']['customer']='cus_ads'
             stripe.webhook(b'{}','sig');stripe.webhook(b'{}','sig')
             sync.assert_called_once_with(a)
+
+    def test_invalid_webhook_signature_is_rejected(self):
+        import stripe as sdk
+        with self.assertRaises(sdk.SignatureVerificationError):
+            stripe.webhook(b'{}','t=1,v1=invalid')
 
     def test_stripe_sdk_object_conversion(self):
         from stripe import StripeObject
