@@ -109,8 +109,8 @@ def checkout(tenant, plan, interval):
         tag = 'diffuseo_ads_' + ''.join(secrets.choice(string.ascii_lowercase) for _ in range(8))
         obj = c.v1.checkout.sessions.create({'customer':customer,'mode':'subscription',
             'integration_identifier':tag, 'line_items':[{'price':pid,'quantity':1}],
-            'success_url':cfg.BASE_URL+'/saas/dashboard?billing=retour',
-            'cancel_url':cfg.BASE_URL+'/saas/dashboard#billing',
+            'success_url':auth.base_url()+'/saas/dashboard?billing=retour',
+            'cancel_url':auth.base_url()+'/saas/dashboard#billing',
             'expires_at':int(time.time())+1800,'billing_address_collection':'required'})
         return obj['url']
 
@@ -122,7 +122,7 @@ def portal(tenant):
         raise ValueError('Aucun compte de facturation.')
     obj = c.v1.billing_portal.sessions.create({'customer':row[customer_column()],
         'configuration':cfg.env('SAAS_STRIPE_PORTAL_CONFIGURATION'),
-        'return_url':cfg.BASE_URL+'/saas/dashboard#billing'})
+        'return_url':auth.base_url()+'/saas/dashboard#billing'})
     return obj['url']
 
 

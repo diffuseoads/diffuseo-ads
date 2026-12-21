@@ -2,6 +2,7 @@
 
 Ce changement ajoute /saas et /saas/dashboard à l’origine existante, derrière un interrupteur
 désactivé par défaut. Ne pas modifier le domaine de production Shopify ni ses callbacks.
+Configurer SAAS_BASE_URL=https://app.diffuseoads.com sans modifier APP_URL (Shopify).
 L'adresse commerciale diffuseoads.com doit conserver son portail et pointer vers
 https://app.diffuseoads.com/saas lorsqu'il sera prêt.
 

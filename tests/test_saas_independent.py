@@ -135,6 +135,19 @@ class IndependentSaasTests(unittest.TestCase):
         obj=StripeObject.construct_from({'id':'price_x','recurring':{'interval':'month'}},'fake')
         self.assertEqual(stripe.as_dict(obj)['recurring']['interval'],'month')
 
+    def test_distinct_canonical_saas_origin(self):
+        with patch.dict(os.environ, {'SAAS_BASE_URL':'https://saas.example.com'}):
+            self.assertTrue(auth.enabled())
+            self.assertEqual(auth.base_url(),'https://saas.example.com')
+            self.assertFalse(auth.same_origin(SimpleNamespace(headers={'Origin':cfg.BASE_URL})))
+            self.assertTrue(auth.same_origin(SimpleNamespace(headers={'Origin':auth.base_url()})))
+            with patch.object(auth,'urlopen') as send:
+                send.return_value.__enter__.return_value.status=201
+                auth.send_link('a@example.com','abc')
+                self.assertIn(b'https://saas.example.com/saas#abc',send.call_args.args[0].data)
+        with patch.dict(os.environ, {'SAAS_BASE_URL':'https://saas.example.com/path'}):
+            self.assertFalse(auth.enabled())
+
     def test_cookie_write_cannot_be_cross_origin(self):
         _,_,a,h=self.create('a@example.com')
         h.headers['Origin']='https://evil.example.com'
