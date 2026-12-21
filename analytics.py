@@ -999,7 +999,7 @@ def route(handler, method):
         if not billing.limits(shop)['alerts'] and isinstance(data.get('trend'), dict):
             data['trend']['alert'] = {'active': False, 'reason': 'plan', 'upgrade': 'starter'}
         data['theme_editor'] = (f'https://{shop}/admin/themes/current/editor?context=apps&activateAppId='
-                                f'{cfg.SHOPIFY_API_KEY}/diffuseo-embed') if shop != 'local' and cfg.SHOPIFY_API_KEY else None
+                                f'{cfg.SHOPIFY_API_KEY}/diffuseo-embed') if cfg.SHOP_HOST.fullmatch(shop) and cfg.SHOPIFY_API_KEY else None
         if install:
             data['install'] = {'ok': install[0], 'message': install[1]}
         handler.reply(200, json.dumps(data, ensure_ascii=False).encode(), 'application/json')

@@ -17,6 +17,7 @@ import woo_catalog
 from connectors import route as connector_route, start_background_refresh
 from standalone_auth import route as standalone_auth_route
 import billing
+import saas_routes
 import google_ads
 import meta_ads
 import ai
@@ -68,6 +69,8 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == '/healthz':
             return self.reply(200, b'{"ok":true}', 'application/json')
+        if saas_routes.route(self, 'GET'):
+            return
         if handle_legal(self):
             return
         if path.startswith('/i18n/') and path.endswith('.json'):
@@ -135,6 +138,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_error(405)
 
     def do_DELETE(self):
+        if not saas_routes.strict_cookie_origin(self) or self._locked():
+            return
         if analytics.route(self, 'DELETE'):
             return
         self.error_json(404, 'Route inconnue.')
@@ -154,6 +159,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.reply(status, json.dumps({'error': message}).encode(), 'application/json')
 
     def do_POST(self):
+        if saas_routes.route(self, 'POST') or not saas_routes.strict_cookie_origin(self):
+            return
         if analytics.handle_collect(self):
             return
         if handle_privacy(self):

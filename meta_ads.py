@@ -376,6 +376,10 @@ def route(handler, method):
     if not shop:
         handler.error_json(401, 'Session Shopify invalide ou expirée.')
         return True
+    from saas_auth import is_tenant
+    if is_tenant(shop) and method == 'POST' and path.endswith('/activate'):
+        handler.error_json(403, 'Activez la campagne dans le gestionnaire officiel de votre régie.')
+        return True
     if cfg.shopify_export_only(shop) or cfg.google_review_shop(shop):
         handler.error_json(404, 'Cette régie est indisponible pour cette boutique.')
         return True

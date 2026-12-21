@@ -12,6 +12,8 @@ from urllib.parse import quote, urlsplit
 
 import app_config as cfg
 import store
+import saas_auth
+import saas_stripe
 
 CURRENCY = 'USD'
 TRIAL_DAYS = 0  # aucun essai attaché à un abonnement payant Shopify
@@ -91,7 +93,7 @@ def default_plan(shop):
 
 def current(shop):
     """Forfait en cache (aucun appel réseau). Utilisé pour appliquer les limites."""
-    row = store.get_billing(shop)
+    row = saas_stripe.current(shop) if saas_auth.is_tenant(shop) else store.get_billing(shop)
     if not row or row['plan'] not in PLANS or row['status'] not in ('ACTIVE', 'DEMO'):
         plan = default_plan(shop)
         return {'plan': plan, 'interval': 'monthly' if plan != 'free' else None, 'status': 'NONE' if not row else row['status'],
@@ -101,6 +103,10 @@ def current(shop):
 
 def free_access(shop, now=None):
     now = time.time() if now is None else now
+    if saas_auth.is_tenant(shop):
+        account = saas_auth.row_for(shop)
+        if not account or account['risk_hold']:
+            return {'days': FREE_ACCESS_DAYS, 'ends_at': None, 'active': False, 'available': False}
     started = store.free_access_started(shop)
     ends = started + FREE_ACCESS_DAYS * 86400 if started is not None else None
     return {'days': FREE_ACCESS_DAYS, 'ends_at': ends, 'active': ends is not None and now < ends,
@@ -121,6 +127,11 @@ def gate(handler, shop, id_token=None):
     path = urlsplit(handler.path).path
     if not path.startswith(GATE_PREFIXES) or not shop:
         return False
+    if saas_auth.is_tenant(shop):
+        try:
+            ensure_synced(shop)
+        except Exception:
+            pass
     if not subscribed(shop):
         try:  # le webhook peut ne pas être encore arrivé : on interroge Shopify une fois
             ensure_synced(shop, id_token)
@@ -221,6 +232,11 @@ def sync(shop, id_token=None, now=None):
 
 def ensure_synced(shop, id_token=None, force=False, now=None):
     now = time.time() if now is None else now
+    if saas_auth.is_tenant(shop):
+        row = store.get_billing(shop)
+        if force or not row or now - (row['synced_at'] or 0) > SYNC_EVERY:
+            saas_stripe.sync(shop)
+        return current(shop)
     if _local_shop(shop):
         return current(shop)
     row = store.get_billing(shop)
@@ -312,6 +328,18 @@ def plan_features(plan, export_only):
     return [feature for feature in features if not feature.endswith(('régie publicitaire', 'régies publicitaires'))]
 
 
+def saas_features(plan):
+    conf = PLANS[plan]
+    features = ['Création et export manuel des annonces', f"Jusqu’à {conf['providers']} régies connectées selon autorisations"]
+    if plan in ('starter','pro','business'):
+        features.append('Assistant IA : '+{'starter':'30','pro':'300','business':'1 500'}[plan]+' requêtes par mois')
+    if conf['voice']:
+        features.append('Vidéos avec voix off')
+    if conf['priority_support']:
+        features.append('Support prioritaire sous 24 h')
+    return features
+
+
 def payload(shop, now=None):
     now = time.time() if now is None else now
     state = current(shop)
@@ -319,7 +347,7 @@ def payload(shop, now=None):
     for key in ORDER:
         conf = PLANS[key]
         plans.append({'id': key, 'name': conf['name'], 'monthly': conf['monthly'], 'annual': annual_price(key),
-                      'annual_monthly': round(annual_price(key) / 12, 2), 'features': plan_features(key, cfg.shopify_export_only(shop)),
+                      'annual_monthly': round(annual_price(key) / 12, 2), 'features': saas_features(key) if saas_auth.is_tenant(shop) else plan_features(key, cfg.shopify_export_only(shop)),
                       'history_days': conf['history_days'], 'providers': conf['providers'],
                       'alerts': conf['alerts'], 'voice': conf['voice'], 'export': conf['export']})
     trial_ends = state.get('trial_ends')
@@ -392,7 +420,12 @@ def route(handler, method):
             if plan not in PLANS or (plan != 'free' and interval not in INTERVALS):
                 handler.error_json(400, 'Forfait inconnu.')
                 return True
-            result = subscribe(shop, plan, interval, id_token)
+            if saas_auth.is_tenant(shop):
+                if plan == 'free':
+                    raise ValueError('Utilisez le portail client pour gérer votre abonnement.')
+                result = {'confirmation_url': saas_stripe.checkout(shop, plan, interval)}
+            else:
+                result = subscribe(shop, plan, interval, id_token)
             result['billing'] = payload(shop)
             handler.reply(200, json.dumps(result, ensure_ascii=False).encode(), 'application/json')
             return True
@@ -400,7 +433,12 @@ def route(handler, method):
         handler.error_json(401, str(error))
         return True
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
-        handler.error_json(502, 'Facturation Shopify indisponible. Réessayez dans un instant.')
+        handler.error_json(502, 'Facturation indisponible. Réessayez dans un instant.')
+        return True
+    except Exception:
+        if not saas_auth.is_tenant(shop):
+            raise
+        handler.error_json(503, 'Facturation Stripe temporairement indisponible.')
         return True
     handler.error_json(404, 'Route inconnue.')
     return True

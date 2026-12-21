@@ -77,6 +77,7 @@ body[data-shopify-embedded=true] #connectHelp{display:none}
 #metaList{display:grid;gap:12px}#metaList .adCard{padding:16px}#metaList h3{margin:0 0 4px;font-size:16px}#metaList .actions{margin-top:12px;align-items:center}#metaList .actions a{color:#17499c}#metaPublish h3{margin:22px 0 8px}
 .legalLinks{text-align:center;padding:18px 20px 28px;font-size:13px;color:#5b6475}.legalLinks a{color:#1d4ed8}
 .connBoard{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.connBoard span{border:1px solid #d5dce8;border-radius:999px;padding:4px 12px;font-size:14px;background:#fff}.connBoard span[data-tone=ok]{border-color:#2e8b57;color:#1b5e3a}.connBoard span[data-tone=warn]{border-color:#c07a00;color:#7a4b00}.connBoard span[data-tone=err]{border-color:#b3261e;color:#8c1d18}#permDialog{max-width:min(520px,92vw);border:1px solid #d5dce8;border-radius:12px;padding:20px}#permDialog::backdrop{background:rgba(20,28,45,.45)}#permDialog section{margin:10px 0}#permDialog h4{margin:0 0 4px}#permDialog ul{margin:0;padding-left:20px}:lang(zh){font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-wrap:anywhere}
+body[data-saas=true] #roleField,body[data-saas=true] #renewField,body[data-saas=true] #demoNotice,body[data-saas=true] #launch,body[data-saas=true] #pause,body[data-saas=true] #campaignReport,body[data-saas=true] #audience,body[data-saas=true] a[href='#campaignReport'],body[data-saas=true] a[href='#audience']{display:none!important}
 body.locked main section:not(#billing),body.locked aside,body.locked .hero,body.locked #shopifyReviewNotice,body.locked #googleReviewNotice,body.locked #exportOnlyNotice{display:none!important}
 .pctCell{white-space:nowrap}.pctCell input{width:64px}.chLogo{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;color:#fff;font:700 14px system-ui;margin-right:9px;vertical-align:middle}.bigCta{font-size:17px;padding:14px 22px;min-width:180px}.connCard .bigCta{width:100%}.connCard.ready{border-color:#2457d6}.permLine{color:#53627a;font-size:12.5px}a.bigCta{display:block;text-align:center;background:#193f93;color:#fff;text-decoration:none;border-radius:8px;font-weight:600}a.bigCta:hover{background:#143780}
 
@@ -432,6 +433,7 @@ async function apiFetch(path,options={}){
   if(options.body&&!headers.has('Content-Type'))headers.set('Content-Type','application/json');
   const request=()=>fetch(path,{...options,headers,cache:'no-store',signal:AbortSignal.timeout(15000)});
   let response=await request();
+  if(response.status===401&&document.body.dataset.saas==='true'){location.replace('/saas');return response;}
   if(response.status===401&&document.body.dataset.shopifyEmbedded==='true'&&(!options.method||options.method==='GET')){
     headers.set('Authorization','Bearer '+await window.shopify.idToken());
     response=await request();
@@ -567,7 +569,7 @@ function renderConnections(){
   else if(!connectionState.exportOnly)refreshMetaConnection();
 }
 let checkingConnections=false;
-const standaloneAuthState={authenticated:false,configured:false,pending:[],intent:'connections',lastFocus:null};
+const standaloneAuthState={authenticated:document.body.dataset.saas==='true',configured:document.body.dataset.saas==='true',pending:[],intent:'connections',lastFocus:null};
 function closeStandaloneAuth(){
   const panel=byId('standaloneAuthPanel');
   panel.hidden=true;panel.style.display='none';
@@ -577,6 +579,7 @@ function closeStandaloneAuth(){
   standaloneAuthState.lastFocus?.focus?.();
 }
 function openStandaloneAuth(ids,intent='connections'){
+  if(document.body.dataset.saas==='true'){location.href='/saas';return;}
   if(document.body.dataset.shopifyEmbedded==='true'){
     setConnectionSummary('Ouvrez Diffuséo Ads depuis Shopify Admin.');
     return;
@@ -610,6 +613,7 @@ byId('standaloneAuthPanel').addEventListener('keydown',event=>{
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
 });
 async function refreshStandaloneAuth(){
+  if(document.body.dataset.saas==='true'){standaloneAuthState.authenticated=true;return;}
   if(document.body.dataset.shopifyEmbedded==='true')return;
   try{
     const response=await fetch('/api/standalone/status',{cache:'no-store',credentials:'same-origin'});
@@ -1079,7 +1083,7 @@ function campaignDraft(){
   if(exportProblem(plan()))return null;
   const telegramDestination=telegramDestinationUrl();
   return {
-    version:1, mode:connectionState.exportOnly?'manual_export':'demo', currency:'EUR', objective, budgetCents, target:readTarget(),
+    version:1, mode:connectionState.exportOnly||(typeof independentSaas!=='undefined'&&independentSaas)?'manual_export':'demo', currency:'EUR', objective, budgetCents, target:readTarget(),
     destination:{type:draft.product.type,url:draft.product.url},
     allocations:plan().map(([channel,cents])=>({channel,cents})),
     ads:selected().map(channel=>({
@@ -1702,6 +1706,21 @@ function renderReport(){
 setInterval(tickReport,5000);
 
 const embeddedShopify=document.body.dataset.shopifyEmbedded==='true';
+const independentSaas=document.body.dataset.saas==='true';
+if(independentSaas){
+  const header=document.querySelector('header');
+  const account=document.createElement('a');account.href='#billing';account.className='headerLink';account.textContent='Abonnement';
+  const logout=document.createElement('button');logout.type='button';logout.className='secondary';logout.textContent='Déconnexion';
+  logout.onclick=async()=>{const r=await apiFetch('/api/saas/logout',{method:'POST',body:'{}'});if(r.ok)location.replace('/saas');};
+  header.append(account,logout);
+  const portal=document.createElement('button');portal.type='button';portal.className='secondary';portal.textContent='Gérer mon abonnement Stripe';
+  portal.onclick=async()=>{try{const r=await apiFetch('/api/saas/portal',{method:'POST',body:'{}'});const d=await r.json();if(!r.ok)throw Error(d.error);location.href=d.url;}catch(e){byId('billingStatus').textContent=e.message;}};
+  byId('billing').append(portal);
+  byId('billing').querySelector('.audHead small').textContent='Paiement Stripe. Les dépenses publicitaires sont réglées directement aux régies.';
+  const quick=document.querySelector('a[href="#billing"].premiumQuickCard small');if(quick)quick.textContent='Forfait et paiement Stripe';
+  byId('destinationType').value='site';showDestinationType(true);
+  byId('standaloneNotice').textContent='Espace indépendant : création, export et connexions publicitaires selon les autorisations. Le suivi des visites du site nécessite une intégration de mesure non incluse à ce stade.';
+}
 if(!embeddedShopify){
   byId('standaloneNotice').hidden=false;
   byId('destinationType').querySelector('[value="woocommerce"]').hidden=false;
@@ -2610,7 +2629,7 @@ byId('audAlert').addEventListener('click',event=>{
 });
 
 // ---- Forfait et facturation Shopify ----
-const billing={data:null,interval:'monthly',busy:false,preview:false};
+const billing={data:null,interval:'monthly',busy:false,preview:false,initialized:false};
 const planName=id=>localized((billing.data?.plans||[]).find(p=>p.id===id)?.name||id);
 function planLink(){
   const link=document.createElement('a');link.href='#billing';link.className='adLogin';link.textContent=localized('Voir les forfaits');return link;
@@ -2643,6 +2662,7 @@ async function loadBilling(refresh){
     const response=await apiFetch('/api/billing'+(refresh?'?refresh=1':''));
     const data=await response.json();
     if(response.status===401){
+      if(independentSaas){location.replace('/saas');return;}
       await showPublicBillingPlans();
       return;
     }
@@ -2653,7 +2673,8 @@ async function loadBilling(refresh){
     if(data.interval)billing.interval=data.interval;
     const locked=data.plan==='free'&&!data.demo&&!data.free_access?.active;
     document.body.classList.toggle('locked',locked);
-    if(wasLocked&&!locked){location.reload();return;}
+    if(wasLocked&&!locked&&(!independentSaas||billing.initialized)){location.reload();return;}
+    billing.initialized=true;
     renderBilling();applyPlan();
     if(locked){byId('billingStatus').textContent=localized('Activez votre accès gratuit s’il est disponible ou choisissez un forfait pour continuer.');byId('billing').scrollIntoView();}
   }catch(error){billingError(error.message);}
@@ -2730,7 +2751,7 @@ async function choosePlan(plan){
     const data=await response.json();
     if(!response.ok)throw new Error(data.error);
     if(data.confirmation_url){
-      byId('billingStatus').textContent=localized('Ouverture de la page de confirmation Shopify…');
+      byId('billingStatus').textContent=independentSaas?'Ouverture du paiement sécurisé Stripe…':localized('Ouverture de la page de confirmation Shopify…');
       if(embeddedShopify)window.open(data.confirmation_url,'_top');else location.href=data.confirmation_url;
       return;
     }

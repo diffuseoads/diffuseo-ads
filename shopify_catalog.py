@@ -162,6 +162,11 @@ def authenticate(handler):
         if shop:
             return shop, token
         return None, None
+    if not auth:
+        from saas_auth import authenticated as saas_authenticated
+        tenant = saas_authenticated(handler)
+        if tenant:
+            return tenant, None
     if not auth and cfg.STANDALONE:
         return LOCAL_SHOP, None
     return None, None
@@ -258,7 +263,7 @@ def handle_catalog(handler):
                       {'Content-Security-Policy': f'frame-ancestors https://{shop} https://admin.shopify.com'})
         return True
     shop, id_token = authenticate(handler)
-    if not shop or shop == LOCAL_SHOP:
+    if not shop or shop == LOCAL_SHOP or not cfg.SHOP_HOST.fullmatch(shop):
         handler.error_json(401, 'Session Shopify invalide ou expirée.')
         return True
     try:
