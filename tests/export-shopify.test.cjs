@@ -17,7 +17,7 @@ function run(channels,shares={},exportOnly=true){
     channelEligibility:()=>true,customShares:shares,readTarget:()=>null,productInput:()=>1,
     draft:{product:{input:1,url:'https://example.test/shop',type:'site'},variants:new Map()},
     generateVariant:()=>({title:'Test'}),importPending:false};
-  vm.runInNewContext(section('const selected=()=>','function row(')+section('function exportProblem','let importPending')+
+  vm.runInNewContext(section('const selected=()=>','function row(')+section('function telegramDestinationUrl','let importPending')+
     section('function splitValid','function canLaunch')+section('const trackingSources=',"byId('exportCampaign').onclick"),ctx);
   return vm.runInNewContext('exportProblem(plan()) || campaignDraft()',ctx);
 }

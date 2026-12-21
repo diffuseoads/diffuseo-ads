@@ -220,4 +220,6 @@ def authenticate_connections(handler):
     if cfg.LOCAL and cfg.STANDALONE:
         from shopify_catalog import LOCAL_SHOP
         return LOCAL_SHOP, None
-    return authenticated(handler), None
+    from saas_auth import authenticated as saas_authenticated
+    tenant = saas_authenticated(handler)
+    return (tenant or authenticated(handler)), None
