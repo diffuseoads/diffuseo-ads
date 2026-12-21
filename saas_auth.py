@@ -19,8 +19,14 @@ SESSION_TTL = 8 * 3600
 LINK_TTL = 15 * 60
 
 
+def base_url():
+    # Keep the canonical SaaS origin independent from Shopify's app URL.
+    return (cfg.env('SAAS_BASE_URL') or cfg.BASE_URL).rstrip('/')
+
+
 def enabled():
-    return cfg.env('SAAS_ENABLED') == '1' and cfg.SECURE
+    origin = base_url()
+    return cfg.env('SAAS_ENABLED') == '1' and cfg.SECURE and cfg.valid_origin(origin) and origin.startswith('https://')
 
 
 def registration_open():
@@ -134,7 +140,7 @@ def rate_allowed(email, ip, now=None):
 def send_link(email, token):
     # Fragment is not sent to web access logs or third parties. The page consumes it
     # only after the recipient explicitly confirms.
-    link = cfg.BASE_URL + '/saas#' + token
+    link = base_url() + '/saas#' + token
     payload = {'sender': {'email': cfg.env('SAAS_SENDER_EMAIL'), 'name': 'Diffuséo Ads'},
                'to': [{'email': email}], 'subject': 'Votre lien de connexion Diffuséo Ads',
                'textContent': 'Ouvrez ce lien pour vous connecter à Diffuséo Ads : ' + link +
@@ -212,4 +218,4 @@ def logout(handler):
 
 
 def same_origin(handler):
-    return handler.headers.get('Origin') == cfg.BASE_URL
+    return handler.headers.get('Origin') == base_url()
