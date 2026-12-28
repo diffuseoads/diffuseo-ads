@@ -281,7 +281,7 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 </div>
 <ul id="targetCountries" aria-label="Pays ciblés"></ul><p><small>Ajoutez un ou plusieurs pays. Région et ville sont disponibles avec un seul pays.</small></p><div id="marketChecks" hidden><h3>Disponibilité par canal</h3><div id="marketRows"></div></div></section>
 <section><h2>Canaux de diffusion</h2><fieldset id="channels"><legend>Cochez les canaux souhaités</legend></fieldset></section>
-<section id="preview" hidden><h2>Aperçu des annonces</h2><p id="objectiveSummary" class="notice"></p><p id="targetSummary" class="notice" hidden></p><p><button type="button" id="exportCampaign">Exporter le brouillon</button><button type="button" id="fixTelegram" hidden>Modifier Telegram</button><span id="exportStatus" role="status" aria-live="polite" hidden></span></p><label>Canal<select id="variant"></select></label><div id="overview" hidden></div><div id="channelFields"><label>Titre<input id="title"></label><label>Texte publicitaire<textarea id="copy"></textarea></label><label>Description<textarea id="description"></textarea></label><p id="destination"></p><div id="telegramFields" hidden><label>Lien du canal ou du bot Telegram<input id="telegramUrl" aria-describedby="telegramCounter" type="url" placeholder="https://t.me/votre_canal"></label><p id="telegramCounter" role="status"></p><a href="https://ads.telegram.org/" target="_blank" rel="noopener noreferrer">Ouvrir Telegram Ads ↗</a></div></div><div id="videoBox" hidden><label>Durée de la vidéo<select id="duration"><option value="21">21 secondes</option><option value="30">30 secondes</option></select></label>
+<section id="preview" hidden><h2>Aperçu des annonces</h2><p id="objectiveSummary" class="notice"></p><p id="targetSummary" class="notice" hidden></p><p><button type="button" id="exportCampaign">Exporter le brouillon</button><button type="button" id="fixTelegram" hidden>Modifier Telegram</button><span id="exportStatus" role="status" aria-live="polite" hidden></span></p><div id="exportJsonPanel" hidden><label>Aperçu du JSON exporté<textarea id="exportJsonPreview" rows="12" readonly spellcheck="false"></textarea></label><p><a id="downloadExportJson" download="diffuseo-campagne.json">Télécharger le fichier JSON</a></p></div><label>Canal<select id="variant"></select></label><div id="overview" hidden></div><div id="channelFields"><label>Titre<input id="title"></label><label>Texte publicitaire<textarea id="copy"></textarea></label><label>Description<textarea id="description"></textarea></label><p id="destination"></p><div id="telegramFields" hidden><label>Lien du canal ou du bot Telegram<input id="telegramUrl" aria-describedby="telegramCounter" type="url" placeholder="https://t.me/votre_canal"></label><p id="telegramCounter" role="status"></p><a href="https://ads.telegram.org/" target="_blank" rel="noopener noreferrer">Ouvrir Telegram Ads ↗</a></div></div><div id="videoBox" hidden><label>Durée de la vidéo<select id="duration"><option value="21">21 secondes</option><option value="30">30 secondes</option></select></label>
 <label>Texte de la voix off<textarea id="narration" maxlength="450"></textarea></label>
 <label><input type="checkbox" id="voicePreview" checked> Activer la voix off</label><p class="planNote" id="voicePlanNote"></p>
 <button type="button" id="makeVideo">Générer la vidéo</button> <a id="downloadClip" hidden>Télécharger le clip</a><p id="videoStatus" role="status"></p><video id="video" controls playsinline hidden></video></div></section>
@@ -1006,7 +1006,15 @@ function canLaunch(){
     splitValid()&&
     (byId('role').value==='Boutiquier'||draft.status!=='submitted');
 }
+let exportObjectUrl=null;
+function clearExportJson(){
+  if(exportObjectUrl){URL.revokeObjectURL(exportObjectUrl);exportObjectUrl=null;}
+  byId('exportJsonPanel').hidden=true;
+  byId('exportJsonPreview').value='';
+  byId('downloadExportJson').removeAttribute('href');
+}
 function updateExport(current=plan()){
+  clearExportJson();
   const problem=exportProblem(current);
   const feedback=byId('exportStatus');
   byId('fixTelegram').hidden=!problem||connectionState.exportOnly||!selected().includes(telegram);
@@ -1096,15 +1104,17 @@ byId('exportCampaign').onclick=()=>{
   if(importPending||exportProblem(plan())){update();return;}
   const data=campaignDraft();
   if(!data)return;
-  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-  const link=document.createElement('a');
-  link.href=url;link.download='diffuseo-campagne.json';link.click();
-  {
-    const status=byId('exportStatus');
-    status.hidden=false;
-    status.textContent=localized('Téléchargement JSON demandé. Aucune annonce publiée. Reprenez les éléments du fichier dans votre gestionnaire publicitaire.');
-  }
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  clearExportJson();
+  const json=JSON.stringify(data,null,2);
+  exportObjectUrl=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  const link=byId('downloadExportJson');
+  link.href=exportObjectUrl;
+  byId('exportJsonPreview').value=json;
+  byId('exportJsonPanel').hidden=false;
+  const status=byId('exportStatus');
+  status.hidden=false;
+  status.textContent=localized('Brouillon JSON prêt. Aucune annonce publiée. Vérifiez le contenu et téléchargez le fichier.');
+  link.click();
 };
 function showVariant(){
   const channel=byId('variant').value;
@@ -1162,7 +1172,7 @@ function refreshVariants(){
   showVariant();
 }
 for(const field of ['title','copy','description']) byId(field).oninput=event=>{
-  if(draft.active) draft.variants.get(draft.active)[field]=event.target.value;
+  if(draft.active){draft.variants.get(draft.active)[field]=event.target.value;clearExportJson();byId('exportStatus').hidden=true;}
   if(draft.active===telegram){updateTelegram();updateExport()}
 };
 function updateTelegram(){
@@ -1550,6 +1560,9 @@ function lookup(key){
 }
 const languageLoads={};
 Object.assign(translations,{
+  'Aperçu du JSON exporté':{en:'Exported JSON preview',it:'Anteprima JSON esportato',de:'Vorschau der exportierten JSON-Datei',pt:'Pré-visualização do JSON exportado',ru:'Предпросмотр экспортированного JSON',zh:'导出的 JSON 预览',zht:'匯出的 JSON 預覽'},
+  'Télécharger le fichier JSON':{en:'Download JSON file',it:'Scarica il file JSON',de:'JSON-Datei herunterladen',pt:'Transferir ficheiro JSON',ru:'Скачать файл JSON',zh:'下载 JSON 文件',zht:'下載 JSON 檔案'},
+  'Brouillon JSON prêt. Aucune annonce publiée. Vérifiez le contenu et téléchargez le fichier.':{en:'JSON draft ready. No ads published. Review the content and download the file.',it:'Bozza JSON pronta. Nessun annuncio pubblicato. Verifica e scarica il file.',de:'JSON-Entwurf bereit. Keine Anzeigen veröffentlicht. Inhalt prüfen und Datei herunterladen.',pt:'Rascunho JSON pronto. Nenhum anúncio publicado. Reveja o conteúdo e transfira o ficheiro.',ru:'Черновик JSON готов. Объявления не опубликованы. Проверьте содержимое и скачайте файл.',zh:'JSON 草稿已准备好。未发布广告。请检查内容并下载文件。',zht:'JSON 草稿已準備好。未發佈廣告。請檢查內容並下載檔案。'},
   'Sélectionnez Google Search ou TikTok.':{en:'Select Google Search or TikTok.'},
   'Répartissez exactement 100 % du budget.':{en:'Allocate exactly 100% of the budget.'},
   'Vérifiez l’objectif et attribuez un budget positif à chaque canal sélectionné.':{en:'Check the objective and assign a positive budget to every selected channel.'},
