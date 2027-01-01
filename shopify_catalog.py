@@ -15,6 +15,7 @@ from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import app_config as cfg
+import suite_discovery
 import store
 
 logger = logging.getLogger(__name__)
@@ -259,6 +260,8 @@ def handle_catalog(handler):
                             '<script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>', 1)
         export_mode = ' data-shopify-export-only="true"' if cfg.shopify_export_only(shop) else ''
         page = page.replace('<body>', f'<body data-shopify-embedded="true"{export_mode}>', 1)
+        # Global opt-in only after written Shopify App Review clearance.
+        page = suite_discovery.render(page, approved=cfg.env('ADS_SUITE_DISCOVERY_SHOPIFY_APPROVED') == '1')
         handler.reply(200, page.encode(), 'text/html; charset=utf-8',
                       {'Content-Security-Policy': f'frame-ancestors https://{shop} https://admin.shopify.com'})
         return True
