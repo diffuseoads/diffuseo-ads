@@ -255,7 +255,7 @@ def validate(body):
     if not isinstance(body, dict):
         raise MetaError('Demande invalide.')
     objective = body.get('objective')
-    if objective not in OBJECTIVES:
+    if not isinstance(objective, str) or objective not in OBJECTIVES:
         raise MetaError('La publication automatique sur Meta est disponible pour l’objectif « Visites du site ».')
     page_id = str(body.get('page_id') or '')
     if not META_ID.fullmatch(page_id):
@@ -290,8 +290,12 @@ def validate(body):
         except (ValueError, TypeError, AttributeError, OverflowError):
             raise MetaError('Choisissez une date de début future (5 minutes à 365 jours).') from None
     link = clean_text(body.get('link'), 1000, 'Lien de destination')
-    parsed = urlsplit(link)
-    if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password:
+    try:
+        parsed = urlsplit(link)
+        valid_link = parsed.scheme == 'https' and bool(parsed.hostname) and not parsed.username and not parsed.password
+    except ValueError:
+        valid_link = False
+    if not valid_link:
         raise MetaError('Le lien de destination doit être une adresse HTTPS.')
     spec = {
         'objective': objective, 'page_id': page_id, 'cents': cents, 'countries': sorted(set(countries)),
@@ -465,7 +469,7 @@ def _number(value, cast=float):
 
 def insights(shop, campaign_id, period="last_30d", platform=None):
     """Résultats réels (Meta Insights). Les mesures indisponibles valent None, pas 0."""
-    if period not in PERIODS or platform not in (None, *PLACEMENTS):
+    if not isinstance(period, str) or period not in PERIODS or platform not in (None, *PLACEMENTS):
         raise MetaError('Filtre de statistiques invalide.')
     record = store.get_campaign(shop, 'meta', campaign_id)
     if not record:
