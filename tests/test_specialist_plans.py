@@ -28,7 +28,7 @@ class SpecialistPlansTests(unittest.TestCase):
     def setUp(self):
         import billing
         self.billing = billing
-        patcher = patch.dict(os.environ, {'ADS_SPECIALIST_PLANS': '1'})
+        patcher = patch.dict(os.environ, {'ADS_SPECIALIST_PLANS': '1', 'ADS_SPECIALIST_TEST_SHOP': ''})
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -52,6 +52,48 @@ class SpecialistPlansTests(unittest.TestCase):
                 with self.assertRaises(b.PlanUnavailable):
                     b.subscribe(self.SHOP, 'creative_ai', 'monthly')
                 graphql.assert_not_called()
+
+    def test_pilot_catalog_is_strictly_limited_to_named_shop(self):
+        b = self.billing
+        with patch.dict(os.environ, {'ADS_SPECIALIST_PLANS': '0', 'ADS_SPECIALIST_TEST_SHOP': self.SHOP}):
+            self.assertEqual(b.offered_plans(self.SHOP), b.ORDER + b.SPECIALIST_PLANS)
+            self.assertEqual(b.offered_plans('other.myshopify.com'), b.ORDER)
+            self.assertEqual([x['id'] for x in b.public_plan_catalog()['plans']], ['starter', 'pro', 'business'])
+            self.assertFalse(b.specialist_enabled(self.SHOP + '.example.com'))
+            with patch.object(b, '_graphql') as graphql:
+                with self.assertRaises(b.PlanUnavailable):
+                    b.subscribe('other.myshopify.com', 'creative_ai', 'monthly')
+                graphql.assert_not_called()
+
+    def test_pilot_forces_test_charge_and_validates_actual_development_shop(self):
+        b = self.billing
+        with patch.dict(os.environ, {'ADS_SPECIALIST_PLANS': '0', 'ADS_SPECIALIST_TEST_SHOP': self.SHOP,
+                                     'SHOPIFY_BILLING_TEST': '0'}):
+            with patch.object(b, '_graphql', return_value={'shop': {'plan': {'partnerDevelopment': True}}}) as graphql:
+                self.assertIs(b.test_charges(self.SHOP), True)
+                self.assertEqual(graphql.call_args.args[1], b.DEV_STORE_QUERY)
+            with patch.object(b, '_graphql', return_value={'shop': {'plan': {'partnerDevelopment': False}}}):
+                with self.assertRaises(b.PlanUnavailable):
+                    b.test_charges(self.SHOP)
+            self.assertFalse(b.test_charges('other.myshopify.com'))
+
+    def test_pilot_creates_test_charge_only_after_development_and_eur_checks(self):
+        b = self.billing
+        def reply(shop, query, variables=None, id_token=None):
+            if query == b.BILLING_CURRENCY_QUERY:
+                return {'shopBillingPreferences': {'currency': 'EUR'}}
+            if query == b.DEV_STORE_QUERY:
+                return {'shop': {'plan': {'partnerDevelopment': True}}}
+            if query == b.CREATE_MUTATION:
+                self.assertIs(variables['test'], True)
+                return {'appSubscriptionCreate': {'userErrors': [], 'confirmationUrl': 'https://admin.shopify.com/store/demo/charges/confirm'}}
+            self.fail('unexpected API call')
+        with patch.dict(os.environ, {'ADS_SPECIALIST_PLANS': '0', 'ADS_SPECIALIST_TEST_SHOP': self.SHOP,
+                                     'SHOPIFY_BILLING_TEST': '0'}), patch.object(b, '_local_shop', return_value=False), \
+                patch.object(b, 'ensure_synced', return_value={'plan': 'free'}), patch.object(b, '_graphql', side_effect=reply) as graphql:
+            for plan in (*b.SPECIALIST_PLANS, 'starter'):
+                self.assertIn('confirmation_url', b.subscribe(self.SHOP, plan, 'monthly'))
+                self.assertIs(graphql.call_args.args[2]['test'], True)
 
     def test_independent_saas_unchanged(self):
         b = self.billing

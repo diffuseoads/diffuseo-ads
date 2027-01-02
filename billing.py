@@ -26,6 +26,7 @@ OLD_PREFIXES = ('Autopilote Ads ',)  # abonnements créés avant le changement d
 ORDER = ('free', 'starter', 'pro', 'business')  # offres historiques, également utilisées par le SaaS
 SPECIALIST_PLANS = ('analytics_pro', 'creative_ai')
 SPECIALIST_FLAG = 'ADS_SPECIALIST_PLANS'
+SPECIALIST_TEST_SHOP = 'ADS_SPECIALIST_TEST_SHOP'
 
 
 PLANS = {
@@ -58,15 +59,21 @@ INTERVALS = {'monthly': 'EVERY_30_DAYS', 'annual': 'ANNUAL'}
 PERIOD_DAYS = {'24h': 1, '7d': 7, '30d': 30, '90d': 90}
 
 
-def specialist_enabled():
-    # Activation explicite sur Diffuséo Ads uniquement, après validation en boutique test.
-    return cfg.env(SPECIALIST_FLAG) == '1'
+def is_specialist_test_shop(shop):
+    # Un seul domaine exact, issu de la session Shopify authentifiée. Aucun wildcard.
+    pilot = cfg.env(SPECIALIST_TEST_SHOP).lower().strip()
+    return bool(pilot and cfg.SHOP_HOST.fullmatch(pilot) and shop == pilot)
+
+
+def specialist_enabled(shop=None):
+    # Catalogue public et production inchangés pendant le pilote.
+    return cfg.env(SPECIALIST_FLAG) == '1' or is_specialist_test_shop(shop)
 
 
 def offered_plans(shop=None, active_plan=None):
     if shop is not None and saas_auth.is_tenant(shop):
         return ORDER
-    return ORDER + tuple(key for key in SPECIALIST_PLANS if specialist_enabled() or key == active_plan)
+    return ORDER + tuple(key for key in SPECIALIST_PLANS if specialist_enabled(shop) or key == active_plan)
 
 
 def plan_currency(plan):
@@ -311,6 +318,13 @@ def test_charges(shop, id_token=None):
     """Charges de test sur les boutiques de développement (obligatoire), réelles ailleurs.
 
     SHOPIFY_BILLING_TEST=1 force le mode test, =0 le désactive."""
+    if is_specialist_test_shop(shop):
+        # Même le retour au forfait historique reste un test. Ne jamais autoriser
+        # une charge réelle sur le pilote, même si SHOPIFY_BILLING_TEST=0.
+        data = _graphql(shop, DEV_STORE_QUERY, id_token=id_token)
+        if ((data.get('shop') or {}).get('plan') or {}).get('partnerDevelopment') is not True:
+            raise PlanUnavailable('La boutique pilote doit être une boutique Shopify de développement.')
+        return True
     forced = cfg.env('SHOPIFY_BILLING_TEST')
     if forced in ('0', '1'):
         return forced == '1'
@@ -330,7 +344,7 @@ def subscribe(shop, plan, interval, id_token=None, now=None):
     if plan not in PLANS or (plan != 'free' and interval not in INTERVALS):
         raise ValueError('Forfait inconnu.')
     if plan in SPECIALIST_PLANS:
-        if saas_auth.is_tenant(shop) or not specialist_enabled():
+        if saas_auth.is_tenant(shop) or not specialist_enabled(shop):
             raise PlanUnavailable('Ce forfait spécialisé n’est pas disponible pour ce compte.')
     if _local_shop(shop):  # démonstration locale : aucun paiement
         store.save_billing(shop, plan, interval if plan != 'free' else None, 'DEMO', None, True,
@@ -418,7 +432,7 @@ def payload(shop, now=None):
     for key in offered_plans(shop, state['plan']):
         conf = PLANS[key]
         plans.append({'id': key, 'name': display_name(key), 'currency': plan_currency(key),
-                      'specialist': key in SPECIALIST_PLANS, 'available': key not in SPECIALIST_PLANS or specialist_enabled(),
+                      'specialist': key in SPECIALIST_PLANS, 'available': key not in SPECIALIST_PLANS or specialist_enabled(shop),
                       'monthly': conf['monthly'], 'annual': annual_price(key),
                       'annual_monthly': round(annual_price(key) / 12, 2), 'features': saas_features(key) if saas_auth.is_tenant(shop) else plan_features(key, cfg.shopify_export_only(shop)),
                       'history_days': conf['history_days'], 'providers': conf['providers'],
@@ -494,7 +508,7 @@ def route(handler, method):
             if plan not in PLANS or (plan != 'free' and interval not in INTERVALS):
                 handler.error_json(400, 'Forfait inconnu.')
                 return True
-            if plan in SPECIALIST_PLANS and (saas_auth.is_tenant(shop) or not specialist_enabled()):
+            if plan in SPECIALIST_PLANS and (saas_auth.is_tenant(shop) or not specialist_enabled(shop)):
                 raise PlanUnavailable('Ce forfait spécialisé n’est pas disponible pour ce compte.')
             if saas_auth.is_tenant(shop):
                 if plan == 'free':
