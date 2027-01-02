@@ -78,6 +78,11 @@ body[data-shopify-embedded=true] #connectHelp{display:none}
 .legalLinks{text-align:center;padding:18px 20px 28px;font-size:13px;color:#5b6475}.legalLinks a{color:#1d4ed8}
 .connBoard{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.connBoard span{border:1px solid #d5dce8;border-radius:999px;padding:4px 12px;font-size:14px;background:#fff}.connBoard span[data-tone=ok]{border-color:#2e8b57;color:#1b5e3a}.connBoard span[data-tone=warn]{border-color:#c07a00;color:#7a4b00}.connBoard span[data-tone=err]{border-color:#b3261e;color:#8c1d18}#permDialog{max-width:min(520px,92vw);border:1px solid #d5dce8;border-radius:12px;padding:20px}#permDialog::backdrop{background:rgba(20,28,45,.45)}#permDialog section{margin:10px 0}#permDialog h4{margin:0 0 4px}#permDialog ul{margin:0;padding-left:20px}:lang(zh){font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-wrap:anywhere}
 body[data-saas=true] #roleField,body[data-saas=true] #renewField,body[data-saas=true] #demoNotice,body[data-saas=true] #launch,body[data-saas=true] #pause,body[data-saas=true] #campaignReport,body[data-saas=true] #audience,body[data-saas=true] a[href='#campaignReport'],body[data-saas=true] a[href='#audience']{display:none!important}
+/* Les offres spécialisées ont un espace de travail adapté ; les droits sont aussi contrôlés au serveur. */
+body[data-specialist-plan="analytics_pro"] main>.grid,body[data-specialist-plan="analytics_pro"] #workspace,body[data-specialist-plan="analytics_pro"] .hero,body[data-specialist-plan="analytics_pro"] #standaloneNotice,body[data-specialist-plan="analytics_pro"] #connections,body[data-specialist-plan="analytics_pro"] #aiAssistant,body[data-specialist-plan="analytics_pro"] #campaignReport,body[data-specialist-plan="analytics_pro"] #metaCampaigns,body[data-specialist-plan="analytics_pro"] #googleCampaigns,body[data-specialist-plan="analytics_pro"] .premiumNavLink:not([data-nav="audience"]):not([data-nav="billing"]),body[data-specialist-plan="analytics_pro"] header .headerLink:not([href="#audience"]):not([href="#billing"]),body[data-specialist-plan="analytics_pro"] .premiumSidebarBottom{display:none!important}
+body[data-specialist-plan="creative_ai"] #audience,body[data-specialist-plan="creative_ai"] #connections,body[data-specialist-plan="creative_ai"] #campaignReport,body[data-specialist-plan="creative_ai"] #googleCampaigns,body[data-specialist-plan="creative_ai"] #metaCampaigns,body[data-specialist-plan="creative_ai"] #metaPublish,body[data-specialist-plan="creative_ai"] #googlePublish,body[data-specialist-plan="creative_ai"] #launch,body[data-specialist-plan="creative_ai"] #pause,body[data-specialist-plan="creative_ai"] #renewField,body[data-specialist-plan="creative_ai"] #roleField,body[data-specialist-plan="creative_ai"] #demoNotice,body[data-specialist-plan="creative_ai"] a[href="#audience"],body[data-specialist-plan="creative_ai"] a[href="#connections"],body[data-specialist-plan="creative_ai"] a[href="#campaignReport"],body[data-specialist-plan="creative_ai"] a[href="#metaCampaigns"]{display:none!important}
+body[data-specialist-plan] #shopifyReviewNotice,body[data-specialist-plan] #googleReviewNotice{display:none!important}
+.billEligibility{font-size:12px;color:#53627a;margin:0 0 4px}.billCard.specialist{border-color:#a9bcdc}.billCard.specialist h3{line-height:1.35}
 body.locked main section:not(#billing),body.locked aside,body.locked .hero,body.locked #shopifyReviewNotice,body.locked #googleReviewNotice,body.locked #exportOnlyNotice{display:none!important}
 .pctCell{white-space:nowrap}.pctCell input{width:64px}.chLogo{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;color:#fff;font:700 14px system-ui;margin-right:9px;vertical-align:middle}.bigCta{font-size:17px;padding:14px 22px;min-width:180px}.connCard .bigCta{width:100%}.connCard.ready{border-color:#2457d6}.permLine{color:#53627a;font-size:12.5px}a.bigCta{display:block;text-align:center;background:#193f93;color:#fff;text-decoration:none;border-radius:8px;font-weight:600}a.bigCta:hover{background:#143780}
 
@@ -352,7 +357,7 @@ body main #aiAssistant .aiAutoDescription{border:1px solid #e6ddff;background:li
 <p id="billingStatus" class="notice" role="status">Chargement du forfait…</p>
 <div id="freeAccessOffer" hidden></div>
 <div id="billingPlans" class="billGrid"></div>
-<p class="audFoot"><small>Prix en dollars américains, hors taxes. Les souscriptions et résiliations s’effectuent depuis Shopify Admin.</small></p></section></main>
+<p class="audFoot"><small id="billingCurrencyNote">Prix en dollars américains, hors taxes. Les souscriptions et résiliations s’effectuent depuis Shopify Admin.</small></p></section></main>
 <footer class="legalLinks"><a href="/privacy" target="_blank" rel="noopener">Politique de confidentialité</a> · <a href="/support" target="_blank" rel="noopener">Aide et support</a></footer>
 <script id="premiumNavigationScript">
 /* Navigation progressive : ne remplace ni les appels Shopify ni les gestionnaires existants. */
@@ -1572,6 +1577,152 @@ Object.assign(translations,{
   'Version autonome. Préparez et exportez vos annonces depuis votre navigateur. Vous pouvez ensuite les publier dans le gestionnaire de votre régie.':{en:'Standalone version. Prepare and export ads from your browser, then publish them in your ad platform.'},
   'Import WooCommerce indisponible. Vérifiez le lien public ou renseignez le nom du produit et ajoutez vos propres photos.':{en:'WooCommerce import unavailable. Check the public URL or enter the product name and add your own photos.'}
 });
+Object.assign(translations,{
+  "Pays, villes, sources de trafic et appareils": {
+    "en": "Countries, cities, traffic sources and devices",
+    "it": "Paesi, città, fonti di traffico e dispositivi",
+    "de": "Länder, Städte, Trafficquellen und Geräte",
+    "pt": "Países, cidades, fontes de tráfego e dispositivos",
+    "ru": "Страны, города, источники трафика и устройства",
+    "zh": "国家、城市、流量来源和设备",
+    "zht": "國家、城市、流量來源和裝置"
+  },
+  "Pages et produits consultés, achats et conversions": {
+    "en": "Viewed pages and products, purchases and conversions",
+    "it": "Pagine e prodotti visualizzati, acquisti e conversioni",
+    "de": "Aufgerufene Seiten und Produkte, Käufe und Conversions",
+    "pt": "Páginas e produtos visualizados, compras e conversões",
+    "ru": "Просмотренные страницы и товары, покупки и конверсии",
+    "zh": "浏览的页面和商品、购买和转化",
+    "zht": "瀏覽的頁面和商品、購買和轉換"
+  },
+  "Paniers abandonnés et alertes de baisse": {
+    "en": "Abandoned carts and visitor drop alerts",
+    "it": "Carrelli abbandonati e avvisi di calo dei visitatori",
+    "de": "Warenkorbabbrüche und Besucherrückgang-Warnungen",
+    "pt": "Carrinhos abandonados e alertas de queda de visitas",
+    "ru": "Брошенные корзины и уведомления о снижении посещений",
+    "zh": "弃购购物车和访客下降提醒",
+    "zht": "棄購購物車和訪客下降提醒"
+  },
+  "Analyse uniquement, sans publication publicitaire": {
+    "en": "Analytics only, no ad publishing",
+    "it": "Solo analisi, senza pubblicazione di annunci",
+    "de": "Nur Analyse, keine Anzeigenveröffentlichung",
+    "pt": "Apenas análise, sem publicação de anúncios",
+    "ru": "Только аналитика, без публикации рекламы",
+    "zh": "仅分析，不发布广告",
+    "zht": "僅分析，不發佈廣告"
+  },
+  "Assistant IA local : 150 requêtes par mois": {
+    "en": "Local rules-based AI assistant: 150 requests/month",
+    "it": "Assistente IA locale: 150 richieste al mese",
+    "de": "Lokaler KI-Assistent: 150 Anfragen/Monat",
+    "pt": "Assistente IA local: 150 pedidos/mês",
+    "ru": "Локальный ИИ-помощник: 150 запросов в месяц",
+    "zh": "本地规则 AI 助手：每月 150 次请求",
+    "zht": "本地規則 AI 助理：每月 150 次請求"
+  },
+  "Génération d’annonces et de textes publicitaires": {
+    "en": "Ad and ad copy generation",
+    "it": "Generazione di annunci e testi pubblicitari",
+    "de": "Anzeigen- und Werbetexterstellung",
+    "pt": "Geração de anúncios e textos publicitários",
+    "ru": "Создание объявлений и рекламных текстов",
+    "zh": "生成广告和广告文案",
+    "zht": "生成廣告和廣告文案"
+  },
+  "Scénarios et vidéos avec voix off": {
+    "en": "Scripts and videos with voice-over",
+    "it": "Sceneggiature e video con voce fuori campo",
+    "de": "Skripte und Videos mit Voiceover",
+    "pt": "Guiões e vídeos com narração",
+    "ru": "Сценарии и видео с озвучкой",
+    "zh": "脚本和带配音的视频",
+    "zht": "腳本和附配音的影片"
+  },
+  "Recommandations de ciblage et de budget": {
+    "en": "Targeting and budget recommendations",
+    "it": "Consigli di targeting e budget",
+    "de": "Targeting- und Budgetempfehlungen",
+    "pt": "Recomendações de segmentação e orçamento",
+    "ru": "Рекомендации по таргетингу и бюджету",
+    "zh": "定向和预算建议",
+    "zht": "目標定位和預算建議"
+  },
+  "Aperçu et export JSON des créations": {
+    "en": "Creative preview and JSON export",
+    "it": "Anteprima creatività ed esportazione JSON",
+    "de": "Vorschau und JSON-Export der Werbemittel",
+    "pt": "Pré-visualização e exportação JSON dos criativos",
+    "ru": "Предпросмотр и JSON-экспорт материалов",
+    "zh": "广告素材预览和 JSON 导出",
+    "zht": "廣告素材預覽和 JSON 匯出"
+  },
+  "Création uniquement, sans publication publicitaire": {
+    "en": "Creation only, no ad publishing",
+    "it": "Solo creazione, senza pubblicazione di annunci",
+    "de": "Nur Erstellung, keine Anzeigenveröffentlichung",
+    "pt": "Apenas criação, sem publicação de anúncios",
+    "ru": "Только создание, без публикации рекламы",
+    "zh": "仅制作，不发布广告",
+    "zht": "僅製作，不發佈廣告"
+  },
+  "Boutiques facturées en EUR par Shopify uniquement. Le forfait remplace votre abonnement actuel.": {
+    "en": "For stores billed in EUR by Shopify only. This plan replaces your current subscription.",
+    "it": "Solo negozi fatturati in EUR da Shopify. Questo piano sostituisce l’abbonamento attuale.",
+    "de": "Nur für Shops mit Shopify-Abrechnung in EUR. Der Tarif ersetzt Ihr aktuelles Abo.",
+    "pt": "Apenas lojas faturadas em EUR pela Shopify. Este plano substitui a subscrição atual.",
+    "ru": "Только для магазинов с оплатой Shopify в EUR. Тариф заменяет текущую подписку.",
+    "zh": "仅适用于由 Shopify 以欧元计费的店铺。此套餐将替换当前订阅。",
+    "zht": "僅適用於由 Shopify 以歐元計費的店鋪。此方案將取代目前訂閱。"
+  },
+  "Les prix sont affichés dans leur devise de facturation, hors taxes. Les forfaits spécialisés en EUR nécessitent une boutique facturée en EUR par Shopify.": {
+    "en": "Prices are shown in their billing currency, excluding taxes. EUR specialist plans require a store billed in EUR by Shopify.",
+    "it": "Prezzi nella valuta di fatturazione, tasse escluse. I piani specializzati in EUR richiedono un negozio fatturato in EUR da Shopify.",
+    "de": "Preise in Abrechnungswährung, ohne Steuern. EUR-Spezialtarife benötigen eine Shopify-Abrechnung in EUR.",
+    "pt": "Preços na moeda de faturação, sem impostos. Planos especializados em EUR exigem faturação Shopify em EUR.",
+    "ru": "Цены указаны в валюте оплаты без налогов. Специализированные планы в EUR требуют оплаты Shopify в EUR.",
+    "zh": "价格按计费货币显示，不含税。欧元专项套餐要求 Shopify 以欧元计费。",
+    "zht": "價格按計費幣別顯示，不含稅。歐元專項方案要求 Shopify 以歐元計費。"
+  },
+  "Ce forfait est disponible lorsque Shopify facture votre boutique en EUR.": {
+    "en": "This plan is available when Shopify bills your store in EUR.",
+    "it": "Questo piano è disponibile se Shopify fattura il negozio in EUR.",
+    "de": "Dieser Tarif ist verfügbar, wenn Shopify Ihren Shop in EUR abrechnet.",
+    "pt": "Este plano está disponível quando a Shopify fatura a loja em EUR.",
+    "ru": "Этот тариф доступен при оплате Shopify в EUR.",
+    "zh": "Shopify 以欧元计费时才可使用此套餐。",
+    "zht": "Shopify 以歐元計費時才可使用此方案。"
+  },
+  "Ce forfait spécialisé n’est pas disponible pour ce compte.": {
+    "en": "This specialist plan is not available for this account.",
+    "it": "Questo piano specializzato non è disponibile per l’account.",
+    "de": "Dieser Spezialtarif ist für dieses Konto nicht verfügbar.",
+    "pt": "Este plano especializado não está disponível nesta conta.",
+    "ru": "Этот специализированный тариф недоступен для аккаунта.",
+    "zh": "此账号无法使用此专项套餐。",
+    "zht": "此帳號無法使用此專項方案。"
+  },
+  "Cette fonctionnalité n’est pas incluse dans votre forfait spécialisé. Choisissez un forfait complet pour y accéder.": {
+    "en": "This feature is not included in your specialist plan. Choose a full plan to access it.",
+    "it": "Funzione non inclusa nel piano specializzato. Scegli un piano completo.",
+    "de": "Diese Funktion ist im Spezialtarif nicht enthalten. Wählen Sie einen Volltarif.",
+    "pt": "Função não incluída no plano especializado. Escolha um plano completo.",
+    "ru": "Функция не входит в специализированный тариф. Выберите полный тариф.",
+    "zh": "专项套餐不包含此功能。请选择完整套餐。",
+    "zht": "專項方案不包含此功能。請選擇完整方案。"
+  },
+  "Temporairement indisponible": {
+    "en": "Temporarily unavailable",
+    "it": "Temporaneamente non disponibile",
+    "de": "Vorübergehend nicht verfügbar",
+    "pt": "Temporariamente indisponível",
+    "ru": "Временно недоступно",
+    "zh": "暂时不可用",
+    "zht": "暫時無法使用"
+  }
+});
 function ensureLanguage(code){
   const file=remoteLanguages[code];
   if(!file||extraTranslations[code])return Promise.resolve();
@@ -2647,8 +2798,8 @@ const planName=id=>localized((billing.data?.plans||[]).find(p=>p.id===id)?.name|
 function planLink(){
   const link=document.createElement('a');link.href='#billing';link.className='adLogin';link.textContent=localized('Voir les forfaits');return link;
 }
-function usd(value){
-  return new Intl.NumberFormat(audienceLocale(),{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(value)?0:2,maximumFractionDigits:2}).format(value);
+function money(value,currency='USD'){
+  return new Intl.NumberFormat(audienceLocale(),{style:'currency',currency,minimumFractionDigits:Number.isInteger(value)?0:2,maximumFractionDigits:2}).format(value);
 }
 function billingError(message){byId('billingStatus').textContent=localized(message||'Facturation Shopify indisponible. Réessayez dans un instant.');}
 async function showPublicBillingPlans(){
@@ -2658,7 +2809,7 @@ async function showPublicBillingPlans(){
   const data=await response.json();
   if(!Array.isArray(data.plans)||!data.plans.length)throw new Error('Tarifs indisponibles pour le moment.');
   billing.preview=true;
-  billing.data={plans:data.plans,plan:null,interval:null,legacy_trial:false,free_access:{days:data.free_access_days}};
+  billing.data={plans:data.plans,currency:data.currency,plan:null,interval:null,legacy_trial:false,free_access:{days:data.free_access_days}};
   renderBilling();
   const status=byId('billingStatus');
   status.replaceChildren();
@@ -2735,16 +2886,19 @@ function renderBilling(){
     offer.append(card);
   }
   const annual=billing.interval==='annual';
+  const mixed=data.plans.some(p=>p.currency==='EUR');
+  byId('billingCurrencyNote').textContent=localized(mixed?'Les prix sont affichés dans leur devise de facturation, hors taxes. Les forfaits spécialisés en EUR nécessitent une boutique facturée en EUR par Shopify.':'Prix en dollars américains, hors taxes. Les souscriptions et résiliations s’effectuent depuis Shopify Admin.');
   byId('billingPlans').replaceChildren(...data.plans.filter(plan=>plan.id!=='free').map(plan=>{
     const current=plan.id===data.plan&&(plan.id==='free'||data.interval===billing.interval)&&!data.legacy_trial;
-    const card=audEl('article',{className:'billCard'+(current?' current':'')+(plan.id==='pro'?' popular':'')});
+    const card=audEl('article',{className:'billCard'+(current?' current':'')+(plan.id==='pro'?' popular':'')+(plan.specialist?' specialist':'')});
     if(current)card.append(audEl('span',{className:'billTag',text:localized('Forfait actuel')}));
     else if(plan.id==='pro')card.append(audEl('span',{className:'billTag',text:localized('Le plus choisi')}));
     const amount=plan.monthly?(annual?plan.annual:plan.monthly):0;
     card.append(audEl('h3',{text:localized(plan.name)}),
-      audEl('div',{className:'billPrice'},[audEl('strong',{text:usd(amount)}),plan.monthly?audEl('span',{text:localized(annual?'/ an':'/ mois')}):null]),
-      audEl('p',{className:'billSub',text:plan.monthly&&annual?localized('soit {price} par mois',{price:usd(plan.annual_monthly)}):'\u00a0'}),
+      audEl('div',{className:'billPrice'},[audEl('strong',{text:money(amount,plan.currency||data.currency||'USD')}),plan.monthly?audEl('span',{text:localized(annual?'/ an':'/ mois')}):null]),
+      audEl('p',{className:'billSub',text:plan.monthly&&annual?localized('soit {price} par mois',{price:money(plan.annual_monthly,plan.currency||data.currency||'USD')}):'\u00a0'}),
       audEl('ul',{},plan.features.map(feature=>audEl('li',{text:localized(feature)}))));
+    if(plan.specialist)card.append(audEl('p',{className:'billEligibility',text:localized('Boutiques facturées en EUR par Shopify uniquement. Le forfait remplace votre abonnement actuel.')}));
     let label,secondary=false;
     if(billing.preview)label=localized('Disponible depuis Shopify');
     else if(current)label=localized('Forfait actuel');
@@ -2752,6 +2906,7 @@ function renderBilling(){
     else label=localized('Choisir {plan}',{plan:localized(plan.name)});
     const button=audEl('button',{type:'button',className:secondary?'secondary':'',text:label,'data-plan':plan.id});
     button.disabled=current||billing.busy||billing.preview;
+    if(plan.available===false){button.disabled=true;if(!current)button.textContent=localized('Temporairement indisponible');}
     card.append(button);
     return card;
   }));
@@ -2770,23 +2925,25 @@ async function choosePlan(plan){
     }
     billing.data=data.billing;billing.busy=false;renderBilling();applyPlan();
     byId('billingStatus').textContent=localized('Forfait {plan} activé.',{plan:planName(data.plan)})+' '+billingStatusText(data.billing);
-    loadAudience(true);
+    if(billing.data.limits?.plan!=='creative_ai')loadAudience(true);
+    if(['analytics_pro','creative_ai'].includes(billing.data.limits?.plan))byId(billing.data.limits.plan==='analytics_pro'?'audience':'aiAssistant').scrollIntoView();
   }catch(error){billing.busy=false;renderBilling();billingError(error.message);}
 }
 function applyPlan(){
   const limits=billing.data?.limits;if(!limits)return;
+  if(['analytics_pro','creative_ai'].includes(limits.plan))document.body.dataset.specialistPlan=limits.plan;else delete document.body.dataset.specialistPlan;
   const days={'24h':1,'7d':7,'30d':30,'90d':90};
   const select=byId('audiencePeriod');let changed=false;
   for(const option of select.options){option.disabled=days[option.value]>limits.history_days;}
   if(select.selectedOptions[0]?.disabled){select.value='7d';changed=true;}
-  const next=billing.data.plans.find(p=>p.history_days>limits.history_days);
+  const next=billing.data.plans.find(p=>p.available!==false&&p.history_days>limits.history_days);
   const note=byId('audiencePlanNote');note.replaceChildren();
   if(next){note.append(localized('Historique au-delà de {days} jours inclus à partir du forfait {plan}.',{days:limits.history_days,plan:localized(next.name)})+' ',planLink());}
   byId('audienceExport').disabled=!limits.export;
   byId('audienceExport').title=limits.export?'':localized('L’export CSV est inclus dans le forfait Business.');
   const voice=byId('voicePreview'),voiceNote=byId('voicePlanNote');voiceNote.replaceChildren();
   voice.disabled=!limits.voice;if(!limits.voice){voice.checked=false;voiceNote.append(localized('Voix off incluse à partir du forfait Pro.')+' ',planLink());}
-  if(changed)loadAudience(true);
+  if(changed&&limits.plan!=='creative_ai')loadAudience(true);
 }
 document.querySelector('.billToggle').addEventListener('click',event=>{
   const button=event.target.closest('[data-interval]');if(!button)return;

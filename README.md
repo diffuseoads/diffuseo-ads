@@ -58,3 +58,18 @@ Le module `ai.py` ajoute un assistant marketing : ciblage intelligent, rédactio
 ### Titres, description et vidéo virale depuis un lien produit
 
 Le bouton « Titres, description et vidéo virale » de l’assistant IA lit la fiche à partir du lien du produit (ou du produit choisi), puis propose 5 titres, une description, un scénario de vidéo verticale (accroche, bénéfices, appel à l’action), une voix off et une légende avec hashtags. « Créer la vidéo virale » remplit la voix off et incruste les textes du scénario dans le clip généré dans le navigateur à partir des photos du produit. Route : POST /api/ai/viral (abonnés, comptée dans le quota IA). Sans clé AI_API_KEY, un moteur local à règles est utilisé. Les bénéfices viennent uniquement de la fiche produit.
+
+### Forfaits spécialisés Shopify (activation contrôlée)
+
+Les forfaits existants restent en USD, avec leurs droits et leurs remises inchangés. Deux forfaits indépendants, non cumulables avec un autre abonnement à l’app, peuvent être ouverts avec `ADS_SPECIALIST_PLANS=1` sur le service Diffuséo Ads uniquement :
+
+| Forfait | Mensuel | Annuel (−17 %) | Accès |
+| --- | ---: | ---: | --- |
+| Diffuséo Analytics Pro | 14,99 € | 149,30 € | Audience 90 jours, paniers abandonnés, conversions, alertes et CSV ; sans création/publication d’annonces |
+| Diffuséo Creative IA | 19,99 € | 199,10 € | Assistant local (150 requêtes/mois), textes, ciblage, recommandations de budget, vidéos avec voix off et export JSON ; sans publication ni tableau d’audience |
+
+Le moteur Creative IA reste local (règles existantes) même si une clé IA est configurée pour les anciens forfaits. Aucun abonnement Stripe/SaaS autonome ni autre application n’est modifié. Les offres EUR s’adressent uniquement aux boutiques dont la devise de facturation Shopify est EUR : la devise est contrôlée par `shopBillingPreferences` avant toute demande de souscription. La confirmation Shopify est obligatoire. Le drapeau est désactivé par défaut ; le désactiver masque les nouvelles souscriptions mais ne retire pas les droits des abonnés déjà actifs. Avant ouverture commerciale : tester sur une boutique de développement EUR en mode `SHOPIFY_BILLING_TEST=1`, vérifier approbation/callback/webhook, accès et résiliation, puis valider la fiche tarifaire Shopify et la procédure de revue en cours. Aucun prélèvement réel pendant ces tests.
+
+#### Pilote Shopify sans prélèvement
+
+Laisser `ADS_SPECIALIST_PLANS=0` et renseigner `ADS_SPECIALIST_TEST_SHOP` avec le domaine `myshopify.com` exact de la boutique de développement autorisée. Les nouveaux forfaits ne sont alors présentés qu’à cette boutique authentifiée, pas au catalogue public ni aux autres boutiques. Le serveur vérifie `partnerDevelopment` avant toute création de souscription du pilote et impose `test: true`, y compris si le marchand revient à Starter, Pro ou Business. Le contrôle EUR reste requis pour les deux offres spécialisées. Ne pas ouvrir le pilote sur une boutique de production. Une fois les deux validations test réussies et l’ancien forfait restauré, confirmer la conformité de la fiche tarifaire avant d’ouvrir `ADS_SPECIALIST_PLANS=1`.
