@@ -99,3 +99,23 @@ def route(h, method):
     except Exception:
         # Meta peut réessayer ; ne jamais annoncer un effacement qui a échoué.
         return reply(h,503,{'error':'Traitement temporairement indisponible.'})
+
+
+def complete_oauth(handler, shop, access, refresh, expires):
+    """Exclusivement appelé pour Meta. Les autres fournisseurs gardent leur callback antérieur."""
+    import connectors
+    try:
+        identity = connectors.request_json(f'https://graph.facebook.com/{connectors.param("meta", "version")}/me?fields=id',
+                                           headers={'Authorization': 'Bearer ' + access})
+        owner = owner_digest(identity.get('id'))
+    except (OSError,ValueError,TypeError,KeyError,AttributeError) as error:
+        connectors.log('meta','identité Meta',error)
+        return connectors.render_callback(handler,'meta','jeton',shop)
+    try:
+        accounts = connectors.list_accounts('meta',access)
+    except (OSError,ValueError,TypeError,KeyError) as error:
+        connectors.log('meta','lecture des comptes',error)
+        store.save_connection(shop,'meta',access,refresh,expires,[],status='comptes',meta_owner=owner)
+        return connectors.render_callback(handler,'meta','comptes',shop)
+    store.save_connection(shop,'meta',access,refresh,expires,accounts,meta_owner=owner)
+    return connectors.render_callback(handler,'meta','ok' if accounts else 'vide',shop)
