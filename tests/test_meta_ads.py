@@ -21,6 +21,7 @@ for key, value in {'APP_URL': 'http://127.0.0.1:8765', 'DATA_DIR': tempfile.mkdt
 
 import connectors  # noqa: E402
 import meta_ads  # noqa: E402
+import meta_privacy  # noqa: E402
 import store  # noqa: E402
 
 SHOP = 'meta-test.myshopify.com'
@@ -34,6 +35,14 @@ def fields(data):
 
 def fake_graph(url, data=None, headers=None, method=None):
     path = urlsplit(url).path
+    if path.endswith('/advideos'):
+        assert method=='POST' and headers['Content-Type'].startswith('multipart/form-data; boundary=')
+        assert b'name="source"; filename="creative.mp4"' in data and b'ftyp' in data
+        GRAPH.append((method,path,{},headers))
+        return {'id':'987654'}
+    if path.endswith('/987654'):
+        GRAPH.append((method or 'GET',path,{},headers))
+        return {'id':'987654','status':{'video_status':FAIL.get('video_status','ready')}}
     sent = fields(data)
     GRAPH.append((method or 'GET', path, sent, headers or {}))
     assert headers['Authorization'] == 'Bearer meta-token'
@@ -100,7 +109,32 @@ class MetaAdsTests(unittest.TestCase):
         GRAPH.clear()
         FAIL.clear()
         store.save_connection(SHOP, 'meta', 'meta-token', None, time.time() + 50 * 86400,
-                              [{'id': 'act_77', 'name': 'Boutique', 'currency': 'EUR'}])
+                              [{'id': 'act_77', 'name': 'Boutique', 'currency': 'EUR'}], meta_owner=meta_privacy.owner_digest('555'))
+
+    def test_video_upload_gated_and_ready_campaign(self):
+        clip='data:video/mp4;base64,'+base64.b64encode(b'\x00\x00\x00\x18ftypisom'+b'\x00'*32).decode()
+        with patch.dict(os.environ,{'META_VIDEO_ENABLED':'0'}),self.assertRaises(meta_ads.MetaError):
+            meta_ads.upload_video(SHOP,clip)
+        self.assertFalse(any(m=='POST' for m,*_ in GRAPH))
+        with patch.dict(os.environ,{'META_VIDEO_ENABLED':'1'}):
+            self.assertEqual(meta_ads.upload_video(SHOP,clip),{'video_id':'987654'})
+            FAIL['video_status']='processing'
+            self.assertEqual(meta_ads.video_status(SHOP,'987654'),'processing')
+            with self.assertRaises(meta_ads.MetaError):meta_ads.create_campaign(SHOP,body(video_id='987654'))
+            self.assertFalse(any(p.endswith('/campaigns') for _,p,*_ in GRAPH))
+            FAIL['video_status']='ready'
+            record=meta_ads.create_campaign(SHOP,body(video_id='987654'))
+            self.assertEqual(record['status'],'PAUSED');self.assertEqual(record['video_id'],'987654')
+            story=next(json.loads(sent['object_story_spec']) for m,p,sent,_ in GRAPH if p.endswith('/adcreatives'))
+            self.assertEqual(story['video_data']['video_id'],'987654');self.assertEqual(story['video_data']['image_hash'],'HASH1')
+            self.assertNotIn('link_data',story)
+
+    def test_video_wrong_shop_wrong_account_or_file(self):
+        with patch.dict(os.environ,{'META_VIDEO_ENABLED':'1'}):
+            with self.assertRaises(meta_ads.MetaError):meta_ads.upload_video(SHOP,'not a valid MP4')
+            with self.assertRaises(meta_ads.MetaError):meta_ads.video_status(SHOP,'999999')
+            with self.assertRaises(meta_ads.MetaError):meta_ads.create_campaign(SHOP,body(video_id='999999'))
+            self.assertFalse(any(m=='POST' for m,*_ in GRAPH))
 
     def test_01_scope_permet_la_creation(self):
         scope = connectors.PROVIDERS['meta']['scope'].split(',')
