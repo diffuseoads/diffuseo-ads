@@ -346,6 +346,9 @@ def valid_token(shop, provider):
         connection = store.get_connection(shop, provider)
         if not connection or not connection['access_token']:
             return None
+        if provider == 'meta' and not connection.get('meta_owner'):
+            store.set_status(shop, provider, 'reconnexion')
+            return None
         if needs_refresh(provider, connection):
             try:
                 access, refresh, expires = refresh_tokens(provider, connection)
@@ -436,6 +439,8 @@ def status_payload(shop):
     for provider in shop_providers(shop):
         spec = PROVIDERS[provider]
         connection = None if export_only else store.get_connection(shop, provider)
+        if provider == 'meta' and connection and not connection.get('meta_owner'):
+            connection = {**connection, 'access_token': None, 'selected': None, 'accounts': [], 'status': 'reconnexion'}
         last = (None, 0) if export_only else _last_results.get((shop, provider), (None, 0))
         check = (None, 0) if export_only else _last_checks.get((shop, provider), (None, 0))
         rows.append({
@@ -535,6 +540,9 @@ def handle_callback(handler, provider):
     except (OSError, ValueError, KeyError, TypeError) as error:
         log(provider, 'échange du jeton', error)
         return render_callback(handler, provider, 'jeton', shop)
+    if provider == 'meta':
+        from meta_privacy import complete_oauth
+        return complete_oauth(handler, shop, access, refresh, expires)
     try:
         accounts = list_accounts(provider, access)
     except (OSError, ValueError, KeyError, TypeError) as error:
