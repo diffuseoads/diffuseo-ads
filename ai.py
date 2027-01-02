@@ -13,6 +13,7 @@ import re
 import threading
 import time
 import urllib.request
+from contextvars import ContextVar
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
@@ -29,7 +30,7 @@ LIMITS = {
 }
 CTAS = {'fr': ['Acheter maintenant', 'Découvrir', 'En profiter', 'Voir la collection'],
         'en': ['Shop now', 'Discover more', 'Get yours', 'See the collection']}
-QUOTA = {'free': 0, 'starter': 30, 'pro': 300, 'business': 1500}  # requêtes IA par mois et par boutique
+QUOTA = {'free': 0, 'starter': 30, 'pro': 300, 'business': 1500, 'creative_ai': 150, 'analytics_pro': 0}  # requêtes IA par mois et par boutique
 MAX_TEXT = 1200
 PER_MINUTE = 12
 _calls, _lock = {}, threading.Lock()
@@ -79,8 +80,11 @@ class AIError(Exception):
 
 # ---- Moteur de langage -----------------------------------------------------------------
 
+_local_only = ContextVar('creative_local_only', default=False)
+
+
 def enabled():
-    return bool(cfg.env('AI_API_KEY'))
+    return not _local_only.get() and bool(cfg.env('AI_API_KEY'))
 
 
 def _endpoint():
@@ -711,7 +715,7 @@ def route(handler, method):
         return True
     plan = billing.limits(shop)['plan']
     if path == '/api/ai/status' and method == 'GET':
-        handler.reply(200, json.dumps({'engine': 'ia' if enabled() else 'local', 'usage': usage(shop, plan), 'plan': plan},
+        handler.reply(200, json.dumps({'engine': 'ia' if plan != 'creative_ai' and enabled() else 'local', 'usage': usage(shop, plan), 'plan': plan},
                                       ensure_ascii=False).encode(), 'application/json')
         return True
     func = ROUTES.get(path)
@@ -724,6 +728,7 @@ def route(handler, method):
         if body is None:
             handler.error_json(400, 'Demande invalide.')
             return True
+    local_token = _local_only.set(plan == 'creative_ai')
     try:
         counter = consume(shop, plan)
         out = func(shop, body) if method == 'POST' else func(shop)
@@ -731,4 +736,6 @@ def route(handler, method):
         handler.reply(200, json.dumps(out, ensure_ascii=False).encode(), 'application/json')
     except AIError as error:
         handler.reply(error.status, json.dumps({'error': str(error), **error.extra}, ensure_ascii=False).encode(), 'application/json')
+    finally:
+        _local_only.reset(local_token)
     return True

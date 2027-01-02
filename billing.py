@@ -8,6 +8,7 @@
 import json
 import math
 import time
+from decimal import Decimal, ROUND_HALF_UP
 from urllib.parse import quote, urlsplit
 
 import app_config as cfg
@@ -22,7 +23,10 @@ ANNUAL_DISCOUNT = 17  # %
 SYNC_EVERY = 600  # secondes entre deux relectures de l'abonnement chez Shopify
 NAME_PREFIX = 'Diffuséo Ads '
 OLD_PREFIXES = ('Autopilote Ads ',)  # abonnements créés avant le changement de nom
-ORDER = ('free', 'starter', 'pro', 'business')
+ORDER = ('free', 'starter', 'pro', 'business')  # offres historiques, également utilisées par le SaaS
+SPECIALIST_PLANS = ('analytics_pro', 'creative_ai')
+SPECIALIST_FLAG = 'ADS_SPECIALIST_PLANS'
+
 
 PLANS = {
     'free': {'name': 'Sans abonnement', 'monthly': 0, 'history_days': 7, 'providers': 1,
@@ -37,13 +41,47 @@ PLANS = {
     'business': {'name': 'Business', 'monthly': 99, 'history_days': 90, 'providers': 5,
                  'alerts': True, 'voice': True, 'export': True, 'priority_support': True,
                  'features': ['Tout le forfait Pro', 'Export CSV des visites', 'Assistant IA : 1 500 requêtes par mois', 'Support prioritaire sous 24 h']},
+    'analytics_pro': {'name': 'Analytics Pro', 'display_name': 'Diffuséo Analytics Pro',
+                      'monthly': 14.99, 'currency': 'EUR', 'history_days': 90, 'providers': 0,
+                      'alerts': True, 'voice': False, 'export': True, 'priority_support': False,
+                      'features': ['Audience sur 90 jours', 'Pays, villes, sources de trafic et appareils',
+                                   'Pages et produits consultés, achats et conversions', 'Paniers abandonnés et alertes de baisse',
+                                   'Export CSV des visites', 'Analyse uniquement, sans publication publicitaire']},
+    'creative_ai': {'name': 'Creative IA', 'display_name': 'Diffuséo Creative IA',
+                    'monthly': 19.99, 'currency': 'EUR', 'history_days': 0, 'providers': 0,
+                    'alerts': False, 'voice': True, 'export': False, 'priority_support': False,
+                    'features': ['Assistant IA local : 150 requêtes par mois', 'Génération d’annonces et de textes publicitaires',
+                                 'Scénarios et vidéos avec voix off', 'Recommandations de ciblage et de budget',
+                                 'Aperçu et export JSON des créations', 'Création uniquement, sans publication publicitaire']},
 }
 INTERVALS = {'monthly': 'EVERY_30_DAYS', 'annual': 'ANNUAL'}
 PERIOD_DAYS = {'24h': 1, '7d': 7, '30d': 30, '90d': 90}
 
 
+def specialist_enabled():
+    # Activation explicite sur Diffuséo Ads uniquement, après validation en boutique test.
+    return cfg.env(SPECIALIST_FLAG) == '1'
+
+
+def offered_plans(shop=None, active_plan=None):
+    if shop is not None and saas_auth.is_tenant(shop):
+        return ORDER
+    return ORDER + tuple(key for key in SPECIALIST_PLANS if specialist_enabled() or key == active_plan)
+
+
+def plan_currency(plan):
+    return PLANS[plan].get('currency', CURRENCY)
+
+
+def display_name(plan):
+    return PLANS[plan].get('display_name', PLANS[plan]['name'])
+
+
 def annual_price(plan):
-    """Prix annuel = 12 mois avec 17 % de remise, arrondi au dollar."""
+    """Remise de 17 %. Prix USD historiques inchangés ; nouvelles offres EUR au centime."""
+    if plan in SPECIALIST_PLANS:
+        total = Decimal(str(PLANS[plan]['monthly'])) * 12 * (100 - ANNUAL_DISCOUNT) / 100
+        return float(total.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
     return round(PLANS[plan]['monthly'] * 12 * (100 - ANNUAL_DISCOUNT) / 100)
 
 
@@ -122,6 +160,20 @@ GATE_PREFIXES = ('/api/analytics', '/api/conn', '/api/campaigns', '/api/ai', '/v
 LOCK_MESSAGE = 'Activez votre accès gratuit s’il est disponible ou choisissez un forfait pour continuer.'
 
 
+SPECIALIST_LOCK = 'Cette fonctionnalité n’est pas incluse dans votre forfait spécialisé. Choisissez un forfait complet pour y accéder.'
+
+
+def specialist_path_allowed(plan, path):
+    # Le marchand doit pouvoir révoquer une connexion existante après un changement de forfait.
+    if path.startswith('/api/conn') and path.endswith('/disconnect'):
+        return True
+    if plan == 'analytics_pro':
+        return path.startswith('/api/analytics')
+    if plan == 'creative_ai':
+        return path.startswith(('/api/ai', '/voice'))
+    return True
+
+
 def gate(handler, shop, id_token=None):
     """Bloque (402) toute utilisation sans accès actif. Retourne True si la requête a été refusée."""
     path = urlsplit(handler.path).path
@@ -138,6 +190,11 @@ def gate(handler, shop, id_token=None):
         except Exception:
             pass
     if subscribed(shop):
+        plan = current(shop)['plan']
+        if plan in SPECIALIST_PLANS and not specialist_path_allowed(plan, path):
+            body = json.dumps({'error': SPECIALIST_LOCK, 'upgrade': 'starter'}, ensure_ascii=False).encode()
+            handler.reply(403, body, 'application/json')
+            return True
         return False
     body = json.dumps({'error': LOCK_MESSAGE, 'subscription_required': True}, ensure_ascii=False).encode()
     handler.reply(402, body, 'application/json')
@@ -183,6 +240,11 @@ CANCEL_MUTATION = '''mutation AppSubscriptionCancel($id: ID!, $prorate: Boolean)
   appSubscriptionCancel(id: $id, prorate: $prorate) { userErrors { field message } appSubscription { id status } } }'''
 
 DEV_STORE_QUERY = '{ shop { plan { partnerDevelopment } } }'
+BILLING_CURRENCY_QUERY = '{ shopBillingPreferences { currency } }'
+
+
+class PlanUnavailable(ValueError):
+    pass
 
 
 def _graphql(shop, query, variables=None, id_token=None):
@@ -267,6 +329,9 @@ def subscribe(shop, plan, interval, id_token=None, now=None):
     now = time.time() if now is None else now
     if plan not in PLANS or (plan != 'free' and interval not in INTERVALS):
         raise ValueError('Forfait inconnu.')
+    if plan in SPECIALIST_PLANS:
+        if saas_auth.is_tenant(shop) or not specialist_enabled():
+            raise PlanUnavailable('Ce forfait spécialisé n’est pas disponible pour ce compte.')
     if _local_shop(shop):  # démonstration locale : aucun paiement
         store.save_billing(shop, plan, interval if plan != 'free' else None, 'DEMO', None, True,
                            None, None, now)
@@ -283,8 +348,14 @@ def subscribe(shop, plan, interval, id_token=None, now=None):
     legacy_trial = bool(active.get('trial_ends')) and not TRIAL_DAYS  # ancien essai gratuit : recréer sans essai
     if active['plan'] == plan and active.get('interval') == interval and active.get('subscription_id') and not legacy_trial:
         return {'ok': True, 'plan': plan, 'unchanged': True}
+    if plan in SPECIALIST_PLANS:
+        # Ne jamais convertir silencieusement le prix approuvé en euros.
+        preferences = _graphql(shop, BILLING_CURRENCY_QUERY, id_token=id_token)
+        currency = (preferences.get('shopBillingPreferences') or {}).get('currency')
+        if currency != 'EUR':
+            raise PlanUnavailable('Ce forfait est disponible lorsque Shopify facture votre boutique en EUR.')
     line = {'plan': {'appRecurringPricingDetails': {
-        'price': {'amount': float(price(plan, interval)), 'currencyCode': CURRENCY},
+        'price': {'amount': float(price(plan, interval)), 'currencyCode': plan_currency(plan)},
         'interval': INTERVALS[interval]}}}
     variables = {'name': subscription_name(plan, interval), 'returnUrl': return_url(shop), 'lineItems': [line],
                  'trialDays': trial_days_left(shop, now), 'test': test_charges(shop, id_token),
@@ -344,9 +415,11 @@ def payload(shop, now=None):
     now = time.time() if now is None else now
     state = current(shop)
     plans = []
-    for key in ORDER:
+    for key in offered_plans(shop, state['plan']):
         conf = PLANS[key]
-        plans.append({'id': key, 'name': conf['name'], 'monthly': conf['monthly'], 'annual': annual_price(key),
+        plans.append({'id': key, 'name': display_name(key), 'currency': plan_currency(key),
+                      'specialist': key in SPECIALIST_PLANS, 'available': key not in SPECIALIST_PLANS or specialist_enabled(),
+                      'monthly': conf['monthly'], 'annual': annual_price(key),
                       'annual_monthly': round(annual_price(key) / 12, 2), 'features': saas_features(key) if saas_auth.is_tenant(shop) else plan_features(key, cfg.shopify_export_only(shop)),
                       'history_days': conf['history_days'], 'providers': conf['providers'],
                       'alerts': conf['alerts'], 'voice': conf['voice'], 'export': conf['export']})
@@ -362,13 +435,14 @@ def payload(shop, now=None):
 def public_plan_catalog():
     """Tarifs publics uniquement : jamais d'état d'abonnement ni de données de boutique."""
     plans = []
-    for key in ORDER:
+    for key in offered_plans():
         if key == 'free':
             continue
         conf = PLANS[key]
         annual = annual_price(key)
         plans.append({
-            'id': key, 'name': conf['name'],
+            'id': key, 'name': display_name(key), 'currency': plan_currency(key),
+            'specialist': key in SPECIALIST_PLANS, 'available': True,
             'monthly': conf['monthly'], 'annual': annual,
             'annual_monthly': round(annual / 12, 2),
             'features': plan_features(key, cfg.env('SHOPIFY_EXPORT_ONLY') == '1'),
@@ -420,6 +494,8 @@ def route(handler, method):
             if plan not in PLANS or (plan != 'free' and interval not in INTERVALS):
                 handler.error_json(400, 'Forfait inconnu.')
                 return True
+            if plan in SPECIALIST_PLANS and (saas_auth.is_tenant(shop) or not specialist_enabled()):
+                raise PlanUnavailable('Ce forfait spécialisé n’est pas disponible pour ce compte.')
             if saas_auth.is_tenant(shop):
                 if plan == 'free':
                     raise ValueError('Utilisez le portail client pour gérer votre abonnement.')
@@ -429,6 +505,9 @@ def route(handler, method):
             result['billing'] = payload(shop)
             handler.reply(200, json.dumps(result, ensure_ascii=False).encode(), 'application/json')
             return True
+    except PlanUnavailable as error:
+        handler.error_json(409, str(error))
+        return True
     except PermissionError as error:
         handler.error_json(401, str(error))
         return True
