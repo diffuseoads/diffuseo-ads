@@ -162,7 +162,7 @@ class MetaAdsTests(unittest.TestCase):
         self.assertIn(('POST', '/v24.0/1001', {'status': 'DELETED'}), [c[:3] for c in GRAPH])
 
     def test_06_validations(self):
-        cases = [body(objective='awareness'), body(page_id='abc'), body(budget_cents=10), body(countries=[]),
+        cases = [body(objective='awareness'), body(objective=[]), body(link='https://[bad'), body(budget_cents=True), body(budget_cents=1500.5), body(page_id='abc'), body(budget_cents=10), body(countries=[]),
                  body(countries=['fr']), body(link='http://pawzou.fr'), body(image_data='data:image/gif;base64,R0lGOD'),
                  body(placements=['tiktok']), body(beneficiary='', payor=''), body(title='  ')]
         for case in cases:
