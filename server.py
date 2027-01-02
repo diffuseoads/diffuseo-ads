@@ -20,6 +20,7 @@ import billing
 import saas_routes
 import google_ads
 import meta_ads
+import meta_privacy
 import ai
 from shopify_catalog import handle_catalog
 from shopify_privacy import handle_privacy
@@ -69,6 +70,8 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == '/healthz':
             return self.reply(200, b'{"ok":true}', 'application/json')
+        if meta_privacy.route(self, 'GET'):
+            return
         if saas_routes.route(self, 'GET'):
             return
         if handle_legal(self):
@@ -159,6 +162,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.reply(status, json.dumps({'error': message}).encode(), 'application/json')
 
     def do_POST(self):
+        if meta_privacy.route(self, 'POST'):
+            return
         if saas_routes.route(self, 'POST') or not saas_routes.strict_cookie_origin(self):
             return
         if analytics.handle_collect(self):
