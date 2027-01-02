@@ -98,7 +98,19 @@ def init():
             CREATE TABLE IF NOT EXISTS campaigns(
                 shop TEXT, provider TEXT, campaign_id TEXT, status TEXT, data TEXT, created_at REAL,
                 updated_at REAL, PRIMARY KEY(shop, provider, campaign_id));
+            CREATE TABLE IF NOT EXISTS meta_video_uploads(
+                shop TEXT NOT NULL, account TEXT NOT NULL, video_id TEXT NOT NULL, meta_owner TEXT NOT NULL,
+                created_at REAL NOT NULL, PRIMARY KEY(shop,account,video_id));
+            CREATE TABLE IF NOT EXISTS meta_deletion_receipts(
+                request_hash TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL, status TEXT NOT NULL, created_at REAL NOT NULL);
         ''')
+        # Migration non destructive : les anciennes connexions Meta exigent une nouvelle autorisation.
+        for table, columns in (('connections', {'meta_owner': 'TEXT', 'meta_authorized_at': 'REAL'}),
+                               ('campaigns', {'meta_owner': 'TEXT'})):
+            existing = {row[1] for row in _db.execute('PRAGMA table_info(' + table + ')')}
+            for name, kind in columns.items():
+                if name not in existing:
+                    _db.execute('ALTER TABLE ' + table + ' ADD COLUMN ' + name + ' ' + kind)
 
 
 def _enc(value):
@@ -153,15 +165,21 @@ def delete_shop(shop, keep_trial=False):
         _db.execute('DELETE FROM visit_events WHERE shop=?', (shop,))
         _db.execute('DELETE FROM analytics_state WHERE shop=?', (shop,))
         _db.execute('DELETE FROM campaigns WHERE shop=?', (shop,))
+        _db.execute('DELETE FROM meta_video_uploads WHERE shop=?', (shop,))
 
 
 # ---- Campagnes publiées ----------------------------------------------------
-def save_campaign(shop, record):
+def save_campaign(shop, record, meta_owner=None):
     now = time.time()
     with _lock:
-        _db.execute('INSERT OR REPLACE INTO campaigns(shop, provider, campaign_id, status, data, created_at, updated_at) '
-                    'VALUES(?,?,?,?,?,?,?)', (shop, record['provider'], record['campaign_id'], record['status'],
-                                              json.dumps(record), record.get('created_at', now), now))
+        if record['provider'] == 'meta' and meta_owner and meta_owner != 'sandbox':
+            current = get_connection(shop, 'meta')
+            if not current or current['meta_owner'] != meta_owner:
+                return False
+        _db.execute('INSERT OR REPLACE INTO campaigns(shop, provider, campaign_id, status, data, created_at, updated_at, meta_owner) '
+                    'VALUES(?,?,?,?,?,?,?,?)', (shop, record['provider'], record['campaign_id'], record['status'],
+                                              json.dumps(record), record.get('created_at', now), now, meta_owner))
+        return True
 
 
 def get_campaign(shop, provider, campaign_id):
@@ -241,7 +259,7 @@ def active_providers(shop):
 
 # ---- Connexions publicitaires -----------------------------------------------
 
-def save_connection(shop, provider, access_token, refresh_token, expires_at, accounts, selected=None, status='ok'):
+def save_connection(shop, provider, access_token, refresh_token, expires_at, accounts, selected=None, status='ok', meta_owner=None):
     with _lock:
         previous = get_connection(shop, provider)
         if refresh_token is None and previous:
@@ -250,9 +268,11 @@ def save_connection(shop, provider, access_token, refresh_token, expires_at, acc
             selected = previous['selected']
         if selected is None and len(accounts) == 1:
             selected = accounts[0]['id']  # sélection automatique du compte unique
-        _db.execute('INSERT OR REPLACE INTO connections VALUES(?,?,?,?,?,?,?,?,?)',
+        if provider == 'meta' and meta_owner is None and previous:
+            meta_owner = previous['meta_owner']
+        _db.execute('INSERT OR REPLACE INTO connections(shop,provider,access_token,refresh_token,expires_at,accounts,selected,status,updated_at,meta_owner,meta_authorized_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
                     (shop, provider, _enc(access_token), _enc(refresh_token), expires_at,
-                     json.dumps(accounts), selected, status, time.time()))
+                     json.dumps(accounts), selected, status, time.time(), meta_owner, int(time.time()) if meta_owner else None))
 
 
 def update_tokens(shop, provider, access_token, refresh_token, expires_at, status='ok'):
@@ -294,12 +314,12 @@ def select_account(shop, provider, account_id):
 
 def get_connection(shop, provider):
     with _lock:
-        row = _db.execute('SELECT access_token, refresh_token, expires_at, accounts, selected, status, updated_at '
+        row = _db.execute('SELECT access_token, refresh_token, expires_at, accounts, selected, status, updated_at, meta_owner, meta_authorized_at '
                           'FROM connections WHERE shop=? AND provider=?', (shop, provider)).fetchone()
     if not row:
         return None
     return {'access_token': _dec(row[0]), 'refresh_token': _dec(row[1]), 'expires_at': row[2],
-            'accounts': json.loads(row[3] or '[]'), 'selected': row[4], 'status': row[5], 'updated_at': row[6]}
+            'accounts': json.loads(row[3] or '[]'), 'selected': row[4], 'status': row[5], 'updated_at': row[6], 'meta_owner': row[7], 'meta_authorized_at': row[8]}
 
 
 def delete_connection(shop, provider):
@@ -337,3 +357,57 @@ def pop_pending(state, provider):
     if not row or row[2] < time.time():
         return None
     return row[0], _dec(row[1])
+
+
+def apply_meta_privacy(owner, issued_at, request_hash=None, receipt_code=None):
+    """Révocation/suppression locale atomique. Ne touche jamais les autres régies ni les abonnements.
+
+    La date signée empêche un ancien événement réémis d’effacer une autorisation postérieure.
+    Les anciennes données sans propriétaire ne sont jamais attribuées arbitrairement.
+    """
+    with _lock:
+        _db.execute('BEGIN IMMEDIATE')
+        try:
+            if request_hash:
+                existing = _db.execute('SELECT code,status FROM meta_deletion_receipts WHERE request_hash=?',
+                                       (request_hash,)).fetchone()
+                if existing:
+                    _db.execute('COMMIT')
+                    return existing
+            _db.execute("DELETE FROM connections WHERE provider='meta' AND meta_owner=? AND meta_authorized_at<=?", (owner, issued_at))
+            if request_hash:
+                _db.execute("DELETE FROM campaigns WHERE provider='meta' AND meta_owner=? AND created_at<=?", (owner, issued_at+0.999999))
+                _db.execute('DELETE FROM meta_video_uploads WHERE meta_owner=? AND created_at<=?', (owner, issued_at+0.999999))
+                # Une migration historique non attribuée nécessite une revue humaine avant de déclarer l'effacement final.
+                unknown = _db.execute("SELECT 1 FROM connections WHERE provider='meta' AND meta_owner IS NULL UNION ALL SELECT 1 FROM campaigns WHERE provider='meta' AND meta_owner IS NULL LIMIT 1").fetchone()
+                status = 'manual_review' if unknown else 'completed'
+                _db.execute('INSERT INTO meta_deletion_receipts VALUES(?,?,?,?)', (request_hash, receipt_code, status, time.time()))
+                _db.execute('COMMIT')
+                return receipt_code, status
+            _db.execute('COMMIT')
+        except Exception:
+            _db.execute('ROLLBACK')
+            raise
+
+
+def meta_deletion_status(code):
+    with _lock:
+        row = _db.execute('SELECT status FROM meta_deletion_receipts WHERE code=?', (code,)).fetchone()
+    return row[0] if row else None
+
+
+def save_meta_video(shop, account, video_id, owner):
+    with _lock:
+        current = get_connection(shop, 'meta')
+        if not current or current['meta_owner'] != owner or current['selected'] != account:
+            return False
+        now = time.time()
+        _db.execute('DELETE FROM meta_video_uploads WHERE created_at<?', (now-86400,))
+        _db.execute('INSERT OR REPLACE INTO meta_video_uploads VALUES(?,?,?,?,?)', (shop,account,video_id,owner,now))
+        return True
+
+
+def owns_meta_video(shop, account, video_id, owner):
+    with _lock:
+        return bool(_db.execute('SELECT 1 FROM meta_video_uploads WHERE shop=? AND account=? AND video_id=? AND meta_owner=? AND created_at>=?',
+                                (shop,account,video_id,owner,time.time()-86400)).fetchone())
