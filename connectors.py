@@ -17,7 +17,7 @@ import threading
 import time
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 import app_config as cfg
 import store
@@ -121,10 +121,17 @@ def configured(provider):
 
 # ---- HTTP -----------------------------------------------------------------
 
+class _MetaNoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def request_json(url, data=None, headers=None, method=None):
     request = Request(url, data=data, headers={'Accept': 'application/json', **(headers or {})}, method=method)
     try:
-        with urlopen(request, timeout=15) as response:
+        # Ne jamais transmettre un jeton Graph ou un secret OAuth à une cible de redirection.
+        opener = build_opener(_MetaNoRedirect()).open if urlsplit(url).hostname == 'graph.facebook.com' else urlopen
+        with opener(request, timeout=15) as response:
             return json.load(response)
     except HTTPError as error:
         try:  # conserve le corps d'erreur pour reconnaître un jeton révoqué
@@ -169,7 +176,7 @@ def authorization_url(provider, state, verifier):
     if provider == 'meta':
         return (f'https://www.facebook.com/{param("meta", "version")}/dialog/oauth?' +
                 urlencode({'client_id': client_id, 'redirect_uri': callback, 'state': state,
-                           'response_type': 'code', 'scope': spec['scope']}))
+                           'response_type': 'code', 'scope': spec['scope'], 'auth_type': 'rerequest'}))
     if provider == 'tiktok':
         parsed = urlsplit(tiktok_auth_url())
         query = {k: v[-1] for k, v in parse_qs(parsed.query).items()}
@@ -251,17 +258,25 @@ def refresh_tokens(provider, connection):
 
 def list_accounts(provider, token):
     if provider == 'meta':
-        url = f'https://graph.facebook.com/{param("meta", "version")}/me/adaccounts?' + urlencode(
-            {'fields': 'id,name,account_status,currency', 'limit': 100})
-        accounts = []
-        for _ in range(MAX_PAGES):  # pagination automatique
-            data = request_json(url, headers={'Authorization': 'Bearer ' + token})
+        base = f'https://graph.facebook.com/{param("meta", "version")}/me/adaccounts?'
+        params = {'fields': 'id,name,account_status,currency', 'limit': 100}
+        accounts, seen = [], set()
+        for _ in range(MAX_PAGES):
+            data = request_json(base + urlencode(params), headers={'Authorization': 'Bearer ' + token})
+            rows = data.get('data')
+            if not isinstance(rows, list):
+                raise ValueError('Liste Meta incomplète.')
             accounts += [{'id': a['id'], 'name': a.get('name') or a['id'], 'currency': a.get('currency')}
-                         for a in data.get('data', [])]
-            url = (data.get('paging') or {}).get('next')
-            if not url or not url.startswith('https://graph.facebook.com/'):
-                break
-        return accounts
+                         for a in rows if re.fullmatch(r'act_\d{1,30}', str(a.get('id', '')))]
+            paging = data.get('paging') or {}
+            after = (paging.get('cursors') or {}).get('after')
+            if not paging.get('next'):
+                return accounts
+            if not isinstance(after, str) or not after or after in seen or len(after) > 4096:
+                raise ValueError('Pagination Meta invalide.')
+            seen.add(after)
+            params['after'] = after
+        raise ValueError('Trop de comptes Meta.')
     if provider == 'google':
         headers = {'Authorization': 'Bearer ' + token}
         if cfg.secret('GOOGLE_DEVELOPER_TOKEN'):  # facultatif depuis le 9 septembre 2026
@@ -503,6 +518,8 @@ def handle_callback(handler, provider):
     if not configured(provider):
         return render_callback(handler, provider, 'configuration')
     query = parse_qs(urlsplit(handler.path).query)
+    if provider == 'meta' and (len(query.get('state', [])) != 1 or len(query.get('code', [])) > 1 or 'auth_code' in query):
+        return render_callback(handler, provider, 'refus')
     state = query.get('state', [''])[0]
     code = (query.get('auth_code') or query.get('code') or [''])[0]
     pending = store.pop_pending(state, provider) if state and state.isascii() and len(state) < 200 else None
