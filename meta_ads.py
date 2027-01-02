@@ -16,8 +16,10 @@ import json
 import logging
 import re
 import time
+import math
+from datetime import datetime, timezone
 from urllib.error import HTTPError
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 import app_config as cfg
 import connectors
@@ -40,7 +42,15 @@ DSA_COUNTRIES = set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL
                     'GF GP MQ YT RE MF AX IC'.split())
 COUNTRY = re.compile(r'[A-Z]{2}')
 META_ID = re.compile(r'\d{1,30}')
-FIELDS_INSIGHTS = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,cpc,account_currency'
+FIELDS_INSIGHTS = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,cpc,cpm,account_currency,actions,purchase_roas'
+PERIODS = {'last_7d', 'last_30d', 'last_90d', 'maximum'}
+REQUIRED_PERMISSIONS = {'ads_management', 'ads_read', 'pages_show_list', 'pages_read_engagement'}
+
+
+def activation_enabled():
+    # Activation désactivée par défaut, y compris lors des validations de conformité.
+    return cfg.env('META_ACTIVATION_ENABLED') == '1'
+
 
 
 class MetaError(Exception):
@@ -117,7 +127,8 @@ def sandbox_config(shop):
     token = cfg.secret('META_SANDBOX_TOKEN')
     if not (META_ID.fullmatch(account) and META_ID.fullmatch(page_id) and page_name and token):
         raise MetaError('La configuration du compte de test Meta est incomplète.', 409)
-    return {'token': token, 'account': 'act_' + account, 'page': {'id': page_id, 'name': page_name}}
+    return {'token': token, 'account': 'act_' + account, 'page': {'id': page_id, 'name': page_name},
+            'instagram_id': cfg.env('META_SANDBOX_INSTAGRAM_ID')}
 
 
 def connection(shop):
@@ -126,25 +137,88 @@ def connection(shop):
         raise MetaError('Meta n’est pas configuré sur le serveur.', 409)
     token = connectors.valid_token(shop, 'meta')
     conn = store.get_connection(shop, 'meta')
-    if not token or not conn:
+    if not token or not conn or conn['status'] == 'reconnexion':
         raise MetaError('Connectez Meta dans Comptes publicitaires.', 409)
     account = next((a for a in conn['accounts'] if a['id'] == conn['selected']), None)
     if not account:
         raise MetaError('Choisissez le compte publicitaire Meta à utiliser.', 409)
     account_id = account['id'] if account['id'].startswith('act_') else 'act_' + account['id']
-    return token, account_id, (account.get('currency') or 'EUR').upper()
+    if not re.fullmatch(r'act_\d{1,30}', account_id) or not re.fullmatch(r'[A-Z]{3}', str(account.get('currency') or '').upper()):
+        raise MetaError('Compte Meta ou devise indisponible : actualisez vos comptes.', 409)
+    return token, account_id, account['currency'].upper()
+
+
+def _edge(token, path, fields):
+    """Pagination bornée par curseur opaque ; ne suit jamais une URL fournie par la régie."""
+    params = {'fields': fields, 'limit': 100}
+    seen = set()
+    for _ in range(connectors.MAX_PAGES):
+        data = call(token, 'GET', path, params)
+        rows = data.get('data')
+        if not isinstance(rows, list):
+            raise MetaError('Réponse Meta incomplète.', 502)
+        yield from rows
+        paging = data.get('paging') or {}
+        after = (paging.get('cursors') or {}).get('after')
+        if not paging.get('next'):
+            return
+        if not isinstance(after, str) or not after or after in seen or len(after) > 4096:
+            raise MetaError('Pagination Meta incomplète. Réessayez.', 502)
+        seen.add(after)
+        params = {**params, 'after': after}
+    raise MetaError('Trop de résultats Meta. Réduisez le périmètre du compte.', 409)
+
+
+def permissions(token):
+    return {row.get('permission') for row in _edge(token, 'me/permissions', 'permission,status')
+            if row.get('status') == 'granted'}
+
+
+def require_permissions(token):
+    missing = REQUIRED_PERMISSIONS - permissions(token)
+    if missing:
+        raise MetaError('Permissions Meta manquantes : ' + ', '.join(sorted(missing)) +
+                        '. Reconnectez Meta et vérifiez les autorisations.', 403)
 
 
 def list_pages(token):
-    pages, url_fields = [], {'fields': 'id,name', 'limit': 100}
-    data = call(token, 'GET', 'me/accounts', url_fields)
-    for _ in range(connectors.MAX_PAGES):
-        pages += [{'id': p['id'], 'name': p.get('name') or p['id']} for p in data.get('data', []) if 'id' in p]
-        nxt = (data.get('paging') or {}).get('next')
-        if not nxt or not nxt.startswith(GRAPH):
-            break
-        data = connectors.request_json(nxt, headers={'Authorization': 'Bearer ' + token})
-    return pages
+    return [{'id': str(p['id']), 'name': p.get('name') or str(p['id'])}
+            for p in _edge(token, 'me/accounts', 'id,name') if META_ID.fullmatch(str(p.get('id', '')))]
+
+
+def instagram_accounts(token, account):
+    """Identités Instagram réellement associées au compte publicitaire sélectionné."""
+    return [{'id': str(p['id']), 'name': p.get('username') or str(p['id'])}
+            for p in _edge(token, account + '/connected_instagram_accounts', 'id,username')
+            if META_ID.fullmatch(str(p.get('id', '')))]
+
+
+def account_details(token, account, expected_currency):
+    data = call(token, 'GET', account, {'fields': 'id,currency,account_status'})
+    if (data.get('id') != account or data.get('account_status') != 1 or
+            str(data.get('currency') or '').upper() != expected_currency):
+        raise MetaError('Compte Meta désactivé ou devise modifiée. Actualisez la connexion.', 409)
+    return data
+
+
+def discovery(shop):
+    sandbox = sandbox_config(shop)
+    if sandbox:
+        ig = sandbox.get('instagram_id')
+        return {'pages': [sandbox['page']], 'instagram_accounts': [{'id': ig, 'name': ig}] if META_ID.fullmatch(ig or '') else [],
+                'instagram_error': None, 'missing_permissions': [], 'currency': sandbox_connection(sandbox)[2], 'sandbox': True}
+    token, account, currency = connection(shop)
+    account_details(token, account, currency)
+    missing = sorted(REQUIRED_PERMISSIONS - permissions(token))
+    pages = list_pages(token) if 'pages_show_list' not in missing else []
+    ig, error = [], None
+    try:
+        ig = instagram_accounts(token, account)
+    except (MetaError, HTTPError, OSError, KeyError, TypeError, ValueError) as exc:
+        # Un refus Instagram ne doit pas rendre Facebook indisponible.
+        error = str(explain(exc))
+    return {'pages': pages, 'instagram_accounts': ig, 'instagram_error': error,
+            'missing_permissions': missing, 'currency': currency, 'sandbox': False}
 
 
 def amount_for(currency, cents):
@@ -187,7 +261,9 @@ def validate(body):
     if not META_ID.fullmatch(page_id):
         raise MetaError('Choisissez la Page Facebook qui publiera l’annonce.')
     try:
-        cents = int(body.get('budget_cents'))
+        cents = body.get('budget_cents')
+        if type(cents) is not int:
+            raise ValueError()
     except (TypeError, ValueError):
         raise MetaError('Budget quotidien invalide.') from None
     if not MIN_DAILY_CENTS <= cents <= MAX_DAILY_CENTS:
@@ -196,16 +272,30 @@ def validate(body):
     if (not isinstance(countries, list) or not 1 <= len(countries) <= 25
             or not all(isinstance(c, str) and COUNTRY.fullmatch(c) for c in countries)):
         raise MetaError('Choisissez au moins un pays de diffusion.')
-    placements = body.get('placements') or list(PLACEMENTS)
+    placements = body.get('placements')
     if not isinstance(placements, list) or not placements or any(p not in PLACEMENTS for p in placements):
         raise MetaError('Choisissez Facebook, Instagram ou les deux.')
+    instagram_id = str(body.get('instagram_id') or '')
+    if 'instagram' in placements and not META_ID.fullmatch(instagram_id):
+        raise MetaError('Choisissez un compte Instagram autorisé.')
+    if body.get('standard_category_confirmed') is not True:
+        raise MetaError('Confirmez que la publicité ne relève pas d’une catégorie spéciale Meta.')
+    start = body.get('start_time')
+    if start is not None:
+        try:
+            dt = datetime.fromisoformat(start.replace('Z', '+00:00'))
+            if dt.tzinfo is None or not time.time() + 300 <= dt.timestamp() <= time.time() + 365 * 86400:
+                raise ValueError()
+            start = dt.astimezone(timezone.utc).isoformat()
+        except (ValueError, TypeError, AttributeError, OverflowError):
+            raise MetaError('Choisissez une date de début future (5 minutes à 365 jours).') from None
     link = clean_text(body.get('link'), 1000, 'Lien de destination')
     parsed = urlsplit(link)
     if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password:
         raise MetaError('Le lien de destination doit être une adresse HTTPS.')
     spec = {
         'objective': objective, 'page_id': page_id, 'cents': cents, 'countries': sorted(set(countries)),
-        'placements': sorted(set(placements)), 'link': link,
+        'placements': sorted(set(placements)), 'link': link, 'instagram_id': instagram_id, 'start_time': start,
         'title': clean_text(body.get('title'), 255, 'Titre'),
         'message': clean_text(body.get('message'), 2000, 'Texte de l’annonce'),
         'description': clean_text(body.get('description'), 255, 'Description', required=False),
@@ -229,6 +319,20 @@ def create_campaign(shop, body):
     if sandbox and spec['page_id'] != sandbox['page']['id']:
         raise MetaError('Cette Page n’est pas associée au compte de test Meta.', 403)
     token, account, currency = sandbox_connection(sandbox) if sandbox else connection(shop)
+    try:
+        if not sandbox:
+            require_permissions(token)
+            account_details(token, account, currency)
+            if spec['page_id'] not in {p['id'] for p in list_pages(token)}:
+                raise MetaError('Cette Page n’est pas accessible à votre compte Meta.', 403)
+            if 'instagram' in spec['placements'] and spec['instagram_id'] not in {p['id'] for p in instagram_accounts(token, account)}:
+                raise MetaError('Ce compte Instagram n’est pas associé au compte publicitaire.', 403)
+        elif 'instagram' in spec['placements'] and spec['instagram_id'] != sandbox.get('instagram_id'):
+            raise MetaError('Compte Instagram non autorisé dans le bac à sable.', 403)
+    except (MetaError, HTTPError, OSError, KeyError, TypeError, ValueError) as error:
+        raise explain(error) from None
+    if amount_for(currency, spec['cents']) < 1 or (currency in ZERO_DECIMAL and spec['cents'] % 100):
+        raise MetaError('Budget insuffisant dans la devise du compte.')
     objective, goal = OBJECTIVES[spec['objective']]
     campaign_id = None
     try:
@@ -247,6 +351,8 @@ def create_campaign(shop, body):
         adset_fields = {'name': spec['name'] + ' · ensemble', 'campaign_id': campaign_id, 'status': 'PAUSED',
                         'billing_event': 'IMPRESSIONS', 'optimization_goal': goal, 'destination_type': 'WEBSITE',
                         'targeting': targeting}
+        if spec['start_time']:
+            adset_fields['start_time'] = spec['start_time']
         if spec['dsa']:
             adset_fields.update(dsa_beneficiary=spec['beneficiary'], dsa_payor=spec['payor'])
         adset_id = call(token, 'POST', f'{account}/adsets', adset_fields)['id']
@@ -256,9 +362,11 @@ def create_campaign(shop, body):
                                         'value': {'link': spec['link']}}}
         if spec['description']:
             link_data['description'] = spec['description']
+        story = {'page_id': spec['page_id'], 'link_data': link_data}
+        if 'instagram' in spec['placements']:
+            story['instagram_user_id'] = spec['instagram_id']
         creative_id = call(token, 'POST', f'{account}/adcreatives', {
-            'name': spec['name'] + ' · création',
-            'object_story_spec': {'page_id': spec['page_id'], 'link_data': link_data}})['id']
+            'name': spec['name'] + ' · création', 'object_story_spec': story})['id']
         ad_id = call(token, 'POST', f'{account}/ads', {
             'name': spec['name'], 'adset_id': adset_id, 'status': 'PAUSED',
             'creative': {'creative_id': creative_id}})['id']
@@ -274,7 +382,8 @@ def create_campaign(shop, body):
     record = {'provider': 'meta', 'campaign_id': campaign_id, 'adset_id': adset_id, 'ad_id': ad_id,
               'creative_id': creative_id, 'account': account, 'name': spec['name'], 'status': 'PAUSED',
               'currency': currency, 'daily_cents': spec['cents'], 'countries': spec['countries'],
-              'placements': spec['placements'], 'link': spec['link'], 'created_at': time.time()}
+              'placements': spec['placements'], 'link': spec['link'], 'created_at': time.time(),
+              'page_id': spec['page_id'], 'instagram_id': spec['instagram_id'], 'start_time': spec['start_time']}
     if sandbox:
         record['sandbox'] = True
     store.save_campaign(shop, record)
@@ -294,27 +403,53 @@ def sandbox_connection(sandbox):
 
 def campaign_token(shop, record):
     if not record.get('sandbox'):
-        return connection(shop)[0]
+        token, account, _ = connection(shop)
+        if account != record['account']:
+            raise MetaError('Sélectionnez le compte publicitaire de cette campagne.', 409)
+        return token
     sandbox = sandbox_config(shop)
     if not sandbox or sandbox['account'] != record['account']:
         raise MetaError('Le compte de test Meta de cette campagne est indisponible.', 409)
     return sandbox['token']
 
 
-def set_status(shop, campaign_id, status):
+def set_status(shop, campaign_id, status, confirmation=None):
     record = store.get_campaign(shop, 'meta', campaign_id)
     if not record:
         raise MetaError('Campagne introuvable pour cette boutique.', 404)
     if record.get('sandbox') and status == 'ACTIVE':
         raise MetaError('Les campagnes du compte de test Meta restent en pause.', 403)
+    if status not in ('ACTIVE', 'PAUSED'):
+        raise MetaError('Statut invalide.')
+    if status == 'ACTIVE':
+        if not activation_enabled():
+            raise MetaError('Activation directe désactivée jusqu’à la validation Meta et Shopify.', 403)
+        if (not isinstance(confirmation, dict) or confirmation.get('confirm_activation') is not True
+                or type(confirmation.get('budget_cents')) is not int
+                or confirmation['budget_cents'] != record['daily_cents']
+                or confirmation.get('currency') != record['currency'] or record['status'] != 'PAUSED'):
+            raise MetaError('Confirmez explicitement le budget et la devise de cette campagne.', 409)
     token = campaign_token(shop, record)
     try:
-        if status == 'ACTIVE':  # l'ensemble et la publicité doivent aussi être actifs pour diffuser
+        if status == 'ACTIVE':
+            require_permissions(token)
+            account_details(token, record['account'], record['currency'])
+            remote = call(token, 'GET', record['campaign_id'], {'fields': 'status,daily_budget,account_id'})
+            if (remote.get('status') != 'PAUSED' or str(remote.get('daily_budget')) != str(amount_for(record['currency'], record['daily_cents']))
+                    or str(remote.get('account_id')) != record['account'].removeprefix('act_')):
+                raise MetaError('Le statut, compte ou budget a changé dans Meta. Vérifiez la campagne dans Ads Manager.', 409)
+            # l'ensemble et la publicité doivent aussi être actifs pour diffuser
             for object_id in (record['ad_id'], record['adset_id'], record['campaign_id']):
                 call(token, 'POST', object_id, {'status': 'ACTIVE'})
         else:
             call(token, 'POST', record['campaign_id'], {'status': 'PAUSED'})
-    except (HTTPError, OSError, KeyError, TypeError, ValueError) as error:
+    except (MetaError, HTTPError, OSError, KeyError, TypeError, ValueError) as error:
+        # En cas d'échec d'une activation partielle, priorité à la pause de la campagne parent.
+        if status == 'ACTIVE' and not isinstance(error, MetaError):
+            try:
+                call(token, 'POST', record['campaign_id'], {'status': 'PAUSED'})
+            except Exception:
+                logger.warning('Meta: échec de la remise en pause; vérifier Ads Manager')
         raise explain(error) from None
     store.update_campaign_status(shop, 'meta', campaign_id, status)
     return {**record, 'status': status}
@@ -322,13 +457,16 @@ def set_status(shop, campaign_id, status):
 
 def _number(value, cast=float):
     try:
-        return cast(value)
-    except (TypeError, ValueError):
+        number = cast(value)
+        return number if math.isfinite(number) else None
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
-def insights(shop, campaign_id):
+def insights(shop, campaign_id, period="last_30d", platform=None):
     """Résultats réels (Meta Insights). Les mesures indisponibles valent None, pas 0."""
+    if period not in PERIODS or platform not in (None, *PLACEMENTS):
+        raise MetaError('Filtre de statistiques invalide.')
     record = store.get_campaign(shop, 'meta', campaign_id)
     if not record:
         raise MetaError('Campagne introuvable pour cette boutique.', 404)
@@ -336,17 +474,27 @@ def insights(shop, campaign_id):
     try:
         state = call(token, 'GET', record['campaign_id'], {'fields': 'effective_status,status'})
         data = [] if record.get('sandbox') else call(token, 'GET', record['campaign_id'] + '/insights',
-                    {'fields': FIELDS_INSIGHTS, 'date_preset': 'maximum'}).get('data') or []
+                    {'fields': FIELDS_INSIGHTS, 'date_preset': period, **({'breakdowns': 'publisher_platform'} if platform else {})}).get('data') or []
+        if platform:
+            data = [row for row in data if row.get('publisher_platform') == platform]
     except (HTTPError, OSError, KeyError, TypeError, ValueError) as error:
         raise explain(error) from None
     row = data[0] if data else {}
+    def purchase(entries):
+        # Les métriques d’achat indisponibles restent null; jamais de somme des types dupliqués.
+        for kind in ('omni_purchase', 'purchase', 'offsite_conversion.fb_pixel_purchase'):
+            for item in entries if isinstance(entries, list) else []:
+                if isinstance(item, dict) and item.get('action_type') == kind:
+                    return _number(item.get('value'))
+        return None
     return {
         'campaign_id': record['campaign_id'], 'name': record['name'], 'status': record['status'],
         'effective_status': state.get('effective_status') or state.get('status'),
         'currency': row.get('account_currency') or record['currency'],
-        'has_data': bool(data), 'spend': _number(row.get('spend')), 'impressions': _number(row.get('impressions'), int),
-        'reach': _number(row.get('reach'), int), 'clicks': _number(row.get('inline_link_clicks') or row.get('clicks'), int),
-        'ctr': _number(row.get('ctr')), 'cpc': _number(row.get('cpc')), 'fetched_at': time.time(),
+        'period': period, 'platform': platform, 'has_data': bool(data), 'spend': _number(row.get('spend')), 'impressions': _number(row.get('impressions'), int),
+        'reach': _number(row.get('reach'), int), 'clicks': _number(row.get('clicks'), int), 'link_clicks': _number(row.get('inline_link_clicks'), int),
+        'ctr': _number(row.get('ctr')), 'cpc': _number(row.get('cpc')), 'cpm': _number(row.get('cpm')),
+        'purchases': purchase(row.get('actions')), 'roas': purchase(row.get('purchase_roas')), 'fetched_at': time.time(),
         'manager_url': 'https://adsmanager.facebook.com/adsmanager/manage/campaigns?act='
                        + record['account'].removeprefix('act_') + '&selected_campaign_ids=' + record['campaign_id'],
     }
@@ -386,20 +534,15 @@ def route(handler, method):
     try:
         if path == '/api/campaigns' and method == 'GET':
             sandbox = sandbox_config(shop)
-            payload = {'campaigns': store.list_campaigns(shop), 'meta_ready': bool(sandbox) or connectors.configured('meta')}
+            payload = {'campaigns': store.list_campaigns(shop), 'meta_ready': bool(sandbox) or connectors.configured('meta'),
+                       'activation_enabled': activation_enabled() and not sandbox}
             if sandbox:
                 payload['sandbox'] = {'account': sandbox['account']}
         elif path == '/api/campaigns/meta/pages' and method == 'GET':
-            sandbox = sandbox_config(shop)
-            if sandbox:
-                sandbox_connection(sandbox)
-                payload = {'pages': [sandbox['page']]}
-            else:
-                token, _, _ = connection(shop)
-                try:
-                    payload = {'pages': list_pages(token)}
-                except (HTTPError, OSError, KeyError, TypeError, ValueError) as error:
-                    raise explain(error) from None
+            try:
+                payload = discovery(shop)
+            except (MetaError, HTTPError, OSError, KeyError, TypeError, ValueError) as error:
+                raise explain(error) from None
         elif path == '/api/campaigns/meta' and method == 'POST':
             body = _read_body(handler)
             if body is None:
@@ -412,9 +555,10 @@ def route(handler, method):
                 return True
             campaign_id, action = match.groups()
             if action == 'insights':
-                payload = insights(shop, campaign_id)
+                query = parse_qs(urlsplit(handler.path).query)
+                payload = insights(shop, campaign_id, query.get('period', ['last_30d'])[0], query.get('platform', [None])[0])
             else:
-                payload = {'campaign': set_status(shop, campaign_id, 'ACTIVE' if action == 'activate' else 'PAUSED')}
+                payload = {'campaign': set_status(shop, campaign_id, 'ACTIVE' if action == 'activate' else 'PAUSED', _read_body(handler) if action == 'activate' else None)}
     except MetaError as error:
         handler.error_json(error.status, str(error))
         return True
