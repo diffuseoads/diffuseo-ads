@@ -27,3 +27,9 @@ Cette branche améliore uniquement Diffuséo Ads. Aucune modification du plan de
 `python -m unittest discover -s tests -p test_meta_ads.py -v` utilise des réponses Graph simulées, aucune requête Meta réelle. Les tests de navigateur en local utilisent des fixtures également; ils ne constituent pas une certification Meta ou Shopify.
 
 Références : https://developers.facebook.com/docs/marketing-api/reference/ad-creative-object-story-spec/ ; https://developers.facebook.com/docs/marketing-api/reference/ad-account/ ; https://developers.facebook.com/docs/marketing-api/insights/.
+
+## Constat du 2 janvier 2027 (lecture des portails, aucune modification)
+
+- Application Meta DiffuseoAds : en ligne, cas d'utilisation Marketing API présent. Les quatre autorisations ads_management, ads_read, pages_read_engagement et pages_show_list sont indiquées « Prête pour le test »; Marketing API Access Tier est indiqué « Accès limité ». Ce statut n'établit pas l'accès avancé nécessaire à l'ouverture aux marchands tiers.
+- Boutique de développement Shopify diffuseo-ads-test : la version déployée affiche uniquement Google Search et TikTok en export manuel. Le catalogue et le forfait Starter de test sont accessibles. Cette version ne permet donc pas de tester le nouveau parcours Meta. Aucun changement de configuration n'a été appliqué.
+- Les 17 tests unitaires avec Graph simulé réussissent. Deux essais navigateur locaux avec fixtures (mode Meta et mode export public) réussissent sans erreur JavaScript. Aucune campagne réelle n'a été créée ni activée.
