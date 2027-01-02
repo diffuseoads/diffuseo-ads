@@ -17,6 +17,7 @@ import logging
 import re
 import time
 import math
+import secrets
 from datetime import datetime, timezone
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
@@ -30,6 +31,8 @@ logger = logging.getLogger(__name__)
 GRAPH = 'https://graph.facebook.com/'
 MAX_IMAGE_BYTES = 4 * 1024 * 1024
 MAX_BODY = 6 * 1024 * 1024
+MAX_VIDEO_BYTES = 8 * 1024 * 1024
+MAX_VIDEO_BODY = 12 * 1024 * 1024
 MIN_DAILY_CENTS = 100       # 1,00 par jour : minimum de l'app, Meta peut exiger davantage
 MAX_DAILY_CENTS = 1000000   # garde-fou contre une faute de frappe (10 000 par jour)
 OBJECTIVES = {'traffic': ('OUTCOME_TRAFFIC', 'LINK_CLICKS')}
@@ -45,6 +48,11 @@ META_ID = re.compile(r'\d{1,30}')
 FIELDS_INSIGHTS = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,cpc,cpm,account_currency,actions,purchase_roas'
 PERIODS = {'last_7d', 'last_30d', 'last_90d', 'maximum'}
 REQUIRED_PERMISSIONS = {'ads_management', 'ads_read', 'pages_show_list', 'pages_read_engagement'}
+
+
+def video_enabled():
+    # Fonction à ouvrir uniquement après validation réelle de la régie.
+    return cfg.env('META_VIDEO_ENABLED') == '1'
 
 
 def activation_enabled():
@@ -137,7 +145,7 @@ def connection(shop):
         raise MetaError('Meta n’est pas configuré sur le serveur.', 409)
     token = connectors.valid_token(shop, 'meta')
     conn = store.get_connection(shop, 'meta')
-    if not token or not conn or conn['status'] == 'reconnexion':
+    if not token or not conn or conn['access_token'] != token or not conn.get('meta_owner') or conn['status'] == 'reconnexion':
         raise MetaError('Connectez Meta dans Comptes publicitaires.', 409)
     account = next((a for a in conn['accounts'] if a['id'] == conn['selected']), None)
     if not account:
@@ -206,7 +214,7 @@ def discovery(shop):
     if sandbox:
         ig = sandbox.get('instagram_id')
         return {'pages': [sandbox['page']], 'instagram_accounts': [{'id': ig, 'name': ig}] if META_ID.fullmatch(ig or '') else [],
-                'instagram_error': None, 'missing_permissions': [], 'currency': sandbox_connection(sandbox)[2], 'sandbox': True}
+                'instagram_error': None, 'missing_permissions': [], 'currency': sandbox_connection(sandbox)[2], 'sandbox': True, 'video_enabled': False}
     token, account, currency = connection(shop)
     account_details(token, account, currency)
     missing = sorted(REQUIRED_PERMISSIONS - permissions(token))
@@ -218,7 +226,7 @@ def discovery(shop):
         # Un refus Instagram ne doit pas rendre Facebook indisponible.
         error = str(explain(exc))
     return {'pages': pages, 'instagram_accounts': ig, 'instagram_error': error,
-            'missing_permissions': missing, 'currency': currency, 'sandbox': False}
+            'missing_permissions': missing, 'currency': currency, 'sandbox': False, 'video_enabled': video_enabled()}
 
 
 def amount_for(currency, cents):
@@ -240,6 +248,71 @@ def decode_image(raw):
     if not (data.startswith(b'\xff\xd8\xff') or data.startswith(b'\x89PNG\r\n\x1a\n')):
         raise MetaError('Format d’image non pris en charge : utilisez JPEG ou PNG.')
     return data
+
+
+def connection_owner(shop, token, account):
+    conn = store.get_connection(shop,'meta')
+    if conn and conn.get('access_token') == token and conn.get('selected') == account:
+        return conn.get('meta_owner')
+    return None
+
+
+def video_context(shop):
+    if not video_enabled() or sandbox_config(shop):
+        raise MetaError('La publication vidéo Meta n’est pas encore activée.',403)
+    token, account, currency = connection(shop)
+    owner = connection_owner(shop,token,account)
+    if not owner:
+        raise MetaError('Reconnectez Meta.',409)
+    return token, account, currency, owner
+
+
+def decode_video(raw):
+    if not isinstance(raw,str) or not raw or len(raw)>MAX_VIDEO_BODY:
+        raise MetaError('Sélectionnez une vidéo MP4 de 8 Mo maximum.')
+    if raw.startswith('data:video/mp4;base64,'):
+        raw=raw.split(',',1)[1]
+    try:
+        data=base64.b64decode(raw,validate=True)
+    except (ValueError,binascii.Error):
+        raise MetaError('Vidéo illisible.') from None
+    if not 16<=len(data)<=MAX_VIDEO_BYTES or data[4:8]!=b'ftyp':
+        raise MetaError('Sélectionnez une vidéo MP4 de 8 Mo maximum.')
+    return data
+
+
+def upload_video(shop,raw):
+    token, account, currency, owner = video_context(shop)
+    data = decode_video(raw)
+    try:
+        require_permissions(token)
+        account_details(token,account,currency)
+        boundary='Diffuseo'+secrets.token_hex(24)
+        multipart=(f'--{boundary}\r\nContent-Disposition: form-data; name="source"; filename="creative.mp4"\r\nContent-Type: video/mp4\r\n\r\n'.encode() + data + f'\r\n--{boundary}--\r\n'.encode())
+        result=connectors.request_json(GRAPH+version()+'/'+account+'/advideos',multipart,
+                    {'Authorization':'Bearer '+token,'Content-Type':'multipart/form-data; boundary='+boundary},'POST')
+        video_id=str(result.get('id') or '')
+        if not META_ID.fullmatch(video_id):
+            raise MetaError('Meta n’a pas confirmé le téléversement vidéo.',502)
+        if not store.save_meta_video(shop,account,video_id,owner):
+            raise MetaError('Connexion ou compte Meta modifié pendant le téléversement.',409)
+        return {'video_id':video_id}
+    except (MetaError,HTTPError,OSError,KeyError,TypeError,ValueError) as error:
+        raise explain(error) from None
+
+
+def video_status(shop,video_id,ctx=None):
+    token, account, _, owner=ctx or video_context(shop)
+    if not isinstance(video_id,str) or not META_ID.fullmatch(video_id) or not store.owns_meta_video(shop,account,video_id,owner):
+        raise MetaError('Vidéo introuvable pour ce compte publicitaire et cette boutique.',404)
+    try:
+        result=call(token,'GET',video_id,{'fields':'id,status'})
+        status=(result.get('status') or {}).get('video_status')
+        if str(result.get('id'))!=video_id or status not in ('ready','processing','error'):
+            raise MetaError('Statut vidéo Meta indisponible.',502)
+        return status
+    except (MetaError,HTTPError,OSError,KeyError,TypeError,ValueError) as error:
+        raise explain(error) from None
 
 
 def clean_text(value, limit, label, required=True):
@@ -307,6 +380,10 @@ def validate(body):
         'beneficiary': clean_text(body.get('beneficiary'), 512, 'Bénéficiaire', required=False),
         'payor': clean_text(body.get('payor'), 512, 'Payeur', required=False),
     }
+    video_id = body.get('video_id')
+    if video_id is not None and (not isinstance(video_id,str) or not META_ID.fullmatch(video_id)):
+        raise MetaError('Identifiant vidéo invalide.')
+    spec['video_id'] = video_id
     spec['dsa'] = bool(DSA_COUNTRIES.intersection(spec['countries']))
     if spec['dsa'] and not spec['beneficiary']:
         raise MetaError('Ciblage dans l’Union européenne : indiquez le bénéficiaire de la publicité '
@@ -323,6 +400,9 @@ def create_campaign(shop, body):
     if sandbox and spec['page_id'] != sandbox['page']['id']:
         raise MetaError('Cette Page n’est pas associée au compte de test Meta.', 403)
     token, account, currency = sandbox_connection(sandbox) if sandbox else connection(shop)
+    owner = 'sandbox' if sandbox else connection_owner(shop,token,account)
+    if not sandbox and not owner:
+        raise MetaError('Reconnectez Meta avant de créer une campagne.', 409)
     try:
         if not sandbox:
             require_permissions(token)
@@ -335,6 +415,11 @@ def create_campaign(shop, body):
             raise MetaError('Compte Instagram non autorisé dans le bac à sable.', 403)
     except (MetaError, HTTPError, OSError, KeyError, TypeError, ValueError) as error:
         raise explain(error) from None
+    if spec['video_id']:
+        if sandbox or not video_enabled():
+            raise MetaError('La publication vidéo Meta n’est pas encore activée.', 403)
+        if video_status(shop, spec['video_id'], (token,account,currency,owner)) != 'ready':
+            raise MetaError('Attendez la fin du traitement de la vidéo par Meta.', 409)
     if amount_for(currency, spec['cents']) < 1 or (currency in ZERO_DECIMAL and spec['cents'] % 100):
         raise MetaError('Budget insuffisant dans la devise du compte.')
     objective, goal = OBJECTIVES[spec['objective']]
@@ -366,7 +451,15 @@ def create_campaign(shop, body):
                                         'value': {'link': spec['link']}}}
         if spec['description']:
             link_data['description'] = spec['description']
-        story = {'page_id': spec['page_id'], 'link_data': link_data}
+        story = {'page_id': spec['page_id']}
+        if spec['video_id']:
+            story['video_data'] = {'video_id':spec['video_id'], 'image_hash':image_hash,
+                                   'title':spec['title'], 'message':spec['message'],
+                                   'call_to_action':link_data['call_to_action']}
+            if spec['description']:
+                story['video_data']['link_description'] = spec['description']
+        else:
+            story['link_data'] = link_data
         if 'instagram' in spec['placements']:
             story['instagram_user_id'] = spec['instagram_id']
         creative_id = call(token, 'POST', f'{account}/adcreatives', {
@@ -388,9 +481,15 @@ def create_campaign(shop, body):
               'currency': currency, 'daily_cents': spec['cents'], 'countries': spec['countries'],
               'placements': spec['placements'], 'link': spec['link'], 'created_at': time.time(),
               'page_id': spec['page_id'], 'instagram_id': spec['instagram_id'], 'start_time': spec['start_time']}
+    if spec['video_id']:
+        record['video_id'] = spec['video_id']
     if sandbox:
         record['sandbox'] = True
-    store.save_campaign(shop, record)
+    # En cas de révocation/changement concurrent, ne pas recréer de données locales après effacement.
+    if not sandbox and (store.get_connection(shop, 'meta') or {}).get('meta_owner') != owner:
+        raise MetaError('Connexion Meta modifiée : vérifiez la campagne en pause dans Meta.', 409)
+    if store.save_campaign(shop, record, meta_owner=owner) is False:
+        raise MetaError('Connexion Meta modifiée : vérifiez la campagne en pause dans Meta.', 409)
     return record
 
 
@@ -504,12 +603,12 @@ def insights(shop, campaign_id, period="last_30d", platform=None):
     }
 
 
-def _read_body(handler):
+def _read_body(handler, limit=MAX_BODY):
     try:
         size = int(handler.headers.get('Content-Length', '0'))
     except ValueError:
         return None
-    if not 0 < size <= MAX_BODY:
+    if not 0 < size <= limit:
         return None
     try:
         return json.loads(handler.rfile.read(size))
@@ -547,6 +646,13 @@ def route(handler, method):
                 payload = discovery(shop)
             except (MetaError, HTTPError, OSError, KeyError, TypeError, ValueError) as error:
                 raise explain(error) from None
+        elif path == '/api/campaigns/meta/videos' and method == 'POST':
+            body = _read_body(handler, MAX_VIDEO_BODY)
+            if not isinstance(body,dict):
+                raise MetaError('Demande vidéo invalide ou trop volumineuse.',413)
+            payload = upload_video(shop,body.get('video_data'))
+        elif re.fullmatch(r'/api/campaigns/meta/videos/\d{1,30}',path) and method == 'GET':
+            payload = {'status':video_status(shop,path.rsplit('/',1)[1])}
         elif path == '/api/campaigns/meta' and method == 'POST':
             body = _read_body(handler)
             if body is None:
